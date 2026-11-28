@@ -1,0 +1,18 @@
+[
+ {"id": "foundations", "name": "Data Analytics Foundations", "icon": "compass", "blurb": "The analyst's role, data types, the analytics process and asking the right questions."},
+ {"id": "excel", "name": "Excel for Analysis", "icon": "grid", "blurb": "Formulas, lookups, pivot tables and statistics in spreadsheets."},
+ {"id": "tableau", "name": "Tableau & Data Visualisation", "icon": "chart", "blurb": "Choosing charts, building dashboards and designing for your audience."},
+ {"id": "sql", "name": "SQL & Databases", "icon": "database", "blurb": "Querying, joining and aggregating data in relational databases."},
+ {"id": "storytelling", "name": "Data Storytelling", "icon": "message", "blurb": "Turning analysis into insight, presentations and decisions."},
+ {"id": "python", "name": "Python Basics", "icon": "code", "blurb": "Variables, data types, lists, loops, functions and notebooks."},
+ {"id": "pandas", "name": "Pandas Essentials", "icon": "table", "file": "data/pandas.json", "blurb": "Load, inspect, select, clean and summarise tables of data with Python."},
+ {"id": "wrangling", "name": "Data Cleaning & Wrangling", "icon": "broom", "blurb": "Grouping, merging, reshaping and transforming messy data."},
+ {"id": "pyviz", "name": "Data Visualisation in Python", "icon": "chart", "blurb": "Matplotlib and Seaborn charts that answer business questions."},
+ {"id": "apis", "name": "APIs & Web Data", "icon": "cloud", "blurb": "Getting data from APIs, JSON and the web."},
+ {"id": "regression", "name": "Regression", "icon": "trend", "blurb": "Linear and multiple regression for predicting business outcomes."},
+ {"id": "classification", "name": "Machine Learning: Classification", "icon": "tree", "blurb": "Logistic regression, decision trees and random forests."},
+ {"id": "clustering", "name": "Clustering & Segmentation", "icon": "dots", "blurb": "Grouping customers with k-means and evaluating clusters."},
+ {"id": "nlp", "name": "Text Analytics & NLP", "icon": "text", "blurb": "Cleaning text, sentiment analysis and word frequencies."},
+ {"id": "r", "name": "R Programming", "icon": "code", "blurb": "Data exploration and visualisation with R and the tidyverse."},
+ {"id": "recommendations", "name": "Business Recommendations", "icon": "bulb", "blurb": "From findings to recommendations stakeholders act on."}
+]

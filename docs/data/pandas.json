@@ -1,0 +1,1463 @@
+{
+ "id": "pandas",
+ "name": "Pandas Essentials",
+ "icon": "table",
+ "blurb": "Load, inspect, select, clean and summarise tables of data with Python.",
+ "source": "LSE DA_201 · Module 2",
+ "lessons": [
+  {
+   "id": "pandas-01",
+   "title": "What is Pandas?",
+   "minutes": 5,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Every analysis starts here",
+     "b": "Excel stops coping at about a million rows, and doing the same clean-up every Monday by hand is slow and error-prone.\n\n**Pandas** is a Python library that loads, cleans, reshapes and summarises tables of data. You write the steps once and can rerun them on next week's file in seconds. It's the most-used tool in a Python data analyst's day, and you'll see it in nearly every job description that mentions Python."
+    },
+    {
+     "t": "learn",
+     "h": "Two building blocks",
+     "b": "Pandas has two main structures.\n\n**Series**: a single column of values, plus labels for each value (called the **index**).\n\n**DataFrame**: a whole table. Every column in a DataFrame is a Series, and they all share the same index.\n\nIf you know Excel: a DataFrame is a worksheet, a Series is one column, and the index is like the row numbers down the left side, except you can choose your own labels."
+    },
+    {
+     "t": "ex",
+     "h": "Spot the parts",
+     "b": "| | name | city | spend |\n|---|---|---|---|\n| **0** | Ana | London | 620 |\n| **1** | Ben | Leeds | 180 |\n| **2** | Chi | London | 410 |\n\n- The whole table is a **DataFrame**.\n- `name`, `city` and `spend` are **column labels**. Each column on its own is a **Series**.\n- `0, 1, 2` down the left side is the **index**. Pandas starts counting at 0.\n- `620` is a single **value**, sitting where row 0 and column `spend` meet."
+    },
+    {
+     "t": "learn",
+     "h": "Tidy data",
+     "b": "A table is **tidy** when:\n\n- each **column** is one variable (e.g. `spend`)\n- each **row** is one observation (e.g. one customer)\n- each **cell** holds one value\n\nMost Pandas tools assume your data is tidy. If a column holds two things at once (like `\"London, 620\"`), you'll usually need to split it first."
+    },
+    {
+     "t": "ex",
+     "h": "Import Pandas",
+     "b": "```python\nimport pandas as pd   # load Pandas and call it 'pd'\nimport numpy as np    # NumPy: the maths engine Pandas is built on\n```\nYou run this once at the top of every notebook. The short names `pd` and `np` are a convention that everyone uses, so code you find online will match.\n\nIf you restart your notebook, run the imports again: code sitting in a cell isn't loaded until you run it."
+    },
+    {
+     "t": "warn",
+     "h": "Capital letters matter",
+     "b": "```python\npd.series([1, 2, 3])      # AttributeError\npd.Series([1, 2, 3])      # works\npd.dataframe(data)        # AttributeError\npd.DataFrame(data)        # works\n```\nPython is **case-sensitive**. `Series` and `DataFrame` are written with capital letters. The same goes for column names: `df['Age']` and `df['age']` are different columns."
+    },
+    {
+     "t": "quiz",
+     "q": "In a DataFrame, what is each individual column?",
+     "o": [
+      "A list",
+      "A Series",
+      "A dictionary",
+      "An index"
+     ],
+     "f": [
+      "Close, but a column has an index and analysis methods that a plain list doesn't.",
+      "Right. A DataFrame is a collection of Series that share one index.",
+      "Dictionaries are often used to create DataFrames, but a column itself is a Series.",
+      "The index is the set of row labels, not the columns."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A column contains values like `\"London, 620\"`. What's the problem?",
+     "o": [
+      "Nothing, Pandas handles it",
+      "It isn't tidy: two variables are in one cell",
+      "The index is missing",
+      "It needs to be a Series"
+     ],
+     "f": [
+      "Pandas will treat it as text, so you can't do maths on the 620.",
+      "Right. City and spend should be separate columns.",
+      "The index is separate from the cell contents.",
+      "It's already a column, so it's already a Series. The problem is what's in the cells."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "A colleague asks why you'd use Pandas when the data is already in Excel.",
+     "b": "Pandas makes the work **repeatable** and **scalable**. I write the cleaning steps once and rerun them on every new file, so nothing gets missed by hand. It handles millions of rows that would freeze Excel. And the code itself documents exactly what was done to the data, which matters for audits and handovers."
+    },
+    {
+     "t": "recall",
+     "q": "What is a Pandas Series?",
+     "a": "A single column of values with an **index** (labels for each value). It's one-dimensional."
+    },
+    {
+     "t": "recall",
+     "q": "What is a DataFrame?",
+     "a": "A table (two-dimensional) of rows and columns. Each column is a Series, and they all share one index."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a Pandas Series?",
+     "a": "A single column of values with an **index** (labels for each value). It's one-dimensional."
+    },
+    {
+     "q": "What is a DataFrame?",
+     "a": "A table (two-dimensional) of rows and columns. Each column is a Series, and they all share one index."
+    },
+    {
+     "q": "What is the index?",
+     "a": "The labels for the rows. By default they're 0, 1, 2… but you can set your own (e.g. customer IDs)."
+    },
+    {
+     "q": "The three rules of tidy data?",
+     "a": "Each **column** is a variable, each **row** is an observation, each **cell** is one value."
+    },
+    {
+     "q": "Standard way to import Pandas?",
+     "a": "`import pandas as pd`"
+    }
+   ]
+  },
+  {
+   "id": "pandas-02",
+   "title": "Creating Series and DataFrames",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Building data by hand",
+     "b": "Most data comes from files, but you'll often build small tables yourself: for example, to test code before running it on a big file, to make a lookup table (like region codes to region names), or to collect results from a calculation into something you can chart."
+    },
+    {
+     "t": "ex",
+     "h": "A Series from a list",
+     "b": "```python\nsales = pd.Series([45000, 23400, 67000])   # list → Series\nprint(sales)\n```\n```\n0    45000\n1    23400\n2    67000\ndtype: int64\n```\nPandas gives each value a default index (0, 1, 2) and reports the **dtype** (data type). `int64` means whole numbers."
+    },
+    {
+     "t": "ex",
+     "h": "A Series with your own labels",
+     "b": "```python\nsales = pd.Series([45000, 23400, 67000],\n                  index=['Jan', 'Feb', 'Mar'])   # custom labels\nsales['Feb']    # → 23400\n```\nOr build it from a dictionary: the **keys become the index**, and the **values become the data**.\n```python\ncurrencies = pd.Series({'GB': 'Pound', 'US': 'Dollar', 'NG': 'Naira'})\ncurrencies['NG']   # → 'Naira'\n```"
+    },
+    {
+     "t": "ex",
+     "h": "A DataFrame from a dictionary",
+     "b": "```python\ndata = {'name':  ['Ana', 'Ben', 'Chi'],     # each key = a column\n        'city':  ['London', 'Leeds', 'London'],\n        'spend': [620, 180, 410]}\n\ndf = pd.DataFrame(data)   # build the table\ndf                        # show it\n```\n| | name | city | spend |\n|---|---|---|---|\n| **0** | Ana | London | 620 |\n| **1** | Ben | Leeds | 180 |\n| **2** | Chi | London | 410 |"
+    },
+    {
+     "t": "learn",
+     "h": "Data types (dtypes)",
+     "b": "Every column has one data type:\n\n- `int64`: whole numbers (`620`)\n- `float64`: decimals (`3.75`), **and any number column that contains a missing value**\n- `str`: text (`'London'`). In Pandas versions before 3.0, which the course used, text shows as `object`.\n- `object`: a mix of types (or text, in older Pandas)\n- `bool`: True or False\n- `datetime64`: dates and times\n- `category`: a small set of repeated labels (saves memory)\n\nChecking dtypes is one of the first things you'll do, because maths only works on number types."
+    },
+    {
+     "t": "warn",
+     "h": "Lists must be the same length",
+     "b": "```python\npd.DataFrame({'name': ['Ana', 'Ben', 'Chi'],\n              'spend': [620, 180]})\n# ValueError: All arrays must be of the same length\n```\nEvery column needs one value per row. If a value is unknown, put `None` or `np.nan` in its place. Don't leave it out."
+    },
+    {
+     "t": "quiz",
+     "q": "`pd.Series([1, 2, 3.5])` — what dtype does Pandas use?",
+     "o": [
+      "int64",
+      "float64",
+      "str",
+      "mixed"
+     ],
+     "f": [
+      "3.5 isn't a whole number, so Pandas can't store the column as integers.",
+      "Right. One decimal makes the whole column float.",
+      "`str` is for text. These are all numbers.",
+      "Pandas doesn't have a 'mixed' dtype. It picks one type for the whole column."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "When you create a Series from a dictionary, what do the dictionary keys become?",
+     "o": [
+      "The index",
+      "The values",
+      "The column name",
+      "They're dropped"
+     ],
+     "f": [
+      "Right. Keys become the labels, and values become the data.",
+      "The values become the data. The keys become the labels.",
+      "A Series has an optional `name`, but keys become the index.",
+      "They're kept as the index."
+     ],
+     "a": 0
+    },
+    {
+     "t": "learn",
+     "h": "Categorical data",
+     "b": "A column like `region` that repeats a few values thousands of times is **categorical**. Converting it saves memory and makes grouping faster:\n```python\ndf['city'] = df['city'].astype('category')\n```\nCategorical data is **qualitative**, so summarise it with **counts and bar charts**, not averages.",
+     "x": 1
+    },
+    {
+     "t": "recall",
+     "q": "What happens to dictionary keys when you pass a dict to `pd.DataFrame()`?",
+     "a": "Each **key becomes a column name**, and each list of values becomes that column."
+    },
+    {
+     "t": "recall",
+     "q": "Why might a column of numbers show as `float64` instead of `int64`?",
+     "a": "It contains a decimal **or a missing value** (`NaN` counts as a float)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What happens to dictionary keys when you pass a dict to `pd.DataFrame()`?",
+     "a": "Each **key becomes a column name**, and each list of values becomes that column."
+    },
+    {
+     "q": "Why might a column of numbers show as `float64` instead of `int64`?",
+     "a": "It contains a decimal **or a missing value** (`NaN` counts as a float)."
+    },
+    {
+     "q": "A number column shows dtype `str` (or `object` in older Pandas). What does that mean?",
+     "a": "The values were read as **text**, so you can't do maths on them until you convert them."
+    },
+    {
+     "q": "How do you set your own row labels when creating a Series?",
+     "a": "Pass `index=[...]`, e.g. `pd.Series([1, 2], index=['a', 'b'])`."
+    },
+    {
+     "q": "How should categorical data be summarised?",
+     "a": "With **counts / frequency tables and bar charts**, not means."
+    }
+   ]
+  },
+  {
+   "id": "pandas-03",
+   "title": "Loading data from files",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Getting data in is step one",
+     "b": "Real data arrives as CSV exports, Excel workbooks, database tables and web downloads. **Data ingestion** means reading that data into Python. If you get it wrong, for example with a missing header, the wrong separator, or numbers read as text, everything you do afterwards is built on bad data."
+    },
+    {
+     "t": "learn",
+     "h": "A read function for each format",
+     "b": "- `pd.read_csv('file.csv')`: comma-separated text (the most common)\n- `pd.read_excel('file.xlsx', sheet_name='Sales')`: Excel workbooks\n- `pd.read_csv('file.txt', sep='\\t')`: tab-separated (TSV)\n- `pd.read_json('file.json')`: JSON from APIs and the web\n- `pd.read_sql(query, connection)`: database tables\n\nEach returns a DataFrame. They also have matching `to_` functions for saving: `df.to_csv('clean.csv', index=False)`."
+    },
+    {
+     "t": "ex",
+     "h": "Read a CSV",
+     "b": "```python\nfitness = pd.read_csv('daily_activity.csv')   # load the file\nfitness.head()                                # first 5 rows\n```\nBy default Pandas:\n- uses the **first row as column names**\n- splits columns at each **comma**\n- adds a 0, 1, 2… **index**\n- **guesses each column's dtype**\n\nPandas looks for the file in your **working directory**, the folder your notebook is in."
+    },
+    {
+     "t": "ex",
+     "h": "When the file isn't standard",
+     "b": "```python\npd.read_csv('file.csv', sep=';')           # semicolons (common in Europe)\npd.read_csv('file.csv', header=None)       # no header row\npd.read_csv('file.csv', names=['id', 'date', 'steps'])  # your own headers\npd.read_csv('file.csv', index_col='id')    # use a column as the index\npd.read_csv('file.csv', parse_dates=['date'])  # read dates as dates\n```\nOpen the file in a text editor first. Ten seconds of looking saves an hour of debugging."
+    },
+    {
+     "t": "warn",
+     "h": "Two errors you will definitely see",
+     "b": "`FileNotFoundError`: Python can't find the file. Check the spelling and the `.csv` extension, and check that the file is in your working directory. If it's somewhere else, give the full path:\n```python\npd.read_csv('/Users/you/Documents/data/sales.csv')\n```\n`UnicodeDecodeError`: the file wasn't saved in UTF-8 (Excel often saves CSVs in a different format). Tell Pandas which encoding the file uses:\n```python\npd.read_csv('sales.csv', encoding='latin-1')\n```"
+    },
+    {
+     "t": "warn",
+     "h": "Save without the index",
+     "b": "```python\ndf.to_csv('clean.csv')               # adds an unnamed 0,1,2... column\ndf.to_csv('clean.csv', index=False)  # what you usually want\n```\nIf you forget `index=False`, every time you save and reload you get an extra `Unnamed: 0` column."
+    },
+    {
+     "t": "quiz",
+     "q": "A CSV has no header row. You load it with plain `pd.read_csv('data.csv')`. What happens?",
+     "o": [
+      "Pandas detects it and adds numbers",
+      "The first data row becomes the column names",
+      "An error is raised",
+      "All rows load fine"
+     ],
+     "f": [
+      "Pandas can't tell. It assumes the first row is the header.",
+      "Right. You lose a row of data, and the column names are nonsense. Use `header=None` or `names=[...]`.",
+      "No error, which is what makes this mistake easy to miss.",
+      "The first row is used as headers, not loaded as data."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A European file uses `;` between values. Which option fixes it?",
+     "o": [
+      "`delimiter=False`",
+      "`sep=';'`",
+      "`header=';'`",
+      "`encoding=';'`"
+     ],
+     "f": [
+      "That isn't a valid setting.",
+      "Right. `sep` sets the separator.",
+      "`header` is the row number that holds the column names.",
+      "Encoding is the file's character format, not its separator."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "You load a sales file and the revenue column has a text dtype (`str` / `object`), not a number. What do you check?",
+     "b": "I'd check the raw values. Usually it's a currency symbol (`£1,200`), thousands separators, or a text placeholder like `\"N/A\"` that has turned the column into text. I'd fix it at load time where possible, for example with `thousands=','` and `na_values=['N/A']`. Otherwise I'd strip the symbols after loading and convert with `pd.to_numeric`. Then I'd confirm that `dtypes` and a few totals match the source system."
+    },
+    {
+     "t": "recall",
+     "q": "Function to load a CSV file?",
+     "a": "`pd.read_csv('file.csv')`"
+    },
+    {
+     "t": "recall",
+     "q": "Option to load a semicolon-separated file?",
+     "a": "`sep=';'`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Function to load a CSV file?",
+     "a": "`pd.read_csv('file.csv')`"
+    },
+    {
+     "q": "Option to load a semicolon-separated file?",
+     "a": "`sep=';'`"
+    },
+    {
+     "q": "Option when a file has no header row?",
+     "a": "`header=None`, or provide your own headers with `names=[...]`."
+    },
+    {
+     "q": "How do you save a DataFrame to CSV without an extra index column?",
+     "a": "`df.to_csv('file.csv', index=False)`"
+    },
+    {
+     "q": "What does `FileNotFoundError` usually mean?",
+     "a": "The name, extension or path is wrong, or the file isn't in the **working directory**."
+    },
+    {
+     "q": "What does `UnicodeDecodeError` mean, and what's a common fix?",
+     "a": "The file isn't UTF-8 encoded. Try `encoding='latin-1'`."
+    }
+   ]
+  },
+  {
+   "id": "pandas-04",
+   "title": "First look at your data",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Check before you trust",
+     "b": "Before calculating anything, confirm the data loaded correctly and get a feel for it: how big it is, what's in each column, what types Pandas has guessed, and where the gaps are. This is the Python version of scrolling through a spreadsheet and sense-checking it, but it works on a million rows."
+    },
+    {
+     "t": "ex",
+     "h": "The five-command health check",
+     "b": "```python\ndf.head()       # first 5 rows (head(10) for 10)\ndf.tail()       # last 5 rows: look for totals or notes\ndf.shape        # (rows, columns), no brackets\ndf.info()       # column names, non-null counts, dtypes\ndf.describe()   # stats for number columns\n```\nRun these every time you load a new file."
+    },
+    {
+     "t": "ex",
+     "h": "Reading info()",
+     "b": "```\n<class 'pandas.core.frame.DataFrame'>\nRangeIndex: 940 entries, 0 to 939\nData columns (total 4 columns):\n #  Column        Non-Null Count  Dtype\n 0  Id            940 non-null    int64\n 1  ActivityDate  940 non-null    str\n 2  TotalSteps    863 non-null    float64\n 3  Calories      940 non-null    int64\n```\nWhat this tells you:\n- 940 rows in total\n- `TotalSteps` has 863 non-null values, so **77 are missing**\n- `ActivityDate` is `str` (shown as `object` in older Pandas), so it was **read as text, not as a date**"
+    },
+    {
+     "t": "learn",
+     "h": "Attributes vs methods",
+     "b": "Some things have brackets and some don't:\n\n- **Attributes** (no brackets) are facts about the object: `df.shape`, `df.dtypes`, `df.columns`, `df.index`\n- **Methods** (with brackets) do something: `df.head()`, `df.info()`, `df.describe()`\n\nIf you write `df.shape()`, you get `TypeError: 'tuple' object is not callable`."
+    },
+    {
+     "t": "warn",
+     "h": "Look at the tail too",
+     "b": "Exports often end with a **totals row** or a note like `\"Report generated 01/11\"`. If you only check `head()`, you'll miss it, and every sum you calculate will count the total twice."
+    },
+    {
+     "t": "ex",
+     "h": "Other quick checks",
+     "b": "```python\ndf.columns.tolist()          # all column names as a list\ndf['city'].unique()          # the distinct values\ndf['city'].nunique()         # how many distinct values\ndf['city'].value_counts()    # count of each value\ndf.duplicated().sum()        # how many fully duplicated rows\ndf.sample(5)                 # 5 random rows, more honest than head()\n```",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`df.shape` returns `(940, 15)`. What does it mean?",
+     "o": [
+      "940 columns, 15 rows",
+      "940 rows, 15 columns",
+      "940 values missing",
+      "15 data types"
+     ],
+     "f": [
+      "It's always rows first.",
+      "Right. Rows, then columns.",
+      "`shape` is only about size.",
+      "That's what `dtypes` would show you."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`info()` shows `Revenue  812 non-null  str` in a 1,000-row DataFrame. Which TWO problems does this show?",
+     "o": [
+      "188 missing values, and the numbers are stored as text",
+      "812 duplicates",
+      "Revenue is the index",
+      "There's nothing wrong"
+     ],
+     "f": [
+      "Right. Both need fixing before you can sum revenue.",
+      "`info()` doesn't check for duplicates.",
+      "It's listed as a normal column.",
+      "A text dtype for revenue is almost always a problem."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "Your manager says \"the dashboard total is 2x what finance reports\". Where do you look first?",
+     "b": "I'd look for double counting: a **totals row** left in the source export (check `tail()`), **duplicate rows** (`df.duplicated().sum()`), or a join that multiplied rows. I'd compare `df.shape` with the row count in the source system, then reconcile a single month by hand against finance's figure."
+    },
+    {
+     "t": "recall",
+     "q": "What does `df.shape` return?",
+     "a": "A tuple of **(rows, columns)**. It's an attribute, so no brackets."
+    },
+    {
+     "t": "recall",
+     "q": "Which command shows column names, non-null counts and dtypes together?",
+     "a": "`df.info()`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does `df.shape` return?",
+     "a": "A tuple of **(rows, columns)**. It's an attribute, so no brackets."
+    },
+    {
+     "q": "Which command shows column names, non-null counts and dtypes together?",
+     "a": "`df.info()`"
+    },
+    {
+     "q": "What does `df.describe()` summarise by default?",
+     "a": "The **numeric** columns: count, mean, std, min, quartiles (25/50/75%), max."
+    },
+    {
+     "q": "Why check `df.tail()` and not just `head()`?",
+     "a": "Exports often end with **totals rows or notes** that would distort calculations."
+    },
+    {
+     "q": "How do you count how often each value appears in a column?",
+     "a": "`df['col'].value_counts()`"
+    }
+   ]
+  },
+  {
+   "id": "pandas-05",
+   "title": "Loading only what you need",
+   "minutes": 5,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Big files, small laptops",
+     "b": "A 5 GB file won't fit in your laptop's memory, and waiting 3 minutes every time you rerun a cell kills your focus. If you load only the columns and rows you need, everything runs faster. It's also safer: you aren't keeping sensitive columns, like customer contact details, that you don't need."
+    },
+    {
+     "t": "ex",
+     "h": "Choose columns with usecols",
+     "b": "```python\ncols = ['Id', 'ActivityDate', 'TotalSteps']    # what you need\ndf = pd.read_csv('daily_activity.csv', usecols=cols)\n```\nUnwanted columns are never loaded into memory. Copy the names from `list(df)` to avoid typos."
+    },
+    {
+     "t": "ex",
+     "h": "Limit or skip rows",
+     "b": "```python\npd.read_csv('big.csv', nrows=1000)          # first 1,000 rows only\npd.read_csv('report.csv', skiprows=3)       # skip 3 junk lines at the top\npd.read_csv('report.csv', skiprows=[1, 5])  # skip specific line numbers\npd.read_csv('report.csv', skipfooter=2, engine='python')  # drop 2 lines at the bottom\n```\nUse `nrows` to test your code quickly on a sample before running it on the full file."
+    },
+    {
+     "t": "warn",
+     "h": "skiprows counts the header too",
+     "b": "Line 0 of the file is the header. `skiprows=[0, 1, 2]` throws away your column names, so the next data row becomes the header without any warning. To skip data rows but keep the header, start counting at 1."
+    },
+    {
+     "t": "ex",
+     "h": "Read in chunks",
+     "b": "```python\ntotal = 0\nfor chunk in pd.read_csv('huge.csv', chunksize=100_000):  # 100k rows at a time\n    total += chunk['amount'].sum()                         # process, then discard\n```\nThis works through a file of any size without loading it all at once.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You want the first 50 rows of only `Id` and `Calories`. Which works?",
+     "o": [
+      "`pd.read_csv('f.csv', rows=50, cols=['Id','Calories'])`",
+      "`pd.read_csv('f.csv', nrows=50, usecols=['Id','Calories'])`",
+      "`pd.read_csv('f.csv').head(50)['Id','Calories']`",
+      "`pd.read_csv('f.csv', skiprows=50)`"
+     ],
+     "f": [
+      "Those parameter names don't exist.",
+      "Right. You can combine both.",
+      "This loads everything first, and selecting two columns needs double brackets.",
+      "That skips 50 rows instead of keeping them."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Option to load only certain columns?",
+     "a": "`usecols=['col1', 'col2']`"
+    },
+    {
+     "t": "recall",
+     "q": "Option to load only the first N rows?",
+     "a": "`nrows=N`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Option to load only certain columns?",
+     "a": "`usecols=['col1', 'col2']`"
+    },
+    {
+     "q": "Option to load only the first N rows?",
+     "a": "`nrows=N`"
+    },
+    {
+     "q": "Option to ignore lines at the bottom of a file?",
+     "a": "`skipfooter=N` (needs `engine='python'`)"
+    },
+    {
+     "q": "Why does `skiprows=[0, 1]` cause problems?",
+     "a": "Row 0 is the **header**, so the next data row becomes the column names."
+    }
+   ]
+  },
+  {
+   "id": "pandas-06",
+   "title": "Adding, changing and removing columns",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Data rarely arrives in the shape you need",
+     "b": "You'll constantly derive new columns (profit = revenue − cost), rename unclear headers (`Unnamed: 3` → `region`), drop columns you don't need and stack new rows of data. These are the everyday edits of analysis."
+    },
+    {
+     "t": "ex",
+     "h": "Create a calculated column",
+     "b": "```python\ndf['profit'] = df['revenue'] - df['cost']          # row-by-row maths\ndf['vat'] = df['revenue'] * 0.2                    # constant applied to all rows\ndf['big_order'] = df['revenue'] > 1000             # True/False column\n```\nAssigning to a column name that doesn't exist yet **creates** it. Pandas calculates every row at once, so you don't need a loop. This is called **vectorisation**."
+    },
+    {
+     "t": "ex",
+     "h": "Rename and drop",
+     "b": "```python\ndf = df.rename(columns={'Unnamed: 3': 'region',     # old: new\n                        'Rev': 'revenue'})\n\ndf = df.drop(columns=['notes', 'temp_id'])         # remove columns\ndf = df.drop(index=[0, 5])                         # remove rows by label\n```\nMost methods return a **new** DataFrame, so assign the result back (`df = ...`) or the change disappears."
+    },
+    {
+     "t": "ex",
+     "h": "Stack rows with concat",
+     "b": "```python\njan = pd.read_csv('sales_jan.csv')\nfeb = pd.read_csv('sales_feb.csv')\n\nsales = pd.concat([jan, feb], ignore_index=True)   # Feb underneath Jan\n```\n`ignore_index=True` renumbers the index 0, 1, 2… so you don't end up with two rows labelled 0."
+    },
+    {
+     "t": "warn",
+     "h": "append() no longer exists",
+     "b": "Older tutorials (including parts of the course) use `df.append(other)`. It was **removed in Pandas 2.0** and now gives `AttributeError`. Use `pd.concat([df, other])` instead."
+    },
+    {
+     "t": "ex",
+     "h": "Keep values in a range",
+     "b": "```python\ndf['discount'] = df['discount'].clip(0, 0.5)   # min 0, max 0.5\ndf['calories'] = df['calories'].clip(0, None)  # no negatives, no upper limit\n```\n`clip()` caps values that are impossible, like negative calories, or limits ones that are extreme."
+    },
+    {
+     "t": "ex",
+     "h": "Change a column's type",
+     "b": "```python\ndf['date'] = pd.to_datetime(df['date'])                 # text → date\ndf['amount'] = pd.to_numeric(df['amount'], errors='coerce')  # bad → NaN\ndf['store_id'] = df['store_id'].astype(str)             # number → text\n```\n`errors='coerce'` turns anything that can't be converted into `NaN`, so you can find and handle it, instead of the whole command crashing.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You run `df.rename(columns={'Rev': 'revenue'})` and then `df['revenue']` raises `KeyError`. Why?",
+     "o": [
+      "The dictionary is backwards",
+      "The result wasn't assigned back to df",
+      "Column names can't be renamed",
+      "You need double brackets"
+     ],
+     "f": [
+      "It's correct: old name first, then new name.",
+      "Right. `rename` returns a new DataFrame. Write `df = df.rename(...)`.",
+      "They can. The problem is that the result wasn't saved.",
+      "You need double brackets to select several columns, but that isn't the problem here."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`df['total'] = df['price'] * df['qty']` on 1 million rows. How does Pandas do it?",
+     "o": [
+      "It loops through each row, slowly",
+      "It calculates whole columns at once (vectorised)",
+      "It only does the first row",
+      "It raises an error"
+     ],
+     "f": [
+      "That's what a Python `for` loop would do.",
+      "Right. Vectorised maths is fast and needs no loop.",
+      "It does every row.",
+      "It works as long as both columns are numeric."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "You need to combine 12 monthly CSV exports into one table. How?",
+     "b": "I'd load them in a loop or list comprehension and use `pd.concat(list_of_dfs, ignore_index=True)`. First I'd check the files all have the same column names and dtypes, because a renamed column in one month creates a half-empty duplicate column. I'd add a `source_month` column before combining so every row can be traced back to its file, then check the total row count equals the sum of the individual files."
+    },
+    {
+     "t": "recall",
+     "q": "How do you create a new column from two existing ones?",
+     "a": "`df['new'] = df['a'] - df['b']`. Assigning to a new name creates the column."
+    },
+    {
+     "t": "recall",
+     "q": "How do you rename a column?",
+     "a": "`df = df.rename(columns={'old': 'new'})`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you create a new column from two existing ones?",
+     "a": "`df['new'] = df['a'] - df['b']`. Assigning to a new name creates the column."
+    },
+    {
+     "q": "How do you rename a column?",
+     "a": "`df = df.rename(columns={'old': 'new'})`"
+    },
+    {
+     "q": "How do you remove columns?",
+     "a": "`df = df.drop(columns=['a', 'b'])`"
+    },
+    {
+     "q": "What replaced `df.append()` in Pandas 2.0?",
+     "a": "`pd.concat([df1, df2], ignore_index=True)`"
+    },
+    {
+     "q": "What does `errors='coerce'` do in `pd.to_numeric`?",
+     "a": "Turns values that can't be converted into `NaN` instead of raising an error."
+    },
+    {
+     "q": "What is vectorisation?",
+     "a": "Doing a calculation on a **whole column at once**, which is much faster than looping row by row."
+    }
+   ]
+  },
+  {
+   "id": "pandas-07",
+   "title": "Selecting data: loc and iloc",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The question your manager will actually ask",
+     "b": "\"Can you pull just the London customers who spent over £500, with their name and spend?\"\n\nPicking the right rows and columns is the thing you will do most often in Pandas. If you pick the wrong ones, every chart and number after that is wrong too, and nothing will warn you."
+    },
+    {
+     "t": "learn",
+     "h": "Two ways to point at data",
+     "b": "Think of a theatre. You can find a seat by its **label** (\"Row F, seat 12\") or by its **position** (\"the third seat from the left\").\n\n- `loc` uses **labels**: the names in the index and the column headers.\n- `iloc` uses **positions**, which count from 0. The **i** stands for **integer**.\n\nBoth use the same pattern: `df.loc[rows, columns]`"
+    },
+    {
+     "t": "ex",
+     "h": "Our example data",
+     "b": "A DataFrame called `df`. The index holds customer IDs:\n\n| | name | city | spend |\n|---|---|---|---|\n| **C01** | Ana | London | 620 |\n| **C02** | Ben | Leeds | 180 |\n| **C03** | Chi | London | 410 |\n| **C04** | Dee | York | 950 |\n\n```python\ndf.loc['C02']              # by label    → Ben's row\ndf.iloc[0]                 # by position → Ana's row (first)\ndf.loc['C04', 'spend']     # one cell    → 950\ndf['name']                 # one column (a Series)\ndf[['name', 'spend']]      # several columns: note the double brackets\n```"
+    },
+    {
+     "t": "warn",
+     "h": "Slices end differently",
+     "b": "This mistake catches almost everyone:\n```python\ndf.loc['C01':'C03']    # C01, C02 AND C03 → 3 rows\ndf.iloc[0:3]           # positions 0, 1, 2 → 3 rows\ndf.iloc[0:2]           # positions 0, 1 only → 2 rows\n```\n**loc includes the end label. iloc stops before the end number**, the same way Python lists do."
+    },
+    {
+     "t": "quiz",
+     "q": "Using the table, how many rows does `df.loc['C02':'C04']` return?",
+     "o": [
+      "2",
+      "3",
+      "4",
+      "An error, because labels can't be sliced"
+     ],
+     "f": [
+      "That would be true for iloc, but loc includes the end label.",
+      "Right. C02, C03 and C04 are all included, because loc slices include the end label.",
+      "There are only 3 labels from C02 to C04.",
+      "You can slice labels with loc as long as the index is in order."
+     ],
+     "a": 1
+    },
+    {
+     "t": "ex",
+     "h": "Answering the manager's question",
+     "b": "Put conditions in the row slot and column names in the column slot:\n```python\ndf.loc[(df['city'] == 'London') & (df['spend'] > 500),\n       ['name', 'spend']]\n```\n| | name | spend |\n|---|---|---|\n| **C01** | Ana | 620 |\n\nChi is in London but only spent 410, so she's left out. Each condition needs its own **brackets**. Use `&` for \"and\" and `|` for \"or\"."
+    },
+    {
+     "t": "warn",
+     "h": "The change that silently doesn't happen",
+     "b": "```python\ndf[df['spend'] > 500]['vip'] = True     # wrong\n```\nThis is **chained indexing**. The first brackets make a temporary copy, and the change goes into that copy. In Pandas 3 it **never** updates `df` (you get a `ChainedAssignmentError` warning). In older versions it sometimes works, with a `SettingWithCopyWarning`.\n```python\ndf.loc[df['spend'] > 500, 'vip'] = True  # right\n```\nRule: when you are **changing** values, use one `.loc[rows, column]`."
+    },
+    {
+     "t": "quiz",
+     "q": "What does `df.iloc[:, -1]` return?",
+     "o": [
+      "The last row",
+      "The spend column (all rows)",
+      "Everything except the last column",
+      "An error, because negative numbers aren't allowed"
+     ],
+     "f": [
+      "The row slot is `:`, which means all rows.",
+      "Right. `:` means all rows, and -1 means the last column position.",
+      "That would be `iloc[:, :-1]`.",
+      "Negative positions count from the end, just like in Python lists."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which of these does NOT return Ben's row?",
+     "o": [
+      "`df.loc['C02']`",
+      "`df.iloc[1]`",
+      "`df.iloc['C02']`",
+      "`df.loc[df['name'] == 'Ben']`"
+     ],
+     "f": [
+      "This works: it selects by label.",
+      "This works: Ben is at position 1.",
+      "Right. `iloc` only accepts integer positions, so a label raises a TypeError.",
+      "This works: it filters with a condition."
+     ],
+     "a": 2
+    },
+    {
+     "t": "learn",
+     "h": "Two shortcuts analysts use",
+     "b": "**query()** filters using a readable string:\n```python\ndf.query(\"city == 'London' and spend > 500\")\n```\n**at / iat** get one single cell quickly:\n```python\ndf.at['C04', 'spend']   # 950, by label\ndf.iat[3, 2]            # 950, by position\n```",
+     "x": 1
+    },
+    {
+     "t": "ex",
+     "h": "Set and reset the index",
+     "b": "```python\ndf = df.set_index('customer_id')   # use a column as row labels\ndf = df.reset_index()              # move labels back to a column\n```\nA meaningful index, like an ID, makes `loc` lookups readable. It works much like a primary key in SQL.",
+     "x": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between loc and iloc, and when would you use each?\"",
+     "b": "`loc` selects by label and `iloc` by integer position. I use `loc` most of the time because it reads clearly and still works if rows get re-sorted. It also lets me filter with conditions and assign values safely in one step. I use `iloc` when position is what matters, such as the first 10 rows or the last column. One gotcha: loc slices include the end label, but iloc slices don't."
+    },
+    {
+     "t": "recall",
+     "q": "`loc` vs `iloc`?",
+     "a": "`loc` selects by **label**. `iloc` selects by integer **position** (starting at 0)."
+    },
+    {
+     "t": "recall",
+     "q": "loc or iloc: which one includes the end of a slice?",
+     "a": "**loc**. `df.loc['A':'C']` includes C, but `df.iloc[0:3]` stops at position 2."
+    }
+   ],
+   "flash": [
+    {
+     "q": "`loc` vs `iloc`?",
+     "a": "`loc` selects by **label**. `iloc` selects by integer **position** (starting at 0)."
+    },
+    {
+     "q": "loc or iloc: which one includes the end of a slice?",
+     "a": "**loc**. `df.loc['A':'C']` includes C, but `df.iloc[0:3]` stops at position 2."
+    },
+    {
+     "q": "How do you select two columns?",
+     "a": "Double brackets: `df[['name', 'spend']]`"
+    },
+    {
+     "q": "What is the safe way to set a value on filtered rows?",
+     "a": "`df.loc[condition, 'column'] = value`. Use one loc call, with no chained brackets."
+    },
+    {
+     "q": "Operators for AND / OR in Pandas filters?",
+     "a": "`&` and `|`, with each condition in its own brackets."
+    },
+    {
+     "q": "What do `SettingWithCopyWarning` / `ChainedAssignmentError` mean?",
+     "a": "You've changed a temporary **copy**, not the original DataFrame. Use a single `.loc[rows, col] = value`."
+    }
+   ]
+  },
+  {
+   "id": "pandas-08",
+   "title": "Filtering, mapping and sorting",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Turn a table into an answer",
+     "b": "\"Which ten products made the most money last quarter, excluding returns?\" To answer that you **filter** (last quarter, no returns), **map** (product codes to product names) and **sort** (highest first). Almost every business question uses these three steps."
+    },
+    {
+     "t": "learn",
+     "h": "How a filter works",
+     "b": "A filter has two steps:\n\n1. A condition produces a **True/False value for every row**:\n```python\ndf['spend'] > 500        # → False, False, False, True\n```\n2. Passing that inside `df[...]` **keeps only the True rows**:\n```python\ndf[df['spend'] > 500]    # → Dee's row only\n```\nThe True/False Series is called a **boolean mask**."
+    },
+    {
+     "t": "ex",
+     "h": "Filters you'll use every day",
+     "b": "```python\ndf[df['city'] == 'London']                      # equals\ndf[df['city'] != 'London']                      # not equal\ndf[df['city'].isin(['London', 'York'])]         # any of a list\ndf[df['spend'].between(200, 700)]               # in a range (inclusive)\ndf[df['name'].str.contains('an', case=False)]   # text search\ndf[~df['city'].isin(['Leeds'])]                 # ~ means NOT\n```"
+    },
+    {
+     "t": "ex",
+     "h": "Map values with a dictionary",
+     "b": "```python\nregion = {'London': 'South', 'Leeds': 'North', 'York': 'North'}\ndf['region'] = df['city'].map(region)\n```\n| | name | city | region |\n|---|---|---|---|\n| **C01** | Ana | London | South |\n| **C02** | Ben | Leeds | North |"
+    },
+    {
+     "t": "warn",
+     "h": "map() turns unknowns into NaN",
+     "b": "If a value isn't in your dictionary, `.map()` returns `NaN` without any warning. A city spelled `'london'` (lower case) becomes NaN.\n\nCheck afterwards:\n```python\ndf['region'].isna().sum()   # should be 0\n```\nTo leave unmatched values unchanged instead, use `df['city'].replace(region)`."
+    },
+    {
+     "t": "ex",
+     "h": "Sort",
+     "b": "```python\ndf.sort_values('spend')                            # low → high (default)\ndf.sort_values('spend', ascending=False)           # high → low\ndf.sort_values(['city', 'spend'], ascending=[True, False])  # A→Z, then high→low\ndf.sort_index()                                    # by the index labels\ndf.nlargest(10, 'spend')                           # top 10 shortcut\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "What does `df[df['city'].isin(['London', 'York'])]` return?",
+     "o": [
+      "Only rows where city is both London and York",
+      "Rows where city is London or York",
+      "A True/False column",
+      "An error"
+     ],
+     "f": [
+      "A single cell can't be both.",
+      "Right. `isin` matches any value in the list.",
+      "That's just the mask. Wrapping it in `df[...]` returns the rows.",
+      "`isin` takes a list."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You map `{'GB': 'United Kingdom', 'NG': 'Nigeria'}` onto a country column that also has `'US'`. What happens to the US rows?",
+     "o": [
+      "They stay as 'US'",
+      "They become NaN",
+      "An error is raised",
+      "They're deleted"
+     ],
+     "f": [
+      "That's what `replace()` would do.",
+      "Right. `map()` gives NaN for anything not in the dictionary.",
+      "There's no error and no warning.",
+      "The rows stay. Only the value becomes NaN."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What's the default sort order of `sort_values()`?",
+     "o": [
+      "Ascending (smallest / A first)",
+      "Descending",
+      "Original order",
+      "By index"
+     ],
+     "f": [
+      "Right. Set `ascending=False` for highest first.",
+      "You need `ascending=False` for that.",
+      "It does reorder the rows.",
+      "That's `sort_index()`."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "\"Give me our top 5 customers by spend in the North region.\"",
+     "b": "```python\n(df[df['region'] == 'North']\n   .sort_values('spend', ascending=False)\n   .head(5)[['name', 'spend']])\n```\nFilter first, then sort, then take the top rows. I'd also check whether any customers are tied at 5th place, and whether region contains NaN that should have been mapped, so nobody gets left out without me noticing."
+    },
+    {
+     "t": "recall",
+     "q": "What is a boolean mask?",
+     "a": "A True/False Series from a condition. `df[mask]` keeps only the True rows."
+    },
+    {
+     "t": "recall",
+     "q": "How do you filter for several possible values?",
+     "a": "`df[df['col'].isin(['a', 'b'])]`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a boolean mask?",
+     "a": "A True/False Series from a condition. `df[mask]` keeps only the True rows."
+    },
+    {
+     "q": "How do you filter for several possible values?",
+     "a": "`df[df['col'].isin(['a', 'b'])]`"
+    },
+    {
+     "q": "How do you write NOT in a Pandas filter?",
+     "a": "`~`, e.g. `df[~df['city'].isin(['Leeds'])]`"
+    },
+    {
+     "q": "What does `.map(dict)` return for values not in the dictionary?",
+     "a": "`NaN`. Use `.replace(dict)` to keep them unchanged."
+    },
+    {
+     "q": "How do you sort highest first?",
+     "a": "`df.sort_values('col', ascending=False)`"
+    },
+    {
+     "q": "Quickest way to get the top 10 rows by a column?",
+     "a": "`df.nlargest(10, 'col')`"
+    }
+   ]
+  },
+  {
+   "id": "pandas-09",
+   "title": "Handling missing data",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "One blank column, the wrong decision",
+     "b": "150 of 1,000 survey respondents left \"monthly spend\" blank. If you fill those blanks with 0, average spend drops by 15%. That could lead marketing to cut a budget for customers who are actually spending.\n\nHow you deal with missing values is a **decision that shapes your results**, not just tidying up. Analysts spend a large share of their time on this kind of preparation."
+    },
+    {
+     "t": "learn",
+     "h": "What missing looks like",
+     "b": "Pandas only treats `NaN` and `None` as missing. Real data often hides gaps in other ways:\n\n`\"\"`  `\"N/A\"`  `\"Unknown\"`  `-1`  `9999`\n\nConvert these first, or Pandas will count them as real values:\n```python\ndf = pd.read_csv('survey.csv', na_values=['N/A', 'Unknown', -1])\n# or after loading:\ndf['age'] = df['age'].replace(9999, np.nan)\n```"
+    },
+    {
+     "t": "learn",
+     "h": "Ask why it's missing",
+     "b": "Take a survey where some people left their income blank:\n\n**MCAR** (completely at random): some paper forms got lost in the post. The gaps aren't related to anything.\n\n**MAR** (at random): younger people skip the question more often. The gaps are related to *another* column you can see, age.\n\n**MNAR** (not at random): high earners skip it *because* their income is high. The gaps are related to the missing value itself. This is the most dangerous case, because any fill will be biased."
+    },
+    {
+     "t": "ex",
+     "h": "Measure it first",
+     "b": "```python\ndf.isna().sum()                       # count missing per column\n(df.isna().mean() * 100).round(1)     # % missing per column\ndf[df.isna().any(axis=1)]             # rows with at least one gap\n```\n| column | % missing |\n|---|---|\n| customer_id | 0.0 |\n| age | 2.1 |\n| income | 15.0 |\n| referral_code | 78.4 |\n\nUse percentages, not counts. 150 missing out of 1,000 rows is very different from 150 out of 1 million."
+    },
+    {
+     "t": "learn",
+     "h": "Choosing what to do",
+     "b": "- **A few rows, random gaps:** drop those rows with `dropna()`.\n- **Column mostly empty** (roughly over 60%): consider dropping the whole column.\n- **Numbers with outliers:** fill with the **median**.\n- **Categories:** fill with the most common value (the mode) or with \"Unknown\".\n- **Time series:** carry values forward with `ffill()`, or estimate them with `interpolate()`.\n- **Groups that differ:** fill using each group's own median.\n\nWhatever you choose, **write down what you did and why**."
+    },
+    {
+     "t": "ex",
+     "h": "Why the median beats the mean",
+     "b": "Spend values: 100, 120, 110, **NaN**, 5000\n```python\ns.fillna(s.mean())     # mean of the rest = 1332.5\ns.fillna(s.median())   # median of the rest = 115\n```\nOne big spender pulls the mean up to 1,332.5, which looks nothing like a typical customer. The median, 115, does. **With skewed data, fill with the median.**"
+    },
+    {
+     "t": "ex",
+     "h": "Filling options",
+     "b": "```python\ndf['spend'] = df['spend'].fillna(df['spend'].median())  # median\ndf['city'] = df['city'].fillna('Unknown')                # label\ndf['city'] = df['city'].fillna(df['city'].mode()[0])     # most common\ndf['reading'] = df['reading'].ffill()   # copy the value from the row above\ndf['reading'] = df['reading'].bfill()   # copy the value from the row below\ndf['reading'] = df['reading'].interpolate()  # straight-line estimate\n```\nThe course used `fillna(method='ffill')`. That form is deprecated, so use `.ffill()` instead."
+    },
+    {
+     "t": "ex",
+     "h": "Dropping, precisely",
+     "b": "```python\ndf.dropna()                          # drop rows with ANY gap (careful!)\ndf.dropna(subset=['income'])         # only where income is missing\ndf.dropna(thresh=5)                  # keep rows with at least 5 real values\ndf.drop(columns=['referral_code'])   # drop a mostly-empty column\n```\nA plain `dropna()` can wipe out most of your data if a few columns are sparse. Check `df.shape` before and after."
+    },
+    {
+     "t": "ex",
+     "h": "Fill by group",
+     "b": "Incomes in London and York are very different, so one overall median is misleading. Fill each gap with the median for that person's region:\n```python\ndf['income'] = df['income'].fillna(\n    df.groupby('region')['income'].transform('median'))\n```\n`transform` gives back one value per row (that row's regional median), so it lines up with the gaps.",
+     "x": 1
+    },
+    {
+     "t": "warn",
+     "h": "Keep a record before you fill",
+     "b": "```python\ndf['income_was_missing'] = df['income'].isna()\ndf['income'] = df['income'].fillna(df['income'].median())\n```\nOnce you fill the gaps, you can't tell which values were real. A flag column keeps that information. Missingness itself is often a useful pattern, for example \"customers who hide their income churn more\".",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`s = pd.Series([1, np.nan, 3])` — what is `s.mean()`?",
+     "o": [
+      "NaN",
+      "1.33",
+      "2.0",
+      "An error"
+     ],
+     "f": [
+      "Unlike NumPy, Pandas skips NaN by default.",
+      "That would be treating NaN as 0: (1+0+3)/3.",
+      "Right. Pandas ignores the NaN and averages 1 and 3. Gaps don't crash your stats, but they do quietly shrink your sample.",
+      "No error. Pandas handles NaN in calculations."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "People with serious debt are less likely to answer a \"total debt\" question. What type of missingness is this?",
+     "o": [
+      "MCAR",
+      "MAR",
+      "MNAR",
+      "Not missing data"
+     ],
+     "f": [
+      "It isn't random. The gap depends on the debt itself.",
+      "MAR would mean the gap depends on a different column you can observe.",
+      "Right. The chance of a gap depends on the missing value itself, so any simple fill will underestimate debt.",
+      "A blank answer is missing data."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "Readings: 3.5, 4.5, NaN, 5.0. After `.ffill()`, what replaces the NaN?",
+     "o": [
+      "3.5",
+      "4.5",
+      "5.0",
+      "4.75"
+     ],
+     "f": [
+      "Forward fill uses the value directly above the gap.",
+      "Right. The last valid value is carried forward.",
+      "That's what backward fill (`bfill`) would give.",
+      "That's what `interpolate()` would give."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How do you handle missing data?\"",
+     "b": "First I measure it: the percentage missing in each column. Then I ask why it's missing, because that decides what's safe to do. If only a few rows are affected and the gaps look random, I drop them. For skewed numbers I use the median, and for categories I use the mode or an \"Unknown\" label. If groups differ, I fill using each group's median. I add a flag column so the filled values can be traced, and I report what I did. If I suspect the data is missing not at random, I raise it as a limitation rather than hide it."
+    },
+    {
+     "t": "recall",
+     "q": "How do you count missing values in every column?",
+     "a": "`df.isna().sum()`"
+    },
+    {
+     "t": "recall",
+     "q": "How do you get the % missing per column?",
+     "a": "`df.isna().mean() * 100`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you count missing values in every column?",
+     "a": "`df.isna().sum()`"
+    },
+    {
+     "q": "How do you get the % missing per column?",
+     "a": "`df.isna().mean() * 100`"
+    },
+    {
+     "q": "Mean or median to fill skewed numeric data?",
+     "a": "**Median.** A few extreme values pull the mean up or down, but they don't move the median."
+    },
+    {
+     "q": "MCAR, MAR, MNAR: what does each mean?",
+     "a": "**MCAR**: the gaps aren't related to anything. **MAR**: they're related to another observed column. **MNAR**: they're related to the missing value itself."
+    },
+    {
+     "q": "How do you drop rows only where one column is missing?",
+     "a": "`df.dropna(subset=['col'])`"
+    },
+    {
+     "q": "`ffill()` vs `bfill()`?",
+     "a": "`ffill` copies the value **above** into the gap. `bfill` copies the value **below**."
+    },
+    {
+     "q": "How do you treat placeholders like \"N/A\" or -1 as missing at load time?",
+     "a": "`pd.read_csv('f.csv', na_values=['N/A', -1])`"
+    },
+    {
+     "q": "Does `.mean()` include NaN?",
+     "a": "No. Pandas **skips NaN** by default (`skipna=True`)."
+    }
+   ]
+  },
+  {
+   "id": "pandas-10",
+   "title": "Spotting bad data and duplicates",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Present but wrong",
+     "b": "Missing data at least shows up as a gap. **Bad data** looks like a normal value: −1 guests at an event, a 220-year-old customer, or `'Y'`, `'yes'` and `'Yes'` used for the same answer. Research suggests that most spreadsheets contain errors, so look for them on purpose."
+    },
+    {
+     "t": "learn",
+     "h": "Four checks for bad data",
+     "b": "1. **Range:** are min and max realistic? (age 0–110, no negative prices)\n2. **Categories:** are only the expected labels there? Check with `value_counts()`.\n3. **Binary columns:** only 1/0 or True/False, with no `'zero'` or blanks.\n4. **Consistency:** spelling, capitals and spaces (`'London '` ≠ `'London'`).\n\nAlso look out for **systematic errors**, where every value is off by the same amount. A scale that was never zeroed adds 2 kg to everything, and that's much harder to spot."
+    },
+    {
+     "t": "ex",
+     "h": "Find bad values",
+     "b": "```python\ndf['age'].describe()                       # check min and max\ndf[(df['age'] < 0) | (df['age'] > 110)]    # rows outside the valid range\ndf['answer'].value_counts(dropna=False)    # see every variant, plus NaN\n```\n```\nYes    512\nyes     43\nY       21\nNo     398\nNaN     26\n```\nFour spellings of two answers. They need standardising before you count anything."
+    },
+    {
+     "t": "ex",
+     "h": "Standardise text",
+     "b": "```python\ndf['answer'] = (df['answer']\n                  .str.strip()           # remove spaces at either end\n                  .str.lower()           # 'Yes' → 'yes'\n                  .replace({'y': 'yes', 'n': 'no'}))\n```\nChaining `.str` methods cleans a whole text column in one go."
+    },
+    {
+     "t": "ex",
+     "h": "Duplicates",
+     "b": "```python\ndf.duplicated().sum()                          # count fully identical rows\ndf[df.duplicated(keep=False)]                  # show every copy\ndf = df.drop_duplicates()                      # remove exact copies\ndf = df.drop_duplicates(subset=['order_id'])   # one row per order_id\n```\nDuplicates often appear when files are combined or an export runs twice. They double revenue without anyone noticing."
+    },
+    {
+     "t": "warn",
+     "h": "Don't just delete it",
+     "b": "Before you remove a strange value, ask whether it's **impossible** (−3 items) or just **unusual** (one £20,000 order). An unusual value might be your most important customer. Fix or remove impossible values, and investigate unusual ones."
+    },
+    {
+     "t": "quiz",
+     "q": "A column of yes/no answers contains `'Yes'`, `'yes '` and `'YES'`. What's the cleanest fix?",
+     "o": [
+      "Delete the rows that don't match 'Yes'",
+      "`.str.strip().str.lower()`",
+      "`fillna('Yes')`",
+      "`drop_duplicates()`"
+     ],
+     "f": [
+      "You'd lose real answers.",
+      "Right. Remove the spaces and make everything lower case, and all three become 'yes'.",
+      "These values aren't missing.",
+      "These are different rows with the same meaning, not duplicate rows."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Every weight from Clinic B is exactly 2 kg higher than expected. What kind of error is this?",
+     "o": [
+      "Random error",
+      "Systematic error",
+      "Missing data",
+      "A duplicate"
+     ],
+     "f": [
+      "Random errors would vary from one reading to the next.",
+      "Right. A consistent offset usually points to a calibration problem.",
+      "The values are present.",
+      "These are separate records with shifted values."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "Revenue is up 30% this month, but the business says sales were flat. What do you check?",
+     "b": "I'd check for **duplicates first**, for example `drop_duplicates(subset=['order_id'])`, because a double-loaded file is the most common cause. Then I'd look for test or cancelled orders that should be excluded, currency or unit changes (pence vs pounds), and outliers like a single bulk order. I'd compare row counts and totals with the source system before reporting any growth."
+    },
+    {
+     "t": "recall",
+     "q": "What are the four checks for bad data?",
+     "a": "**Range** (min/max), **categories** (value_counts), **binary** values, **consistency** (spelling/case/spaces)."
+    },
+    {
+     "t": "recall",
+     "q": "How do you count duplicate rows?",
+     "a": "`df.duplicated().sum()`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What are the four checks for bad data?",
+     "a": "**Range** (min/max), **categories** (value_counts), **binary** values, **consistency** (spelling/case/spaces)."
+    },
+    {
+     "q": "How do you count duplicate rows?",
+     "a": "`df.duplicated().sum()`"
+    },
+    {
+     "q": "How do you keep one row per ID?",
+     "a": "`df.drop_duplicates(subset=['id'])`"
+    },
+    {
+     "q": "How do you remove spaces at the ends and lower-case a text column?",
+     "a": "`df['col'].str.strip().str.lower()`"
+    },
+    {
+     "q": "What is a systematic error?",
+     "a": "An error that shifts **every** value the same way (e.g. a scale that was never zeroed), so it's hard to spot from one reading."
+    },
+    {
+     "q": "Impossible value vs unusual value: what do you do with each?",
+     "a": "**Fix or remove** impossible values. **Investigate** unusual ones, because they may be real."
+    }
+   ]
+  },
+  {
+   "id": "pandas-11",
+   "title": "Descriptive statistics and outliers",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Describe before you conclude",
+     "b": "Before anyone builds a model or a dashboard, someone has to answer basic questions: what's typical, how much does it vary, and is anything strange? Descriptive statistics answer these, and they're also how you sense-check data. A max of 1,000,000 steps in a day means something has gone wrong."
+    },
+    {
+     "t": "ex",
+     "h": "The quick summary",
+     "b": "```python\ndf['steps'].describe()\n```\n```\ncount      940\nmean      7638\nstd       5087\nmin          0\n25%       3790\n50%       7406\n75%      10727\nmax      36019\n```\n`50%` is the **median**. `25%` and `75%` are the **quartiles**."
+    },
+    {
+     "t": "learn",
+     "h": "Centre: mean vs median",
+     "b": "- **Mean** (`mean()`): add up all the values and divide by how many there are. It's pulled towards extreme values.\n- **Median** (`median()`): the middle value when the values are sorted. Extreme values don't move it.\n- **Mode** (`mode()`): the most common value. It works for categories too.\n\nIf the **mean is much bigger than the median**, a few large values are pulling it up. The data is **right-skewed**, as with salaries, house prices and order values. For skewed data, report the median."
+    },
+    {
+     "t": "learn",
+     "h": "Spread: how much values vary",
+     "b": "- **Range** = max − min. It's simple but depends entirely on the two most extreme values.\n- **IQR** (interquartile range) = Q3 − Q1, the spread of the **middle 50%**. It isn't affected by outliers.\n- **Variance** (`var()`) = the average squared distance from the mean.\n- **Standard deviation** (`std()`) = the square root of the variance. It's in the **same units as the data**, so it's easier to explain.\n\nFor data with a normal (bell-shaped) distribution, about 68% of values are within 1 standard deviation of the mean, and about 95% are within 2."
+    },
+    {
+     "t": "ex",
+     "h": "Find outliers with the IQR rule",
+     "b": "```python\nq1 = df['steps'].quantile(0.25)   # 25th percentile\nq3 = df['steps'].quantile(0.75)   # 75th percentile\niqr = q3 - q1\n\nlow  = q1 - 1.5 * iqr             # lower fence\nhigh = q3 + 1.5 * iqr             # upper fence\noutliers = df[(df['steps'] < low) | (df['steps'] > high)]\n```\nThis is the same rule a **box plot** uses to draw its dots. Anything beyond the fences is flagged as an outlier to investigate."
+    },
+    {
+     "t": "ex",
+     "h": "Stats by group",
+     "b": "```python\ndf.groupby('city')['spend'].agg(['count', 'mean', 'median'])\n```\n| city | count | mean | median |\n|---|---|---|---|\n| Leeds | 1 | 180 | 180 |\n| London | 2 | 515 | 515 |\n| York | 1 | 950 | 950 |\n\n`groupby` splits the data by group, applies the calculation to each group, and combines the results. You'll use it constantly. It's covered fully in **Data Cleaning & Wrangling**.",
+     "x": 1
+    },
+    {
+     "t": "warn",
+     "h": "Reading scientific notation",
+     "b": "```\nTotalSteps    2.587910e+07\n```\n`e+07` means move the decimal point 7 places to the right: **25,879,100**. `e-03` means move it 3 places to the left. To show normal numbers:\n```python\npd.set_option('display.float_format', '{:,.2f}'.format)\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "Order values have a mean of £180 and a median of £45. What does that tell you?",
+     "o": [
+      "The data is symmetrical",
+      "It's right-skewed: a few large orders pull the mean up",
+      "There's an error in the data",
+      "The data is left-skewed"
+     ],
+     "f": [
+      "Then the mean and median would be close together.",
+      "Right. A typical order is nearer £45, so report the median.",
+      "Not necessarily. Skew is normal for money values.",
+      "A left skew would put the mean below the median."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Q1 = 20, Q3 = 40. Using the IQR rule, which value is an outlier?",
+     "o": [
+      "10",
+      "65",
+      "75",
+      "0"
+     ],
+     "f": [
+      "The lower fence is 20 − 1.5×20 = −10, so 10 is fine.",
+      "The upper fence is 40 + 1.5×20 = 70, so 65 is fine.",
+      "Right. 75 is above the upper fence of 70.",
+      "0 is above the lower fence of −10."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "Why is the standard deviation easier to explain than the variance?",
+     "o": [
+      "It's in the same units as the data",
+      "It's always smaller",
+      "It ignores outliers",
+      "It works on text"
+     ],
+     "f": [
+      "Right. \"Give or take 2,000 steps\" makes sense, whereas squared steps don't.",
+      "Not if the variance is below 1.",
+      "Outliers affect both.",
+      "Neither works on text."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"The CEO wants the average salary for a press release. What do you tell them?\"",
+     "b": "I'd recommend the **median**. Salaries are right-skewed: a few very high earners pull the mean up, so it overstates what a typical employee earns. I'd present the median, mention the mean for transparency, and add the IQR or a distribution chart so the spread is clear. I'd also check that both figures use the same definition, for example full-time staff only."
+    },
+    {
+     "t": "recall",
+     "q": "Which value in `describe()` is the median?",
+     "a": "The **50%** row."
+    },
+    {
+     "t": "recall",
+     "q": "Mean much larger than median means…?",
+     "a": "**Right-skewed** data: a few large values pull the mean up."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Which value in `describe()` is the median?",
+     "a": "The **50%** row."
+    },
+    {
+     "q": "Mean much larger than median means…?",
+     "a": "**Right-skewed** data: a few large values pull the mean up."
+    },
+    {
+     "q": "How do you calculate the IQR in Pandas?",
+     "a": "`df['x'].quantile(0.75) - df['x'].quantile(0.25)`"
+    },
+    {
+     "q": "What is the IQR outlier rule?",
+     "a": "An outlier is below **Q1 − 1.5×IQR** or above **Q3 + 1.5×IQR**."
+    },
+    {
+     "q": "How do standard deviation and variance relate?",
+     "a": "SD = **√variance**. SD is in the same units as the data."
+    },
+    {
+     "q": "What does `3.2e+04` mean?",
+     "a": "**32,000**: move the decimal point 4 places to the right."
+    },
+    {
+     "q": "The 68–95 rule?",
+     "a": "In normally distributed data, about **68%** of values are within 1 SD of the mean and about **95%** within 2 SD."
+    }
+   ]
+  },
+  {
+   "id": "pandas-12",
+   "title": "Scaling and normalising data",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Comparing apples and kilograms",
+     "b": "Steps per day range from 0 to 36,000. Hours of sleep range from 0 to 12. If you combine them in a model or calculate distances between customers, steps dominate just because the numbers are bigger. **Scaling** puts features on a comparable scale so each one gets a fair weight."
+    },
+    {
+     "t": "learn",
+     "h": "Normalisation vs standardisation",
+     "b": "- **Normalisation (min-max):** rescale to the range **0 to 1**. Common for skewed data and features with a fixed range.\n- **Standardisation (z-score):** rescale to **mean 0 and standard deviation 1**. Common when data is roughly normal. It's what many machine learning models expect.\n\nNeither one changes the **shape** of the distribution, only its scale. Skewed data stays skewed."
+    },
+    {
+     "t": "ex",
+     "h": "Min-max scaling",
+     "b": "**x_norm = (x − min) / (max − min)**\n```python\ncol = df['steps']\ndf['steps_norm'] = (col - col.min()) / (col.max() - col.min())\n```\n| steps | steps_norm |\n|---|---|\n| 0 | 0.00 |\n| 9,000 | 0.25 |\n| 36,000 | 1.00 |"
+    },
+    {
+     "t": "ex",
+     "h": "Max-absolute and z-score",
+     "b": "```python\ncol = df['distance']\ndf['dist_maxabs'] = col / col.abs().max()        # range −1 to 1\n\ndf['steps_z'] = (df['steps'] - df['steps'].mean()) / df['steps'].std()\n```\nA **z-score** of 2 means \"2 standard deviations above the mean\". It's also a quick way to spot outliers: values beyond ±3 are rare.\n\nThe course wrote these as functions with loops. Pandas does the same maths on whole columns at once, so one line is enough."
+    },
+    {
+     "t": "warn",
+     "h": "Don't scale everything",
+     "b": "- **Never scale ID columns**: an ID is a label, not a measurement.\n- Don't scale categories that have been encoded as numbers.\n- Keep the original column. Add the scaled version as a new column.\n- In machine learning, calculate min/max or mean/std on the **training data only**, then apply them to the test data. Otherwise information from the test data leaks into training."
+    },
+    {
+     "t": "ex",
+     "h": "Scikit-learn scalers",
+     "b": "```python\nfrom sklearn.preprocessing import MinMaxScaler, StandardScaler\n\nscaler = StandardScaler()\ndf[['steps_z', 'sleep_z']] = scaler.fit_transform(df[['steps', 'sleep']])\n```\nIn real projects you'll use scikit-learn's scalers, because they remember the training values and apply them consistently to new data.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "After min-max scaling, what value does the original maximum become?",
+     "o": [
+      "0",
+      "1",
+      "The mean",
+      "It stays the same"
+     ],
+     "f": [
+      "The minimum becomes 0.",
+      "Right. (max − min) / (max − min) = 1.",
+      "Min-max scaling doesn't use the mean.",
+      "Every value is rescaled."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A customer's z-score for spend is −1.5. What does it mean?",
+     "o": [
+      "They spent £1.50",
+      "They spent 1.5 standard deviations below average",
+      "Their data is missing",
+      "They're an outlier"
+     ],
+     "f": [
+      "A z-score isn't in money units.",
+      "Right. Negative means below the mean.",
+      "A z-score is calculated from a real value.",
+      "±1.5 is unusual but not extreme. Outliers are usually beyond ±3."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which column should you NOT scale?",
+     "o": [
+      "Monthly spend",
+      "Age",
+      "Customer ID",
+      "Hours active"
+     ],
+     "f": [
+      "That's a measurement, so it's a good candidate.",
+      "That's a measurement, so it's a good candidate.",
+      "Right. IDs are labels, and scaling them gives meaningless numbers.",
+      "That's a measurement, so it's a good candidate."
+     ],
+     "a": 2
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "A data scientist asks you to \"normalise the features\" before clustering customers. What do you do and why?",
+     "b": "Clustering works by measuring distances between customers, so a large-number feature like annual spend would swamp small ones like visits per month. I'd scale each numeric feature, usually with standardisation (z-scores), or min-max if they asked for a 0–1 range. I'd exclude IDs and labels, keep the original columns, and save the fitted scaler so new customers are scaled the same way."
+    },
+    {
+     "t": "recall",
+     "q": "Min-max formula?",
+     "a": "**(x − min) / (max − min)** → values between 0 and 1."
+    },
+    {
+     "t": "recall",
+     "q": "Z-score formula?",
+     "a": "**(x − mean) / std** → mean 0, SD 1."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Min-max formula?",
+     "a": "**(x − min) / (max − min)** → values between 0 and 1."
+    },
+    {
+     "q": "Z-score formula?",
+     "a": "**(x − mean) / std** → mean 0, SD 1."
+    },
+    {
+     "q": "Normalisation vs standardisation?",
+     "a": "Normalisation rescales to **0–1**. Standardisation rescales to **mean 0, SD 1**."
+    },
+    {
+     "q": "Does scaling change the shape of a distribution?",
+     "a": "**No.** Only the scale changes. Skewed data stays skewed."
+    },
+    {
+     "q": "Why scale features before clustering?",
+     "a": "Distance-based methods would otherwise be dominated by features with **bigger numbers**."
+    },
+    {
+     "q": "Which columns should you never scale?",
+     "a": "**IDs** and other labels or categories encoded as numbers."
+    }
+   ]
+  }
+ ]
+}

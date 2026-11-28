@@ -1,0 +1,424 @@
+=== pandas-01 | What is Pandas? | 5
+--- why: Every analysis starts here
+Excel stops coping at about a million rows, and doing the same clean-up every Monday by hand is slow and error-prone.
+
+**Pandas** is a Python library that loads, cleans, reshapes and summarises tables of data. You write the steps once and can rerun them on next week's file in seconds. It's the most-used tool in a Python data analyst's day, and you'll see it in nearly every job description that mentions Python.
+--- learn: Two building blocks
+Pandas has two main structures.
+
+**Series**: a single column of values, plus labels for each value (called the **index**).
+
+**DataFrame**: a whole table. Every column in a DataFrame is a Series, and they all share the same index.
+
+If you know Excel: a DataFrame is a worksheet, a Series is one column, and the index is like the row numbers down the left side, except you can choose your own labels.
+--- ex: Spot the parts
+| | name | city | spend |
+|---|---|---|---|
+| **0** | Ana | London | 620 |
+| **1** | Ben | Leeds | 180 |
+| **2** | Chi | London | 410 |
+
+- The whole table is a **DataFrame**.
+- `name`, `city` and `spend` are **column labels**. Each column on its own is a **Series**.
+- `0, 1, 2` down the left side is the **index**. Pandas starts counting at 0.
+- `620` is a single **value**, sitting where row 0 and column `spend` meet.
+--- learn: Tidy data
+A table is **tidy** when:
+
+- each **column** is one variable (e.g. `spend`)
+- each **row** is one observation (e.g. one customer)
+- each **cell** holds one value
+
+Most Pandas tools assume your data is tidy. If a column holds two things at once (like `"London, 620"`), you'll usually need to split it first.
+--- ex: Import Pandas
+```python
+import pandas as pd   # load Pandas and call it 'pd'
+import numpy as np    # NumPy: the maths engine Pandas is built on
+```
+You run this once at the top of every notebook. The short names `pd` and `np` are a convention that everyone uses, so code you find online will match.
+
+If you restart your notebook, run the imports again: code sitting in a cell isn't loaded until you run it.
+--- warn: Capital letters matter
+```python
+pd.series([1, 2, 3])      # AttributeError
+pd.Series([1, 2, 3])      # works
+pd.dataframe(data)        # AttributeError
+pd.DataFrame(data)        # works
+```
+Python is **case-sensitive**. `Series` and `DataFrame` are written with capital letters. The same goes for column names: `df['Age']` and `df['age']` are different columns.
+--- quiz
+In a DataFrame, what is each individual column?
+* A list || Close, but a column has an index and analysis methods that a plain list doesn't.
+*+ A Series || Right. A DataFrame is a collection of Series that share one index.
+* A dictionary || Dictionaries are often used to create DataFrames, but a column itself is a Series.
+* An index || The index is the set of row labels, not the columns.
+--- quiz
+A column contains values like `"London, 620"`. What's the problem?
+* Nothing, Pandas handles it || Pandas will treat it as text, so you can't do maths on the 620.
+*+ It isn't tidy: two variables are in one cell || Right. City and spend should be separate columns.
+* The index is missing || The index is separate from the cell contents.
+* It needs to be a Series || It's already a column, so it's already a Series. The problem is what's in the cells.
+--- real: On the job
+Q: A colleague asks why you'd use Pandas when the data is already in Excel.
+Pandas makes the work **repeatable** and **scalable**. I write the cleaning steps once and rerun them on every new file, so nothing gets missed by hand. It handles millions of rows that would freeze Excel. And the code itself documents exactly what was done to the data, which matters for audits and handovers.
+--- flash
+Q: What is a Pandas Series?
+A: A single column of values with an **index** (labels for each value). It's one-dimensional.
+Q: What is a DataFrame?
+A: A table (two-dimensional) of rows and columns. Each column is a Series, and they all share one index.
+Q: What is the index?
+A: The labels for the rows. By default they're 0, 1, 2… but you can set your own (e.g. customer IDs).
+Q: The three rules of tidy data?
+A: Each **column** is a variable, each **row** is an observation, each **cell** is one value.
+Q: Standard way to import Pandas?
+A: `import pandas as pd`
+
+=== pandas-02 | Creating Series and DataFrames | 6
+--- why: Building data by hand
+Most data comes from files, but you'll often build small tables yourself: for example, to test code before running it on a big file, to make a lookup table (like region codes to region names), or to collect results from a calculation into something you can chart.
+--- ex: A Series from a list
+```python
+sales = pd.Series([45000, 23400, 67000])   # list → Series
+print(sales)
+```
+```
+0    45000
+1    23400
+2    67000
+dtype: int64
+```
+Pandas gives each value a default index (0, 1, 2) and reports the **dtype** (data type). `int64` means whole numbers.
+--- ex: A Series with your own labels
+```python
+sales = pd.Series([45000, 23400, 67000],
+                  index=['Jan', 'Feb', 'Mar'])   # custom labels
+sales['Feb']    # → 23400
+```
+Or build it from a dictionary: the **keys become the index**, and the **values become the data**.
+```python
+currencies = pd.Series({'GB': 'Pound', 'US': 'Dollar', 'NG': 'Naira'})
+currencies['NG']   # → 'Naira'
+```
+--- ex: A DataFrame from a dictionary
+```python
+data = {'name':  ['Ana', 'Ben', 'Chi'],     # each key = a column
+        'city':  ['London', 'Leeds', 'London'],
+        'spend': [620, 180, 410]}
+
+df = pd.DataFrame(data)   # build the table
+df                        # show it
+```
+| | name | city | spend |
+|---|---|---|---|
+| **0** | Ana | London | 620 |
+| **1** | Ben | Leeds | 180 |
+| **2** | Chi | London | 410 |
+--- learn: Data types (dtypes)
+Every column has one data type:
+
+- `int64`: whole numbers (`620`)
+- `float64`: decimals (`3.75`), **and any number column that contains a missing value**
+- `str`: text (`'London'`). In Pandas versions before 3.0, which the course used, text shows as `object`.
+- `object`: a mix of types (or text, in older Pandas)
+- `bool`: True or False
+- `datetime64`: dates and times
+- `category`: a small set of repeated labels (saves memory)
+
+Checking dtypes is one of the first things you'll do, because maths only works on number types.
+--- warn: Lists must be the same length
+```python
+pd.DataFrame({'name': ['Ana', 'Ben', 'Chi'],
+              'spend': [620, 180]})
+# ValueError: All arrays must be of the same length
+```
+Every column needs one value per row. If a value is unknown, put `None` or `np.nan` in its place. Don't leave it out.
+--- quiz
+`pd.Series([1, 2, 3.5])` — what dtype does Pandas use?
+* int64 || 3.5 isn't a whole number, so Pandas can't store the column as integers.
+*+ float64 || Right. One decimal makes the whole column float.
+* str || `str` is for text. These are all numbers.
+* mixed || Pandas doesn't have a 'mixed' dtype. It picks one type for the whole column.
+--- quiz
+When you create a Series from a dictionary, what do the dictionary keys become?
+*+ The index || Right. Keys become the labels, and values become the data.
+* The values || The values become the data. The keys become the labels.
+* The column name || A Series has an optional `name`, but keys become the index.
+* They're dropped || They're kept as the index.
+--- learn: Categorical data [beyond]
+A column like `region` that repeats a few values thousands of times is **categorical**. Converting it saves memory and makes grouping faster:
+```python
+df['city'] = df['city'].astype('category')
+```
+Categorical data is **qualitative**, so summarise it with **counts and bar charts**, not averages.
+--- flash
+Q: What happens to dictionary keys when you pass a dict to `pd.DataFrame()`?
+A: Each **key becomes a column name**, and each list of values becomes that column.
+Q: Why might a column of numbers show as `float64` instead of `int64`?
+A: It contains a decimal **or a missing value** (`NaN` counts as a float).
+Q: A number column shows dtype `str` (or `object` in older Pandas). What does that mean?
+A: The values were read as **text**, so you can't do maths on them until you convert them.
+Q: How do you set your own row labels when creating a Series?
+A: Pass `index=[...]`, e.g. `pd.Series([1, 2], index=['a', 'b'])`.
+Q: How should categorical data be summarised?
+A: With **counts / frequency tables and bar charts**, not means.
+
+=== pandas-03 | Loading data from files | 7
+--- why: Getting data in is step one
+Real data arrives as CSV exports, Excel workbooks, database tables and web downloads. **Data ingestion** means reading that data into Python. If you get it wrong, for example with a missing header, the wrong separator, or numbers read as text, everything you do afterwards is built on bad data.
+--- learn: A read function for each format
+- `pd.read_csv('file.csv')`: comma-separated text (the most common)
+- `pd.read_excel('file.xlsx', sheet_name='Sales')`: Excel workbooks
+- `pd.read_csv('file.txt', sep='\t')`: tab-separated (TSV)
+- `pd.read_json('file.json')`: JSON from APIs and the web
+- `pd.read_sql(query, connection)`: database tables
+
+Each returns a DataFrame. They also have matching `to_` functions for saving: `df.to_csv('clean.csv', index=False)`.
+--- ex: Read a CSV
+```python
+fitness = pd.read_csv('daily_activity.csv')   # load the file
+fitness.head()                                # first 5 rows
+```
+By default Pandas:
+- uses the **first row as column names**
+- splits columns at each **comma**
+- adds a 0, 1, 2… **index**
+- **guesses each column's dtype**
+
+Pandas looks for the file in your **working directory**, the folder your notebook is in.
+--- ex: When the file isn't standard
+```python
+pd.read_csv('file.csv', sep=';')           # semicolons (common in Europe)
+pd.read_csv('file.csv', header=None)       # no header row
+pd.read_csv('file.csv', names=['id', 'date', 'steps'])  # your own headers
+pd.read_csv('file.csv', index_col='id')    # use a column as the index
+pd.read_csv('file.csv', parse_dates=['date'])  # read dates as dates
+```
+Open the file in a text editor first. Ten seconds of looking saves an hour of debugging.
+--- warn: Two errors you will definitely see
+`FileNotFoundError`: Python can't find the file. Check the spelling and the `.csv` extension, and check that the file is in your working directory. If it's somewhere else, give the full path:
+```python
+pd.read_csv('/Users/you/Documents/data/sales.csv')
+```
+`UnicodeDecodeError`: the file wasn't saved in UTF-8 (Excel often saves CSVs in a different format). Tell Pandas which encoding the file uses:
+```python
+pd.read_csv('sales.csv', encoding='latin-1')
+```
+--- warn: Save without the index
+```python
+df.to_csv('clean.csv')               # adds an unnamed 0,1,2... column
+df.to_csv('clean.csv', index=False)  # what you usually want
+```
+If you forget `index=False`, every time you save and reload you get an extra `Unnamed: 0` column.
+--- quiz
+A CSV has no header row. You load it with plain `pd.read_csv('data.csv')`. What happens?
+* Pandas detects it and adds numbers || Pandas can't tell. It assumes the first row is the header.
+*+ The first data row becomes the column names || Right. You lose a row of data, and the column names are nonsense. Use `header=None` or `names=[...]`.
+* An error is raised || No error, which is what makes this mistake easy to miss.
+* All rows load fine || The first row is used as headers, not loaded as data.
+--- quiz
+A European file uses `;` between values. Which option fixes it?
+* `delimiter=False` || That isn't a valid setting.
+*+ `sep=';'` || Right. `sep` sets the separator.
+* `header=';'` || `header` is the row number that holds the column names.
+* `encoding=';'` || Encoding is the file's character format, not its separator.
+--- real: On the job
+Q: You load a sales file and the revenue column has a text dtype (`str` / `object`), not a number. What do you check?
+I'd check the raw values. Usually it's a currency symbol (`£1,200`), thousands separators, or a text placeholder like `"N/A"` that has turned the column into text. I'd fix it at load time where possible, for example with `thousands=','` and `na_values=['N/A']`. Otherwise I'd strip the symbols after loading and convert with `pd.to_numeric`. Then I'd confirm that `dtypes` and a few totals match the source system.
+--- flash
+Q: Function to load a CSV file?
+A: `pd.read_csv('file.csv')`
+Q: Option to load a semicolon-separated file?
+A: `sep=';'`
+Q: Option when a file has no header row?
+A: `header=None`, or provide your own headers with `names=[...]`.
+Q: How do you save a DataFrame to CSV without an extra index column?
+A: `df.to_csv('file.csv', index=False)`
+Q: What does `FileNotFoundError` usually mean?
+A: The name, extension or path is wrong, or the file isn't in the **working directory**.
+Q: What does `UnicodeDecodeError` mean, and what's a common fix?
+A: The file isn't UTF-8 encoded. Try `encoding='latin-1'`.
+
+=== pandas-04 | First look at your data | 6
+--- why: Check before you trust
+Before calculating anything, confirm the data loaded correctly and get a feel for it: how big it is, what's in each column, what types Pandas has guessed, and where the gaps are. This is the Python version of scrolling through a spreadsheet and sense-checking it, but it works on a million rows.
+--- ex: The five-command health check
+```python
+df.head()       # first 5 rows (head(10) for 10)
+df.tail()       # last 5 rows: look for totals or notes
+df.shape        # (rows, columns), no brackets
+df.info()       # column names, non-null counts, dtypes
+df.describe()   # stats for number columns
+```
+Run these every time you load a new file.
+--- ex: Reading info()
+```
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 940 entries, 0 to 939
+Data columns (total 4 columns):
+ #  Column        Non-Null Count  Dtype
+ 0  Id            940 non-null    int64
+ 1  ActivityDate  940 non-null    str
+ 2  TotalSteps    863 non-null    float64
+ 3  Calories      940 non-null    int64
+```
+What this tells you:
+- 940 rows in total
+- `TotalSteps` has 863 non-null values, so **77 are missing**
+- `ActivityDate` is `str` (shown as `object` in older Pandas), so it was **read as text, not as a date**
+--- learn: Attributes vs methods
+Some things have brackets and some don't:
+
+- **Attributes** (no brackets) are facts about the object: `df.shape`, `df.dtypes`, `df.columns`, `df.index`
+- **Methods** (with brackets) do something: `df.head()`, `df.info()`, `df.describe()`
+
+If you write `df.shape()`, you get `TypeError: 'tuple' object is not callable`.
+--- warn: Look at the tail too
+Exports often end with a **totals row** or a note like `"Report generated 01/11"`. If you only check `head()`, you'll miss it, and every sum you calculate will count the total twice.
+--- ex: Other quick checks [beyond]
+```python
+df.columns.tolist()          # all column names as a list
+df['city'].unique()          # the distinct values
+df['city'].nunique()         # how many distinct values
+df['city'].value_counts()    # count of each value
+df.duplicated().sum()        # how many fully duplicated rows
+df.sample(5)                 # 5 random rows, more honest than head()
+```
+--- quiz
+`df.shape` returns `(940, 15)`. What does it mean?
+* 940 columns, 15 rows || It's always rows first.
+*+ 940 rows, 15 columns || Right. Rows, then columns.
+* 940 values missing || `shape` is only about size.
+* 15 data types || That's what `dtypes` would show you.
+--- quiz
+`info()` shows `Revenue  812 non-null  str` in a 1,000-row DataFrame. Which TWO problems does this show?
+*+ 188 missing values, and the numbers are stored as text || Right. Both need fixing before you can sum revenue.
+* 812 duplicates || `info()` doesn't check for duplicates.
+* Revenue is the index || It's listed as a normal column.
+* There's nothing wrong || A text dtype for revenue is almost always a problem.
+--- real: On the job
+Q: Your manager says "the dashboard total is 2x what finance reports". Where do you look first?
+I'd look for double counting: a **totals row** left in the source export (check `tail()`), **duplicate rows** (`df.duplicated().sum()`), or a join that multiplied rows. I'd compare `df.shape` with the row count in the source system, then reconcile a single month by hand against finance's figure.
+--- flash
+Q: What does `df.shape` return?
+A: A tuple of **(rows, columns)**. It's an attribute, so no brackets.
+Q: Which command shows column names, non-null counts and dtypes together?
+A: `df.info()`
+Q: What does `df.describe()` summarise by default?
+A: The **numeric** columns: count, mean, std, min, quartiles (25/50/75%), max.
+Q: Why check `df.tail()` and not just `head()`?
+A: Exports often end with **totals rows or notes** that would distort calculations.
+Q: How do you count how often each value appears in a column?
+A: `df['col'].value_counts()`
+
+=== pandas-05 | Loading only what you need | 5
+--- why: Big files, small laptops
+A 5 GB file won't fit in your laptop's memory, and waiting 3 minutes every time you rerun a cell kills your focus. If you load only the columns and rows you need, everything runs faster. It's also safer: you aren't keeping sensitive columns, like customer contact details, that you don't need.
+--- ex: Choose columns with usecols
+```python
+cols = ['Id', 'ActivityDate', 'TotalSteps']    # what you need
+df = pd.read_csv('daily_activity.csv', usecols=cols)
+```
+Unwanted columns are never loaded into memory. Copy the names from `list(df)` to avoid typos.
+--- ex: Limit or skip rows
+```python
+pd.read_csv('big.csv', nrows=1000)          # first 1,000 rows only
+pd.read_csv('report.csv', skiprows=3)       # skip 3 junk lines at the top
+pd.read_csv('report.csv', skiprows=[1, 5])  # skip specific line numbers
+pd.read_csv('report.csv', skipfooter=2, engine='python')  # drop 2 lines at the bottom
+```
+Use `nrows` to test your code quickly on a sample before running it on the full file.
+--- warn: skiprows counts the header too
+Line 0 of the file is the header. `skiprows=[0, 1, 2]` throws away your column names, so the next data row becomes the header without any warning. To skip data rows but keep the header, start counting at 1.
+--- ex: Read in chunks [beyond]
+```python
+total = 0
+for chunk in pd.read_csv('huge.csv', chunksize=100_000):  # 100k rows at a time
+    total += chunk['amount'].sum()                         # process, then discard
+```
+This works through a file of any size without loading it all at once.
+--- quiz
+You want the first 50 rows of only `Id` and `Calories`. Which works?
+* `pd.read_csv('f.csv', rows=50, cols=['Id','Calories'])` || Those parameter names don't exist.
+*+ `pd.read_csv('f.csv', nrows=50, usecols=['Id','Calories'])` || Right. You can combine both.
+* `pd.read_csv('f.csv').head(50)['Id','Calories']` || This loads everything first, and selecting two columns needs double brackets.
+* `pd.read_csv('f.csv', skiprows=50)` || That skips 50 rows instead of keeping them.
+--- flash
+Q: Option to load only certain columns?
+A: `usecols=['col1', 'col2']`
+Q: Option to load only the first N rows?
+A: `nrows=N`
+Q: Option to ignore lines at the bottom of a file?
+A: `skipfooter=N` (needs `engine='python'`)
+Q: Why does `skiprows=[0, 1]` cause problems?
+A: Row 0 is the **header**, so the next data row becomes the column names.
+
+=== pandas-06 | Adding, changing and removing columns | 7
+--- why: Data rarely arrives in the shape you need
+You'll constantly derive new columns (profit = revenue − cost), rename unclear headers (`Unnamed: 3` → `region`), drop columns you don't need and stack new rows of data. These are the everyday edits of analysis.
+--- ex: Create a calculated column
+```python
+df['profit'] = df['revenue'] - df['cost']          # row-by-row maths
+df['vat'] = df['revenue'] * 0.2                    # constant applied to all rows
+df['big_order'] = df['revenue'] > 1000             # True/False column
+```
+Assigning to a column name that doesn't exist yet **creates** it. Pandas calculates every row at once, so you don't need a loop. This is called **vectorisation**.
+--- ex: Rename and drop
+```python
+df = df.rename(columns={'Unnamed: 3': 'region',     # old: new
+                        'Rev': 'revenue'})
+
+df = df.drop(columns=['notes', 'temp_id'])         # remove columns
+df = df.drop(index=[0, 5])                         # remove rows by label
+```
+Most methods return a **new** DataFrame, so assign the result back (`df = ...`) or the change disappears.
+--- ex: Stack rows with concat
+```python
+jan = pd.read_csv('sales_jan.csv')
+feb = pd.read_csv('sales_feb.csv')
+
+sales = pd.concat([jan, feb], ignore_index=True)   # Feb underneath Jan
+```
+`ignore_index=True` renumbers the index 0, 1, 2… so you don't end up with two rows labelled 0.
+--- warn: append() no longer exists
+Older tutorials (including parts of the course) use `df.append(other)`. It was **removed in Pandas 2.0** and now gives `AttributeError`. Use `pd.concat([df, other])` instead.
+--- ex: Keep values in a range
+```python
+df['discount'] = df['discount'].clip(0, 0.5)   # min 0, max 0.5
+df['calories'] = df['calories'].clip(0, None)  # no negatives, no upper limit
+```
+`clip()` caps values that are impossible, like negative calories, or limits ones that are extreme.
+--- ex: Change a column's type [beyond]
+```python
+df['date'] = pd.to_datetime(df['date'])                 # text → date
+df['amount'] = pd.to_numeric(df['amount'], errors='coerce')  # bad → NaN
+df['store_id'] = df['store_id'].astype(str)             # number → text
+```
+`errors='coerce'` turns anything that can't be converted into `NaN`, so you can find and handle it, instead of the whole command crashing.
+--- quiz
+You run `df.rename(columns={'Rev': 'revenue'})` and then `df['revenue']` raises `KeyError`. Why?
+* The dictionary is backwards || It's correct: old name first, then new name.
+*+ The result wasn't assigned back to df || Right. `rename` returns a new DataFrame. Write `df = df.rename(...)`.
+* Column names can't be renamed || They can. The problem is that the result wasn't saved.
+* You need double brackets || You need double brackets to select several columns, but that isn't the problem here.
+--- quiz
+`df['total'] = df['price'] * df['qty']` on 1 million rows. How does Pandas do it?
+* It loops through each row, slowly || That's what a Python `for` loop would do.
+*+ It calculates whole columns at once (vectorised) || Right. Vectorised maths is fast and needs no loop.
+* It only does the first row || It does every row.
+* It raises an error || It works as long as both columns are numeric.
+--- real: On the job
+Q: You need to combine 12 monthly CSV exports into one table. How?
+I'd load them in a loop or list comprehension and use `pd.concat(list_of_dfs, ignore_index=True)`. First I'd check the files all have the same column names and dtypes, because a renamed column in one month creates a half-empty duplicate column. I'd add a `source_month` column before combining so every row can be traced back to its file, then check the total row count equals the sum of the individual files.
+--- flash
+Q: How do you create a new column from two existing ones?
+A: `df['new'] = df['a'] - df['b']`. Assigning to a new name creates the column.
+Q: How do you rename a column?
+A: `df = df.rename(columns={'old': 'new'})`
+Q: How do you remove columns?
+A: `df = df.drop(columns=['a', 'b'])`
+Q: What replaced `df.append()` in Pandas 2.0?
+A: `pd.concat([df1, df2], ignore_index=True)`
+Q: What does `errors='coerce'` do in `pd.to_numeric`?
+A: Turns values that can't be converted into `NaN` instead of raising an error.
+Q: What is vectorisation?
+A: Doing a calculation on a **whole column at once**, which is much faster than looping row by row.

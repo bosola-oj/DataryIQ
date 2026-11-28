@@ -1,0 +1,196 @@
+=== pandas-07 | Selecting data: loc and iloc | 7
+--- why: The question your manager will actually ask
+"Can you pull just the London customers who spent over £500, with their name and spend?"
+
+Picking the right rows and columns is the thing you will do most often in Pandas. If you pick the wrong ones, every chart and number after that is wrong too, and nothing will warn you.
+--- learn: Two ways to point at data
+Think of a theatre. You can find a seat by its **label** ("Row F, seat 12") or by its **position** ("the third seat from the left").
+
+- `loc` uses **labels**: the names in the index and the column headers.
+- `iloc` uses **positions**, which count from 0. The **i** stands for **integer**.
+
+Both use the same pattern: `df.loc[rows, columns]`
+--- ex: Our example data
+A DataFrame called `df`. The index holds customer IDs:
+
+| | name | city | spend |
+|---|---|---|---|
+| **C01** | Ana | London | 620 |
+| **C02** | Ben | Leeds | 180 |
+| **C03** | Chi | London | 410 |
+| **C04** | Dee | York | 950 |
+
+```python
+df.loc['C02']              # by label    → Ben's row
+df.iloc[0]                 # by position → Ana's row (first)
+df.loc['C04', 'spend']     # one cell    → 950
+df['name']                 # one column (a Series)
+df[['name', 'spend']]      # several columns: note the double brackets
+```
+--- warn: Slices end differently
+This mistake catches almost everyone:
+```python
+df.loc['C01':'C03']    # C01, C02 AND C03 → 3 rows
+df.iloc[0:3]           # positions 0, 1, 2 → 3 rows
+df.iloc[0:2]           # positions 0, 1 only → 2 rows
+```
+**loc includes the end label. iloc stops before the end number**, the same way Python lists do.
+--- quiz
+Using the table, how many rows does `df.loc['C02':'C04']` return?
+* 2 || That would be true for iloc, but loc includes the end label.
+*+ 3 || Right. C02, C03 and C04 are all included, because loc slices include the end label.
+* 4 || There are only 3 labels from C02 to C04.
+* An error, because labels can't be sliced || You can slice labels with loc as long as the index is in order.
+--- ex: Answering the manager's question
+Put conditions in the row slot and column names in the column slot:
+```python
+df.loc[(df['city'] == 'London') & (df['spend'] > 500),
+       ['name', 'spend']]
+```
+| | name | spend |
+|---|---|---|
+| **C01** | Ana | 620 |
+
+Chi is in London but only spent 410, so she's left out. Each condition needs its own **brackets**. Use `&` for "and" and `|` for "or".
+--- warn: The change that silently doesn't happen
+```python
+df[df['spend'] > 500]['vip'] = True     # wrong
+```
+This is **chained indexing**. The first brackets make a temporary copy, and the change goes into that copy. In Pandas 3 it **never** updates `df` (you get a `ChainedAssignmentError` warning). In older versions it sometimes works, with a `SettingWithCopyWarning`.
+```python
+df.loc[df['spend'] > 500, 'vip'] = True  # right
+```
+Rule: when you are **changing** values, use one `.loc[rows, column]`.
+--- quiz
+What does `df.iloc[:, -1]` return?
+* The last row || The row slot is `:`, which means all rows.
+*+ The spend column (all rows) || Right. `:` means all rows, and -1 means the last column position.
+* Everything except the last column || That would be `iloc[:, :-1]`.
+* An error, because negative numbers aren't allowed || Negative positions count from the end, just like in Python lists.
+--- quiz
+Which of these does NOT return Ben's row?
+* `df.loc['C02']` || This works: it selects by label.
+* `df.iloc[1]` || This works: Ben is at position 1.
+*+ `df.iloc['C02']` || Right. `iloc` only accepts integer positions, so a label raises a TypeError.
+* `df.loc[df['name'] == 'Ben']` || This works: it filters with a condition.
+--- learn: Two shortcuts analysts use [beyond]
+**query()** filters using a readable string:
+```python
+df.query("city == 'London' and spend > 500")
+```
+**at / iat** get one single cell quickly:
+```python
+df.at['C04', 'spend']   # 950, by label
+df.iat[3, 2]            # 950, by position
+```
+--- ex: Set and reset the index [beyond]
+```python
+df = df.set_index('customer_id')   # use a column as row labels
+df = df.reset_index()              # move labels back to a column
+```
+A meaningful index, like an ID, makes `loc` lookups readable. It works much like a primary key in SQL.
+--- real: Interview question
+Q: "What's the difference between loc and iloc, and when would you use each?"
+`loc` selects by label and `iloc` by integer position. I use `loc` most of the time because it reads clearly and still works if rows get re-sorted. It also lets me filter with conditions and assign values safely in one step. I use `iloc` when position is what matters, such as the first 10 rows or the last column. One gotcha: loc slices include the end label, but iloc slices don't.
+--- flash
+Q: `loc` vs `iloc`?
+A: `loc` selects by **label**. `iloc` selects by integer **position** (starting at 0).
+Q: loc or iloc: which one includes the end of a slice?
+A: **loc**. `df.loc['A':'C']` includes C, but `df.iloc[0:3]` stops at position 2.
+Q: How do you select two columns?
+A: Double brackets: `df[['name', 'spend']]`
+Q: What is the safe way to set a value on filtered rows?
+A: `df.loc[condition, 'column'] = value`. Use one loc call, with no chained brackets.
+Q: Operators for AND / OR in Pandas filters?
+A: `&` and `|`, with each condition in its own brackets.
+Q: What do `SettingWithCopyWarning` / `ChainedAssignmentError` mean?
+A: You've changed a temporary **copy**, not the original DataFrame. Use a single `.loc[rows, col] = value`.
+
+=== pandas-08 | Filtering, mapping and sorting | 7
+--- why: Turn a table into an answer
+"Which ten products made the most money last quarter, excluding returns?" To answer that you **filter** (last quarter, no returns), **map** (product codes to product names) and **sort** (highest first). Almost every business question uses these three steps.
+--- learn: How a filter works
+A filter has two steps:
+
+1. A condition produces a **True/False value for every row**:
+```python
+df['spend'] > 500        # → False, False, False, True
+```
+2. Passing that inside `df[...]` **keeps only the True rows**:
+```python
+df[df['spend'] > 500]    # → Dee's row only
+```
+The True/False Series is called a **boolean mask**.
+--- ex: Filters you'll use every day
+```python
+df[df['city'] == 'London']                      # equals
+df[df['city'] != 'London']                      # not equal
+df[df['city'].isin(['London', 'York'])]         # any of a list
+df[df['spend'].between(200, 700)]               # in a range (inclusive)
+df[df['name'].str.contains('an', case=False)]   # text search
+df[~df['city'].isin(['Leeds'])]                 # ~ means NOT
+```
+--- ex: Map values with a dictionary
+```python
+region = {'London': 'South', 'Leeds': 'North', 'York': 'North'}
+df['region'] = df['city'].map(region)
+```
+| | name | city | region |
+|---|---|---|---|
+| **C01** | Ana | London | South |
+| **C02** | Ben | Leeds | North |
+--- warn: map() turns unknowns into NaN
+If a value isn't in your dictionary, `.map()` returns `NaN` without any warning. A city spelled `'london'` (lower case) becomes NaN.
+
+Check afterwards:
+```python
+df['region'].isna().sum()   # should be 0
+```
+To leave unmatched values unchanged instead, use `df['city'].replace(region)`.
+--- ex: Sort
+```python
+df.sort_values('spend')                            # low → high (default)
+df.sort_values('spend', ascending=False)           # high → low
+df.sort_values(['city', 'spend'], ascending=[True, False])  # A→Z, then high→low
+df.sort_index()                                    # by the index labels
+df.nlargest(10, 'spend')                           # top 10 shortcut
+```
+--- quiz
+What does `df[df['city'].isin(['London', 'York'])]` return?
+* Only rows where city is both London and York || A single cell can't be both.
+*+ Rows where city is London or York || Right. `isin` matches any value in the list.
+* A True/False column || That's just the mask. Wrapping it in `df[...]` returns the rows.
+* An error || `isin` takes a list.
+--- quiz
+You map `{'GB': 'United Kingdom', 'NG': 'Nigeria'}` onto a country column that also has `'US'`. What happens to the US rows?
+* They stay as 'US' || That's what `replace()` would do.
+*+ They become NaN || Right. `map()` gives NaN for anything not in the dictionary.
+* An error is raised || There's no error and no warning.
+* They're deleted || The rows stay. Only the value becomes NaN.
+--- quiz
+What's the default sort order of `sort_values()`?
+*+ Ascending (smallest / A first) || Right. Set `ascending=False` for highest first.
+* Descending || You need `ascending=False` for that.
+* Original order || It does reorder the rows.
+* By index || That's `sort_index()`.
+--- real: On the job
+Q: "Give me our top 5 customers by spend in the North region."
+```python
+(df[df['region'] == 'North']
+   .sort_values('spend', ascending=False)
+   .head(5)[['name', 'spend']])
+```
+Filter first, then sort, then take the top rows. I'd also check whether any customers are tied at 5th place, and whether region contains NaN that should have been mapped, so nobody gets left out without me noticing.
+--- flash
+Q: What is a boolean mask?
+A: A True/False Series from a condition. `df[mask]` keeps only the True rows.
+Q: How do you filter for several possible values?
+A: `df[df['col'].isin(['a', 'b'])]`
+Q: How do you write NOT in a Pandas filter?
+A: `~`, e.g. `df[~df['city'].isin(['Leeds'])]`
+Q: What does `.map(dict)` return for values not in the dictionary?
+A: `NaN`. Use `.replace(dict)` to keep them unchanged.
+Q: How do you sort highest first?
+A: `df.sort_values('col', ascending=False)`
+Q: Quickest way to get the top 10 rows by a column?
+A: `df.nlargest(10, 'col')`

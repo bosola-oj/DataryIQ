@@ -1,0 +1,369 @@
+=== pandas-09 | Handling missing data | 8
+--- why: One blank column, the wrong decision
+150 of 1,000 survey respondents left "monthly spend" blank. If you fill those blanks with 0, average spend drops by 15%. That could lead marketing to cut a budget for customers who are actually spending.
+
+How you deal with missing values is a **decision that shapes your results**, not just tidying up. Analysts spend a large share of their time on this kind of preparation.
+--- learn: What missing looks like
+Pandas only treats `NaN` and `None` as missing. Real data often hides gaps in other ways:
+
+`""`  `"N/A"`  `"Unknown"`  `-1`  `9999`
+
+Convert these first, or Pandas will count them as real values:
+```python
+df = pd.read_csv('survey.csv', na_values=['N/A', 'Unknown', -1])
+# or after loading:
+df['age'] = df['age'].replace(9999, np.nan)
+```
+--- learn: Ask why it's missing
+Take a survey where some people left their income blank:
+
+**MCAR** (completely at random): some paper forms got lost in the post. The gaps aren't related to anything.
+
+**MAR** (at random): younger people skip the question more often. The gaps are related to *another* column you can see, age.
+
+**MNAR** (not at random): high earners skip it *because* their income is high. The gaps are related to the missing value itself. This is the most dangerous case, because any fill will be biased.
+--- ex: Measure it first
+```python
+df.isna().sum()                       # count missing per column
+(df.isna().mean() * 100).round(1)     # % missing per column
+df[df.isna().any(axis=1)]             # rows with at least one gap
+```
+| column | % missing |
+|---|---|
+| customer_id | 0.0 |
+| age | 2.1 |
+| income | 15.0 |
+| referral_code | 78.4 |
+
+Use percentages, not counts. 150 missing out of 1,000 rows is very different from 150 out of 1 million.
+--- learn: Choosing what to do
+- **A few rows, random gaps:** drop those rows with `dropna()`.
+- **Column mostly empty** (roughly over 60%): consider dropping the whole column.
+- **Numbers with outliers:** fill with the **median**.
+- **Categories:** fill with the most common value (the mode) or with "Unknown".
+- **Time series:** carry values forward with `ffill()`, or estimate them with `interpolate()`.
+- **Groups that differ:** fill using each group's own median.
+
+Whatever you choose, **write down what you did and why**.
+--- ex: Why the median beats the mean
+Spend values: 100, 120, 110, **NaN**, 5000
+```python
+s.fillna(s.mean())     # mean of the rest = 1332.5
+s.fillna(s.median())   # median of the rest = 115
+```
+One big spender pulls the mean up to 1,332.5, which looks nothing like a typical customer. The median, 115, does. **With skewed data, fill with the median.**
+--- ex: Filling options
+```python
+df['spend'] = df['spend'].fillna(df['spend'].median())  # median
+df['city'] = df['city'].fillna('Unknown')                # label
+df['city'] = df['city'].fillna(df['city'].mode()[0])     # most common
+df['reading'] = df['reading'].ffill()   # copy the value from the row above
+df['reading'] = df['reading'].bfill()   # copy the value from the row below
+df['reading'] = df['reading'].interpolate()  # straight-line estimate
+```
+The course used `fillna(method='ffill')`. That form is deprecated, so use `.ffill()` instead.
+--- ex: Dropping, precisely
+```python
+df.dropna()                          # drop rows with ANY gap (careful!)
+df.dropna(subset=['income'])         # only where income is missing
+df.dropna(thresh=5)                  # keep rows with at least 5 real values
+df.drop(columns=['referral_code'])   # drop a mostly-empty column
+```
+A plain `dropna()` can wipe out most of your data if a few columns are sparse. Check `df.shape` before and after.
+--- ex: Fill by group [beyond]
+Incomes in London and York are very different, so one overall median is misleading. Fill each gap with the median for that person's region:
+```python
+df['income'] = df['income'].fillna(
+    df.groupby('region')['income'].transform('median'))
+```
+`transform` gives back one value per row (that row's regional median), so it lines up with the gaps.
+--- warn: Keep a record before you fill [beyond]
+```python
+df['income_was_missing'] = df['income'].isna()
+df['income'] = df['income'].fillna(df['income'].median())
+```
+Once you fill the gaps, you can't tell which values were real. A flag column keeps that information. Missingness itself is often a useful pattern, for example "customers who hide their income churn more".
+--- quiz
+`s = pd.Series([1, np.nan, 3])` — what is `s.mean()`?
+* NaN || Unlike NumPy, Pandas skips NaN by default.
+* 1.33 || That would be treating NaN as 0: (1+0+3)/3.
+*+ 2.0 || Right. Pandas ignores the NaN and averages 1 and 3. Gaps don't crash your stats, but they do quietly shrink your sample.
+* An error || No error. Pandas handles NaN in calculations.
+--- quiz
+People with serious debt are less likely to answer a "total debt" question. What type of missingness is this?
+* MCAR || It isn't random. The gap depends on the debt itself.
+* MAR || MAR would mean the gap depends on a different column you can observe.
+*+ MNAR || Right. The chance of a gap depends on the missing value itself, so any simple fill will underestimate debt.
+* Not missing data || A blank answer is missing data.
+--- quiz
+Readings: 3.5, 4.5, NaN, 5.0. After `.ffill()`, what replaces the NaN?
+* 3.5 || Forward fill uses the value directly above the gap.
+*+ 4.5 || Right. The last valid value is carried forward.
+* 5.0 || That's what backward fill (`bfill`) would give.
+* 4.75 || That's what `interpolate()` would give.
+--- real: Interview question
+Q: "How do you handle missing data?"
+First I measure it: the percentage missing in each column. Then I ask why it's missing, because that decides what's safe to do. If only a few rows are affected and the gaps look random, I drop them. For skewed numbers I use the median, and for categories I use the mode or an "Unknown" label. If groups differ, I fill using each group's median. I add a flag column so the filled values can be traced, and I report what I did. If I suspect the data is missing not at random, I raise it as a limitation rather than hide it.
+--- flash
+Q: How do you count missing values in every column?
+A: `df.isna().sum()`
+Q: How do you get the % missing per column?
+A: `df.isna().mean() * 100`
+Q: Mean or median to fill skewed numeric data?
+A: **Median.** A few extreme values pull the mean up or down, but they don't move the median.
+Q: MCAR, MAR, MNAR: what does each mean?
+A: **MCAR**: the gaps aren't related to anything. **MAR**: they're related to another observed column. **MNAR**: they're related to the missing value itself.
+Q: How do you drop rows only where one column is missing?
+A: `df.dropna(subset=['col'])`
+Q: `ffill()` vs `bfill()`?
+A: `ffill` copies the value **above** into the gap. `bfill` copies the value **below**.
+Q: How do you treat placeholders like "N/A" or -1 as missing at load time?
+A: `pd.read_csv('f.csv', na_values=['N/A', -1])`
+Q: Does `.mean()` include NaN?
+A: No. Pandas **skips NaN** by default (`skipna=True`).
+
+=== pandas-10 | Spotting bad data and duplicates | 6
+--- why: Present but wrong
+Missing data at least shows up as a gap. **Bad data** looks like a normal value: −1 guests at an event, a 220-year-old customer, or `'Y'`, `'yes'` and `'Yes'` used for the same answer. Research suggests that most spreadsheets contain errors, so look for them on purpose.
+--- learn: Four checks for bad data
+1. **Range:** are min and max realistic? (age 0–110, no negative prices)
+2. **Categories:** are only the expected labels there? Check with `value_counts()`.
+3. **Binary columns:** only 1/0 or True/False, with no `'zero'` or blanks.
+4. **Consistency:** spelling, capitals and spaces (`'London '` ≠ `'London'`).
+
+Also look out for **systematic errors**, where every value is off by the same amount. A scale that was never zeroed adds 2 kg to everything, and that's much harder to spot.
+--- ex: Find bad values
+```python
+df['age'].describe()                       # check min and max
+df[(df['age'] < 0) | (df['age'] > 110)]    # rows outside the valid range
+df['answer'].value_counts(dropna=False)    # see every variant, plus NaN
+```
+```
+Yes    512
+yes     43
+Y       21
+No     398
+NaN     26
+```
+Four spellings of two answers. They need standardising before you count anything.
+--- ex: Standardise text
+```python
+df['answer'] = (df['answer']
+                  .str.strip()           # remove spaces at either end
+                  .str.lower()           # 'Yes' → 'yes'
+                  .replace({'y': 'yes', 'n': 'no'}))
+```
+Chaining `.str` methods cleans a whole text column in one go.
+--- ex: Duplicates
+```python
+df.duplicated().sum()                          # count fully identical rows
+df[df.duplicated(keep=False)]                  # show every copy
+df = df.drop_duplicates()                      # remove exact copies
+df = df.drop_duplicates(subset=['order_id'])   # one row per order_id
+```
+Duplicates often appear when files are combined or an export runs twice. They double revenue without anyone noticing.
+--- warn: Don't just delete it
+Before you remove a strange value, ask whether it's **impossible** (−3 items) or just **unusual** (one £20,000 order). An unusual value might be your most important customer. Fix or remove impossible values, and investigate unusual ones.
+--- quiz
+A column of yes/no answers contains `'Yes'`, `'yes '` and `'YES'`. What's the cleanest fix?
+* Delete the rows that don't match 'Yes' || You'd lose real answers.
+*+ `.str.strip().str.lower()` || Right. Remove the spaces and make everything lower case, and all three become 'yes'.
+* `fillna('Yes')` || These values aren't missing.
+* `drop_duplicates()` || These are different rows with the same meaning, not duplicate rows.
+--- quiz
+Every weight from Clinic B is exactly 2 kg higher than expected. What kind of error is this?
+* Random error || Random errors would vary from one reading to the next.
+*+ Systematic error || Right. A consistent offset usually points to a calibration problem.
+* Missing data || The values are present.
+* A duplicate || These are separate records with shifted values.
+--- real: On the job
+Q: Revenue is up 30% this month, but the business says sales were flat. What do you check?
+I'd check for **duplicates first**, for example `drop_duplicates(subset=['order_id'])`, because a double-loaded file is the most common cause. Then I'd look for test or cancelled orders that should be excluded, currency or unit changes (pence vs pounds), and outliers like a single bulk order. I'd compare row counts and totals with the source system before reporting any growth.
+--- flash
+Q: What are the four checks for bad data?
+A: **Range** (min/max), **categories** (value_counts), **binary** values, **consistency** (spelling/case/spaces).
+Q: How do you count duplicate rows?
+A: `df.duplicated().sum()`
+Q: How do you keep one row per ID?
+A: `df.drop_duplicates(subset=['id'])`
+Q: How do you remove spaces at the ends and lower-case a text column?
+A: `df['col'].str.strip().str.lower()`
+Q: What is a systematic error?
+A: An error that shifts **every** value the same way (e.g. a scale that was never zeroed), so it's hard to spot from one reading.
+Q: Impossible value vs unusual value: what do you do with each?
+A: **Fix or remove** impossible values. **Investigate** unusual ones, because they may be real.
+
+=== pandas-11 | Descriptive statistics and outliers | 7
+--- why: Describe before you conclude
+Before anyone builds a model or a dashboard, someone has to answer basic questions: what's typical, how much does it vary, and is anything strange? Descriptive statistics answer these, and they're also how you sense-check data. A max of 1,000,000 steps in a day means something has gone wrong.
+--- ex: The quick summary
+```python
+df['steps'].describe()
+```
+```
+count      940
+mean      7638
+std       5087
+min          0
+25%       3790
+50%       7406
+75%      10727
+max      36019
+```
+`50%` is the **median**. `25%` and `75%` are the **quartiles**.
+--- learn: Centre: mean vs median
+- **Mean** (`mean()`): add up all the values and divide by how many there are. It's pulled towards extreme values.
+- **Median** (`median()`): the middle value when the values are sorted. Extreme values don't move it.
+- **Mode** (`mode()`): the most common value. It works for categories too.
+
+If the **mean is much bigger than the median**, a few large values are pulling it up. The data is **right-skewed**, as with salaries, house prices and order values. For skewed data, report the median.
+--- learn: Spread: how much values vary
+- **Range** = max − min. It's simple but depends entirely on the two most extreme values.
+- **IQR** (interquartile range) = Q3 − Q1, the spread of the **middle 50%**. It isn't affected by outliers.
+- **Variance** (`var()`) = the average squared distance from the mean.
+- **Standard deviation** (`std()`) = the square root of the variance. It's in the **same units as the data**, so it's easier to explain.
+
+For data with a normal (bell-shaped) distribution, about 68% of values are within 1 standard deviation of the mean, and about 95% are within 2.
+--- ex: Find outliers with the IQR rule
+```python
+q1 = df['steps'].quantile(0.25)   # 25th percentile
+q3 = df['steps'].quantile(0.75)   # 75th percentile
+iqr = q3 - q1
+
+low  = q1 - 1.5 * iqr             # lower fence
+high = q3 + 1.5 * iqr             # upper fence
+outliers = df[(df['steps'] < low) | (df['steps'] > high)]
+```
+This is the same rule a **box plot** uses to draw its dots. Anything beyond the fences is flagged as an outlier to investigate.
+--- ex: Stats by group [beyond]
+```python
+df.groupby('city')['spend'].agg(['count', 'mean', 'median'])
+```
+| city | count | mean | median |
+|---|---|---|---|
+| Leeds | 1 | 180 | 180 |
+| London | 2 | 515 | 515 |
+| York | 1 | 950 | 950 |
+
+`groupby` splits the data by group, applies the calculation to each group, and combines the results. You'll use it constantly. It's covered fully in **Data Cleaning & Wrangling**.
+--- warn: Reading scientific notation
+```
+TotalSteps    2.587910e+07
+```
+`e+07` means move the decimal point 7 places to the right: **25,879,100**. `e-03` means move it 3 places to the left. To show normal numbers:
+```python
+pd.set_option('display.float_format', '{:,.2f}'.format)
+```
+--- quiz
+Order values have a mean of £180 and a median of £45. What does that tell you?
+* The data is symmetrical || Then the mean and median would be close together.
+*+ It's right-skewed: a few large orders pull the mean up || Right. A typical order is nearer £45, so report the median.
+* There's an error in the data || Not necessarily. Skew is normal for money values.
+* The data is left-skewed || A left skew would put the mean below the median.
+--- quiz
+Q1 = 20, Q3 = 40. Using the IQR rule, which value is an outlier?
+* 10 || The lower fence is 20 − 1.5×20 = −10, so 10 is fine.
+* 65 || The upper fence is 40 + 1.5×20 = 70, so 65 is fine.
+*+ 75 || Right. 75 is above the upper fence of 70.
+* 0 || 0 is above the lower fence of −10.
+--- quiz
+Why is the standard deviation easier to explain than the variance?
+*+ It's in the same units as the data || Right. "Give or take 2,000 steps" makes sense, whereas squared steps don't.
+* It's always smaller || Not if the variance is below 1.
+* It ignores outliers || Outliers affect both.
+* It works on text || Neither works on text.
+--- real: Interview question
+Q: "The CEO wants the average salary for a press release. What do you tell them?"
+I'd recommend the **median**. Salaries are right-skewed: a few very high earners pull the mean up, so it overstates what a typical employee earns. I'd present the median, mention the mean for transparency, and add the IQR or a distribution chart so the spread is clear. I'd also check that both figures use the same definition, for example full-time staff only.
+--- flash
+Q: Which value in `describe()` is the median?
+A: The **50%** row.
+Q: Mean much larger than median means…?
+A: **Right-skewed** data: a few large values pull the mean up.
+Q: How do you calculate the IQR in Pandas?
+A: `df['x'].quantile(0.75) - df['x'].quantile(0.25)`
+Q: What is the IQR outlier rule?
+A: An outlier is below **Q1 − 1.5×IQR** or above **Q3 + 1.5×IQR**.
+Q: How do standard deviation and variance relate?
+A: SD = **√variance**. SD is in the same units as the data.
+Q: What does `3.2e+04` mean?
+A: **32,000**: move the decimal point 4 places to the right.
+Q: The 68–95 rule?
+A: In normally distributed data, about **68%** of values are within 1 SD of the mean and about **95%** within 2 SD.
+
+=== pandas-12 | Scaling and normalising data | 6
+--- why: Comparing apples and kilograms
+Steps per day range from 0 to 36,000. Hours of sleep range from 0 to 12. If you combine them in a model or calculate distances between customers, steps dominate just because the numbers are bigger. **Scaling** puts features on a comparable scale so each one gets a fair weight.
+--- learn: Normalisation vs standardisation
+- **Normalisation (min-max):** rescale to the range **0 to 1**. Common for skewed data and features with a fixed range.
+- **Standardisation (z-score):** rescale to **mean 0 and standard deviation 1**. Common when data is roughly normal. It's what many machine learning models expect.
+
+Neither one changes the **shape** of the distribution, only its scale. Skewed data stays skewed.
+--- ex: Min-max scaling
+**x_norm = (x − min) / (max − min)**
+```python
+col = df['steps']
+df['steps_norm'] = (col - col.min()) / (col.max() - col.min())
+```
+| steps | steps_norm |
+|---|---|
+| 0 | 0.00 |
+| 9,000 | 0.25 |
+| 36,000 | 1.00 |
+--- ex: Max-absolute and z-score
+```python
+col = df['distance']
+df['dist_maxabs'] = col / col.abs().max()        # range −1 to 1
+
+df['steps_z'] = (df['steps'] - df['steps'].mean()) / df['steps'].std()
+```
+A **z-score** of 2 means "2 standard deviations above the mean". It's also a quick way to spot outliers: values beyond ±3 are rare.
+
+The course wrote these as functions with loops. Pandas does the same maths on whole columns at once, so one line is enough.
+--- warn: Don't scale everything
+- **Never scale ID columns**: an ID is a label, not a measurement.
+- Don't scale categories that have been encoded as numbers.
+- Keep the original column. Add the scaled version as a new column.
+- In machine learning, calculate min/max or mean/std on the **training data only**, then apply them to the test data. Otherwise information from the test data leaks into training.
+--- ex: Scikit-learn scalers [beyond]
+```python
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+
+scaler = StandardScaler()
+df[['steps_z', 'sleep_z']] = scaler.fit_transform(df[['steps', 'sleep']])
+```
+In real projects you'll use scikit-learn's scalers, because they remember the training values and apply them consistently to new data.
+--- quiz
+After min-max scaling, what value does the original maximum become?
+* 0 || The minimum becomes 0.
+*+ 1 || Right. (max − min) / (max − min) = 1.
+* The mean || Min-max scaling doesn't use the mean.
+* It stays the same || Every value is rescaled.
+--- quiz
+A customer's z-score for spend is −1.5. What does it mean?
+* They spent £1.50 || A z-score isn't in money units.
+*+ They spent 1.5 standard deviations below average || Right. Negative means below the mean.
+* Their data is missing || A z-score is calculated from a real value.
+* They're an outlier || ±1.5 is unusual but not extreme. Outliers are usually beyond ±3.
+--- quiz
+Which column should you NOT scale?
+* Monthly spend || That's a measurement, so it's a good candidate.
+* Age || That's a measurement, so it's a good candidate.
+*+ Customer ID || Right. IDs are labels, and scaling them gives meaningless numbers.
+* Hours active || That's a measurement, so it's a good candidate.
+--- real: On the job
+Q: A data scientist asks you to "normalise the features" before clustering customers. What do you do and why?
+Clustering works by measuring distances between customers, so a large-number feature like annual spend would swamp small ones like visits per month. I'd scale each numeric feature, usually with standardisation (z-scores), or min-max if they asked for a 0–1 range. I'd exclude IDs and labels, keep the original columns, and save the fitted scaler so new customers are scaled the same way.
+--- flash
+Q: Min-max formula?
+A: **(x − min) / (max − min)** → values between 0 and 1.
+Q: Z-score formula?
+A: **(x − mean) / std** → mean 0, SD 1.
+Q: Normalisation vs standardisation?
+A: Normalisation rescales to **0–1**. Standardisation rescales to **mean 0, SD 1**.
+Q: Does scaling change the shape of a distribution?
+A: **No.** Only the scale changes. Skewed data stays skewed.
+Q: Why scale features before clustering?
+A: Distance-based methods would otherwise be dominated by features with **bigger numbers**.
+Q: Which columns should you never scale?
+A: **IDs** and other labels or categories encoded as numbers.
