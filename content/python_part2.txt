@@ -1,0 +1,522 @@
+=== py-08 | Dictionaries | 6
+--- why: Look things up by name
+Product → price, region code → region name, a customer record with named fields: dictionaries store **key–value pairs**. They power lookups, they're how JSON from APIs is read into Python, and they're what you pass to `.map()` and `.rename()` in Pandas.
+--- ex: Creating and reading
+```python
+prices = {"Tea": 4.5, "Cake": 6.0, "Coffee": 3.0}
+
+prices["Tea"]              # 4.5
+prices.get("Juice")        # None (no error)
+prices.get("Juice", 0)     # 0    a default value
+"Cake" in prices           # True (checks the keys)
+len(prices)                # 3
+```
+Keys must be **unique**. Using `prices["Juice"]` for a missing key raises a **KeyError**, while `.get()` returns None or your default instead.
+--- ex: Adding and changing
+```python
+prices["Juice"] = 3.5         # add a new key
+prices["Tea"] = 4.75          # update an existing one
+prices.update({"Cake": 6.5, "Scone": 2.5})   # several at once
+del prices["Scone"]           # remove
+```
+--- ex: Looping through a dictionary
+```python
+for product, price in prices.items():
+    print(f"{product}: £{price:.2f}")
+
+list(prices.keys())      # ['Tea', 'Cake', 'Coffee', 'Juice']
+list(prices.values())    # [4.75, 6.5, 3.0, 3.5]
+```
+`.items()` gives you each **key and value together**, which is the most common way to loop.
+--- ex: Nested data (like JSON)
+```python
+customer = {
+    "id": 101,
+    "name": "Ana",
+    "orders": [{"product": "Tea", "amount": 4.5},
+               {"product": "Cake", "amount": 6.0}],
+}
+customer["orders"][1]["product"]     # 'Cake'
+sum(o["amount"] for o in customer["orders"])   # 10.5
+```
+API responses look exactly like this. You'll drill down step by step: a key, then an index, then another key.
+--- quiz
+`d = {"a": 1}` — what does `d.get("b", 0)` return?
+* None || The default 0 is returned instead.
+*+ 0 || Right. The key isn't found, so the default is used.
+* KeyError || .get() never raises a KeyError.
+* 1 || That's d["a"].
+--- quiz
+What does `.items()` give you when looping over a dictionary?
+* Only the keys || That's .keys() or looping over the dictionary directly.
+* Only the values || That's .values().
+*+ Each key and value together || Right. `for k, v in d.items():`
+* The length || That's len().
+--- flash
+Q: What is a dictionary?
+A: A collection of **key–value pairs**, e.g. `{"Tea": 4.5}`.
+Q: Safe way to read a key that might not exist?
+A: `d.get(key, default)`
+Q: Error from `d["missing"]`?
+A: **KeyError**
+Q: How do you loop over keys and values together?
+A: `for k, v in d.items():`
+Q: Must dictionary keys be unique?
+A: **Yes.** Assigning to an existing key overwrites its value.
+Q: Which data format maps directly to Python dictionaries?
+A: **JSON** (e.g. API responses).
+
+=== py-09 | If statements | 6
+--- why: Code that makes decisions
+"If stock is below 10, reorder." "If the file is empty, skip it." Conditional logic lets code respond to the data. It's the same thinking as Excel's IF, but more flexible.
+--- ex: if, elif, else
+```python
+amount = 75
+
+if amount >= 100:
+    size = "Large"
+elif amount >= 50:
+    size = "Medium"
+else:
+    size = "Small"
+
+print(size)     # Medium
+```
+- The conditions are checked **top to bottom**, and only the **first** true block runs.
+- Each line ends with a **colon** `:`.
+- The block underneath is **indented by 4 spaces**.
+--- warn: Indentation is part of the code
+```python
+if amount > 100:
+print("Big order")     # IndentationError: expected an indented block
+```
+Python uses indentation, rather than brackets, to know which lines belong to the `if`. Use **4 spaces** consistently. Jupyter does this automatically when you press Enter after a colon.
+--- ex: Combining conditions
+```python
+region = "North"
+member = True
+
+if region == "North" and member:
+    print("Send northern member offer")
+
+if region not in ["North", "South"]:
+    print("Unknown region")
+```
+--- learn: Truthy and falsy
+In an `if`, these all count as **False**: `0`, `0.0`, `""` (empty text), `[]` (empty list), `{}`, `None`. **Everything else** counts as True.
+```python
+orders = []
+if not orders:
+    print("No orders to process")
+```
+It's a neat way to check whether something is empty.
+--- quiz
+`score = 85`. Which message prints?
+```python
+if score >= 70:
+    print("Pass")
+elif score >= 80:
+    print("Merit")
+```
+*+ Pass || Right. The first true condition wins, so put the higher threshold first.
+* Merit || The elif is never reached once the first condition is true.
+* Both || Only one block of an if/elif chain runs.
+* Nothing || 85 >= 70 is true.
+--- quiz
+Which of these is falsy?
+* `"0"` || A non-empty string is truthy, even if it says "0".
+* `[0]` || A list with one item is truthy.
+*+ `[]` || Right. An empty list counts as False.
+* `-1` || Any non-zero number is truthy.
+--- flash
+Q: Structure of an if/elif/else?
+A: `if cond:` … `elif cond:` … `else:`, each with a **colon** and an **indented** block below.
+Q: How many blocks of an if/elif/else chain run?
+A: **Only the first** whose condition is true.
+Q: How much indentation does Python expect?
+A: **4 spaces** (consistently).
+Q: Name four falsy values.
+A: `0`, `""`, `[]`, `None` (also `{}`, `0.0`, False)
+Q: How do you check if a list is empty?
+A: `if not my_list:`
+
+=== py-10 | Loops | 7
+--- why: Repeat without copy-paste
+Load 12 files, check every price, add up a running total: loops repeat a block of code for each item. In Pandas you'll usually use vectorised operations instead, but loops are still essential for files, API pages and anything step-by-step.
+--- ex: for loops
+```python
+prices = [4.5, 6.0, 3.0]
+total = 0
+for price in prices:          # 'price' takes each value in turn
+    total += price
+print(total)                  # 13.5
+```
+This **accumulator pattern** (start at 0, then add each item) is very common.
+--- ex: range() and enumerate()
+```python
+for i in range(3):          # 0, 1, 2  (stops before 3)
+    print(i)
+
+for i in range(1, 4):       # 1, 2, 3
+    print(f"Month {i}")
+
+for i, region in enumerate(["North", "South"], start=1):
+    print(i, region)        # 1 North, then 2 South
+```
+`enumerate` gives you a **counter and the item** together, so you don't need a manual `i += 1`.
+--- ex: while loops
+```python
+balance = 100
+months = 0
+while balance > 0:
+    balance -= 30
+    months += 1
+print(months)      # 4
+```
+A `while` loop repeats **as long as the condition is true**. Something inside must eventually make it false, or it runs forever.
+--- ex: break and continue
+```python
+for order in [12, -5, 30, 0, 45]:
+    if order < 0:
+        continue          # skip this item, go to the next
+    if order == 0:
+        break             # stop the loop completely
+    print(order)          # prints 12, then 30
+```
+--- warn: Infinite loops
+```python
+count = 0
+while count < 5:
+    print(count)      # forgot count += 1, so this never stops
+```
+If a cell shows `[*]` forever, use **Kernel → Interrupt** (or the ■ button). Always check that something in the loop moves it towards finishing.
+--- ex: Loops vs Pandas
+```python
+# slow, row-by-row:
+totals = []
+for p in prices:
+    totals.append(p * 1.2)
+
+# fast, vectorised (Pandas Series):
+df['with_vat'] = df['price'] * 1.2
+```
+Use loops for **files, folders, API pages and complex step-by-step logic**. For column maths in a DataFrame, use vectorised operations.
+--- quiz
+What does `list(range(2, 6))` give?
+* [2, 3, 4, 5, 6] || range stops **before** the end value.
+*+ [2, 3, 4, 5] || Right. It starts at 2 and stops before 6.
+* [0, 1, 2, 3, 4, 5] || The start is 2.
+* [2, 6] || range gives every number in between.
+--- quiz
+What does `continue` do inside a loop?
+* Stops the loop || That's break.
+*+ Skips the rest of this pass and moves on to the next item || Right.
+* Restarts the loop from the beginning || It just moves to the next item.
+* Continues after an error || It has nothing to do with errors.
+--- flash
+Q: for vs while?
+A: `for` loops over **each item** in a sequence. `while` repeats **while a condition is true**.
+Q: What does `range(5)` produce?
+A: **0, 1, 2, 3, 4** (it stops before 5).
+Q: What does `enumerate()` give you?
+A: A **counter and the item** together.
+Q: break vs continue?
+A: `break` **exits** the loop. `continue` **skips to the next** item.
+Q: How do you stop an infinite loop in Jupyter?
+A: **Kernel → Interrupt** (■ button).
+Q: What is the accumulator pattern?
+A: Start a total at 0, then **add each item** in the loop.
+
+=== py-11 | Functions | 7
+--- why: Reusable building blocks
+Any time you copy and paste code, a function would do the job better. Functions make your work shorter, easier to test, and identical every time it runs. You've already been using built-in ones like `len()`, `sum()` and `print()`.
+--- ex: Defining a function
+```python
+def margin(revenue, cost):
+    """Return profit margin as a percentage."""
+    return (revenue - cost) / revenue * 100
+
+margin(200, 150)      # 25.0
+```
+- `def`, then the name, then the **parameters** in brackets, then a colon.
+- An indented **body**, starting with a **docstring** that explains what it does.
+- `return` sends the result back to wherever the function was called.
+--- ex: Default and keyword arguments
+```python
+def add_vat(amount, rate=0.2):
+    return round(amount * (1 + rate), 2)
+
+add_vat(100)                # 120.0   uses the default rate
+add_vat(100, 0.05)          # 105.0
+add_vat(rate=0.05, amount=100)   # 105.0  named arguments, any order
+```
+--- learn: Scope: what a function can see
+Variables created **inside** a function only exist inside it. They're **local**:
+```python
+def calc():
+    result = 42
+    return result
+
+calc()
+print(result)     # NameError: name 'result' is not defined
+```
+To use a value outside the function, **return** it and store it: `answer = calc()`.
+--- warn: print is not return
+```python
+def double_print(x):
+    print(x * 2)       # shows 10, but gives nothing back
+
+y = double_print(5)    # prints 10
+print(y)               # None!
+```
+`print` only **displays** a value. If you want to use the result later, `return` it.
+--- ex: Lambda: a one-line function
+```python
+to_gbp = lambda usd: round(usd * 0.79, 2)
+to_gbp(100)      # 79.0
+```
+Lambdas are for tiny throwaway functions, typically passed straight to `sorted()`, `.apply()` or `.map()`. Use `def` for anything longer.
+--- quiz
+What does this return: `def f(x, y=2): return x ** y` then `f(3)`?
+* 6 || ** is a power, not multiplication.
+*+ 9 || Right. y defaults to 2, so 3² = 9.
+* 5 || That's 3 + 2.
+* An error || y has a default, so it's optional.
+--- quiz
+A function prints a value but has no `return`. What does calling it give you?
+* The printed value || Printing only displays it.
+*+ None || Right. Without return, a function returns None.
+* An error || It runs fine.
+* 0 || It's None, not 0.
+--- flash
+Q: Keyword to create a function?
+A: `def`
+Q: What does `return` do?
+A: Sends a value **back** to the caller and ends the function.
+Q: What is a docstring?
+A: A `"""description"""` on the first line of a function **explaining what it does**.
+Q: What is a local variable?
+A: A variable created **inside** a function, which only exists there.
+Q: print vs return?
+A: print **displays** a value. return **gives it back** so it can be used.
+Q: What is a lambda?
+A: A **one-line anonymous function**: `lambda x: x * 2`
+
+=== py-12 | Errors and debugging | 8
+--- why: Errors are normal
+Every analyst sees errors all day. They're messages about what went wrong, not a sign you're doing badly. The skill is **reading** them quickly. Most fixes take seconds once you know where to look.
+--- learn: Reading a traceback
+When code fails, Python prints a **traceback**. Read it from the **bottom up**:
+```python
+Traceback (most recent call last):
+  Cell In[4], line 2
+    total = price * qty
+NameError: name 'qty' is not defined
+```
+- **Last line**: the **error type** and a plain description. Start here.
+- **Above it**: the **line** where it happened.
+
+Three-step routine: read the last line, find the line it points to, then check spelling, types and brackets there.
+--- learn: The errors you'll see most
+| Error | Usually means |
+|---|---|
+| `SyntaxError` | a typo in the structure: a missing colon, bracket or quote |
+| `IndentationError` | the indentation is missing or inconsistent |
+| `NameError` | the name isn't defined: a typo, or a cell wasn't run |
+| `TypeError` | the wrong type, e.g. `"5" + 5` |
+| `ValueError` | the right type with a bad value, e.g. `int("abc")` |
+| `IndexError` | the list position doesn't exist |
+| `KeyError` | a dictionary or column name doesn't exist |
+| `AttributeError` | the method doesn't exist for this type, e.g. `[1, 2].upper()` |
+| `ZeroDivisionError` | dividing by zero |
+| `ModuleNotFoundError` | the library isn't installed, or is misspelt |
+--- ex: Spot the fix
+```python
+print("Total: " + 50)          # TypeError → print("Total: " + str(50))
+prices = [1, 2, 3]; prices[3]  # IndexError → the last index is 2
+df["Sales"]                    # KeyError  → is it 'sales'? check df.columns
+if x > 5                       # SyntaxError → add a colon: if x > 5:
+```
+Most errors come down to **spelling, capital letters, types or a missing symbol**.
+--- warn: Logic errors are silent
+The dangerous bugs **don't raise errors**: they give wrong answers. For example, averaging with the wrong denominator, `range(1, 12)` missing December, or `>` where you meant `>=`. Protect yourself by checking results against a number you know, a small hand-worked example, or a total from the source system.
+--- ex: Handling expected errors [beyond]
+```python
+values = ["12", "abc", "7"]
+clean = []
+for v in values:
+    try:
+        clean.append(int(v))
+    except ValueError:
+        print(f"Skipping bad value: {v}")
+print(clean)      # [12, 7]
+```
+`try/except` catches a **specific** error you expect, so one bad record doesn't stop the whole job. Never use a bare `except:`, because it hides every bug.
+--- learn: Getting unstuck
+1. Read the **last line** of the error and the line it points to.
+2. `print()` the variables just before that line: what are their **values and types**?
+3. Test the idea on a **tiny example** in a new cell.
+4. Search the exact error message, or read the documentation.
+5. Restart the kernel and run everything, in case it's a cell-order problem.
+--- quiz
+`int("twelve")` raises which error?
+* TypeError || The type (a string) is acceptable to int(). It's the value that's the problem.
+*+ ValueError || Right. A string is allowed, but "twelve" can't be converted.
+* NameError || No undefined name is involved.
+* SyntaxError || The syntax is fine.
+--- quiz
+`df["Revenue"]` raises KeyError, but you can see a revenue column. Most likely reason?
+* Pandas isn't installed || That would be ModuleNotFoundError.
+*+ The column name is different, e.g. lower case 'revenue' or with a trailing space || Right. Check with `df.columns.tolist()`.
+* The data is too big || Size doesn't cause a KeyError.
+* You need print() || The problem is the key name.
+--- quiz
+Where should you start reading a traceback?
+* The first line || The first line just says "Traceback".
+*+ The last line: the error type and its message || Right. Then look at the line it points to.
+* The middle || Start at the bottom.
+* Ignore it and rerun || Reading it is the quickest way to fix it.
+--- flash
+Q: Which way do you read a traceback?
+A: **Bottom up**: the last line gives the error type and message.
+Q: NameError usually means…?
+A: A **typo** in a name, or the cell that defines it **wasn't run**.
+Q: TypeError vs ValueError?
+A: **TypeError**: the wrong type (e.g. str + int). **ValueError**: the right type with a bad value (e.g. int("abc")).
+Q: KeyError in Pandas usually means…?
+A: The **column name doesn't match**: check spelling, capitals and spaces.
+Q: What is a logic error?
+A: Code that runs **without an error but gives the wrong result**.
+Q: What does try/except do?
+A: Catches an **expected error** so the program can handle it and carry on.
+
+=== py-13 | Libraries, objects and dates | 7
+--- why: Standing on others' shoulders
+You don't write a CSV reader or a chart engine yourself, you **import** one. Knowing how libraries, objects and methods fit together makes every new tool easier to pick up. Dates are the first library you'll need in almost every analysis.
+--- ex: Importing libraries
+```python
+import pandas as pd                  # whole library, with a short alias
+import numpy as np
+from datetime import date, timedelta # just the parts you need
+import math
+
+math.sqrt(16)       # 4.0
+```
+Install new libraries once, from a terminal or a notebook cell: `pip install seaborn` (or `conda install seaborn`). After that, you only need to **import** them in each notebook.
+--- learn: Objects, attributes and methods
+In Python, **everything is an object**: a number, a list, a DataFrame.
+- **Attributes** are facts about the object. They're accessed **without** brackets: `df.shape`, `df.columns`.
+- **Methods** are actions the object can do. They're called **with** brackets: `df.head()`, `name.upper()`.
+
+Use `dir(obj)` to list everything an object can do, and `help(obj.method)` to read the documentation.
+--- ex: The datetime module
+```python
+from datetime import datetime, date, timedelta
+
+today = date.today()                       # e.g. 2026-11-28
+deadline = date(2026, 12, 31)
+(deadline - today).days                    # days remaining
+today + timedelta(days=30)                 # a date 30 days ahead
+
+d = datetime(2024, 1, 5, 14, 30)
+d.year, d.month, d.strftime("%A")          # (2024, 1, 'Friday')
+```
+--- ex: Formatting and parsing dates
+```python
+d = datetime(2024, 1, 5)
+d.strftime("%d/%m/%Y")      # '05/01/2024'   date → text
+d.strftime("%B %Y")         # 'January 2024'
+
+datetime.strptime("05/01/2024", "%d/%m/%Y")   # text → date
+```
+- `strftime` = **f**ormat (date → **string**)
+- `strptime` = **p**arse (string → date)
+
+Common codes: `%d` day, `%m` month number, `%B` month name, `%b` short month, `%Y` 4-digit year, `%A` weekday, `%H:%M` time.
+--- quiz
+Which is an attribute (not a method) of a DataFrame?
+*+ `df.shape` || Right. There are no brackets, because it's a fact about the object.
+* `df.head()` || head() is a method: it does something.
+* `df.describe()` || describe() is a method.
+* `df.info()` || info() is a method.
+--- quiz
+Which converts the text "31/12/2024" into a date?
+* `strftime` || strftime goes the other way: date → text.
+*+ `datetime.strptime("31/12/2024", "%d/%m/%Y")` || Right. p for parse.
+* `date.today()` || That gives today's date.
+* `int("31/12/2024")` || That's not a number.
+--- flash
+Q: Standard alias for importing Pandas?
+A: `import pandas as pd`
+Q: How do you install a library?
+A: `pip install name` (or `conda install name`). It's needed once, then just import it.
+Q: Attribute vs method?
+A: Attribute = **fact**, no brackets (`df.shape`). Method = **action**, with brackets (`df.head()`).
+Q: strftime vs strptime?
+A: **strftime**: date → text. **strptime**: text → date.
+Q: How do you add 30 days to a date?
+A: `date + timedelta(days=30)`
+Q: Format code for a 4-digit year?
+A: `%Y`
+
+=== py-14 | PEP 8 and clean code | 5
+--- why: Code is read more than written
+Your code will be read by colleagues, reviewers and you in six months' time. **PEP 8** is Python's official style guide. Following it makes your notebooks look professional, which matters when your GitHub portfolio is part of a job application. The course's peer review assessed exactly this.
+--- learn: PEP 8 essentials
+- **Names**: `lower_snake_case` for variables and functions, `CapWords` for classes, `UPPER_CASE` for constants (e.g. `VAT_RATE = 0.2`).
+- **Indentation**: 4 spaces per level, never tabs mixed with spaces.
+- **Line length**: up to 79 characters, wrapped inside brackets if longer.
+- **Spaces**: around `=` and operators (`total = a + b`), after commas, none just inside brackets.
+- **Imports**: at the top, one per line, with standard library first and then third-party libraries.
+- **Blank lines**: two between top-level functions, one between logical sections.
+--- ex: Before and after
+```python
+# before
+def CalcTotal(L,r):
+    T=0
+    for x in L:T+=x*(1+r)
+    return T
+
+# after (PEP 8)
+VAT_RATE = 0.2
+
+def calculate_total(prices, rate=VAT_RATE):
+    """Return the total of prices including VAT."""
+    total = 0
+    for price in prices:
+        total += price * (1 + rate)
+    return total
+```
+It's the same logic, but anyone can read the second version.
+--- learn: Beyond style: good habits
+- **Descriptive names** beat comments: `days_overdue` explains itself.
+- **Comment the why**, not the what.
+- **Don't repeat yourself**: if you've copied code twice, write a function.
+- **Keep notebooks in order** and Restart & Run All before sharing.
+- **Tools do it for you**: `black` or `ruff` can auto-format code, and Jupyter has extensions for this too.
+--- quiz
+Which follows PEP 8 for a constant?
+* `vatRate = 0.2` || camelCase isn't PEP 8 style.
+*+ `VAT_RATE = 0.2` || Right. Constants are UPPER_CASE.
+* `Vat_Rate = 0.2` || It's mixed case.
+* `vatrate=0.2` || Hard to read, with no spaces around =.
+--- quiz
+What does PEP 8 recommend for indentation?
+* 2 spaces || PEP 8 says 4.
+*+ 4 spaces || Right.
+* One tab || Spaces are preferred, and you shouldn't mix them with tabs.
+* Any amount, as long as it's consistent || Python accepts that, but PEP 8 specifies 4.
+--- real: Interview question
+Q: "How do you make sure your code is readable and maintainable?"
+I follow **PEP 8**: lower_snake_case names, 4-space indents, imports at the top and sensible line lengths. I use **descriptive names**, so `monthly_revenue` rather than `df2`, and comments that explain **why** rather than what. I move repeated logic into **functions with docstrings**, keep notebooks running cleanly from top to bottom, and use Markdown cells to explain the analysis. On shared projects I'd use an auto-formatter like black so the style stays consistent across the team.
+--- flash
+Q: What is PEP 8?
+A: Python's **official style guide** for readable code.
+Q: PEP 8 naming for variables, constants and classes?
+A: `snake_case`, `UPPER_CASE`, `CapWords`.
+Q: Maximum line length in PEP 8?
+A: **79 characters**.
+Q: Where should imports go?
+A: At the **top** of the file or notebook, one per line.
+Q: Tools that auto-format Python code?
+A: **black** or **ruff**.

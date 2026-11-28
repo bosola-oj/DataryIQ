@@ -31,7 +31,8 @@
   "id": "python",
   "name": "Python Basics",
   "icon": "code",
-  "blurb": "Variables, data types, lists, loops, functions and notebooks."
+  "blurb": "Variables, data types, strings, lists, dictionaries, loops, functions and debugging, from zero.",
+  "file": "data/python.json"
  },
  {
   "id": "pyviz",

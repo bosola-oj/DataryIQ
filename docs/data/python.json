@@ -1,0 +1,1502 @@
+{
+ "id": "python",
+ "name": "Python Basics",
+ "blurb": "Variables, data types, strings, lists, dictionaries, loops, functions and debugging, from zero.",
+ "lessons": [
+  {
+   "id": "py-01",
+   "title": "Why Python for analytics?",
+   "minutes": 5,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The analyst's most flexible tool",
+     "b": "Excel stops coping at about a million rows. SQL pulls data out but isn't built for statistics or charts. **Python** does all of it in one place: load any file, clean it, analyse it, chart it, build models and automate the whole thing. That's why \"Python\" appears in so many data analyst job adverts, and why it's the language most data science is done in."
+    },
+    {
+     "t": "learn",
+     "h": "Why Python in particular?",
+     "b": "- **Readable**: the code looks close to plain English, so it's a good first language.\n- **Huge library ecosystem**: Pandas (tables), NumPy (maths), Matplotlib and Seaborn (charts), scikit-learn (machine learning) and thousands more.\n- **Free and open source**, with a massive community, so almost every error you'll hit has been answered online.\n- **Flexible**: it connects to databases, APIs, Excel files, the web and cloud services.\n- **Automatable**: a report that takes 2 hours by hand can run in seconds, every week."
+    },
+    {
+     "t": "learn",
+     "h": "The analytics maturity levels",
+     "b": "Organisations move up four levels of analytics:\n1. **Descriptive**: what happened? (\"Sales fell 10% last quarter\")\n2. **Diagnostic**: why did it happen? (\"Mostly in one region, after a price rise\")\n3. **Predictive**: what will happen? (\"Forecast: a further 5% fall\")\n4. **Prescriptive**: what should we do? (\"Cut the price in that region by 3%\")\n\nExcel, SQL and Tableau cover the first two levels well. Python takes you up through **predictive and prescriptive**. A tool doesn't make an organisation mature on its own, though: the skills and the questions matter more."
+    },
+    {
+     "t": "learn",
+     "h": "Anaconda and Jupyter",
+     "b": "- **Python** is the language.\n- **Anaconda** is a free bundle that installs Python **plus** the common data libraries in one go.\n- **Jupyter Notebook** is where you write and run code in **cells**, with the results (tables, charts) appearing directly underneath. You can mix in **Markdown** text to explain your thinking.\n\nOther places to write Python include VS Code, JupyterLab and Google Colab, which runs in a browser with nothing to install."
+    },
+    {
+     "t": "learn",
+     "h": "Think before you code",
+     "b": "The course stresses the analyst's **mindset** before any code:\n- **Curiosity**: what's the real question behind the request? What decision will it inform?\n- **Intellectual honesty**: see the data as it really is (the \"scout mindset\"), even if it doesn't support what people hope.\n- **Structured thinking**: break the problem into smaller questions, form hypotheses, and test them with data.\n\nAsk \"what is the purpose?\" and \"what exactly are we trying to achieve?\" before you write a single line."
+    },
+    {
+     "t": "quiz",
+     "q": "\"Which customers are likely to cancel next month?\" Which level of analytics is this?",
+     "o": [
+      "Descriptive",
+      "Diagnostic",
+      "Predictive",
+      "Prescriptive"
+     ],
+     "f": [
+      "Descriptive looks back at what happened.",
+      "Diagnostic explains why something happened.",
+      "Right. It's forecasting a future outcome.",
+      "Prescriptive recommends what action to take."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "What is Jupyter Notebook?",
+     "o": [
+      "A Python library for charts",
+      "An environment where you write and run code in cells, with the output shown underneath",
+      "A database",
+      "Another programming language"
+     ],
+     "f": [
+      "That's Matplotlib or Seaborn.",
+      "Right. It mixes code, results and explanation in one place.",
+      "It's not used for storage.",
+      "It runs Python (and other languages)."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Why would you use Python rather than Excel for an analysis?\"",
+     "b": "For **larger data** (over about a million rows), for **repeatable** work like a weekly report I can rerun in seconds, for **combining many sources** such as files, databases and APIs, and for **advanced analysis** like statistics, forecasting or machine learning. Code also leaves an **audit trail** of every step. I'd still use Excel for quick one-off checks or when sharing with stakeholders who live in spreadsheets, so it's about using the right tool."
+    },
+    {
+     "t": "recall",
+     "q": "Four levels of analytics maturity?",
+     "a": "**Descriptive** (what happened), **diagnostic** (why), **predictive** (what will happen), **prescriptive** (what to do)."
+    },
+    {
+     "t": "recall",
+     "q": "What is Anaconda?",
+     "a": "A free bundle that installs **Python plus the common data libraries** (and Jupyter)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Four levels of analytics maturity?",
+     "a": "**Descriptive** (what happened), **diagnostic** (why), **predictive** (what will happen), **prescriptive** (what to do)."
+    },
+    {
+     "q": "What is Anaconda?",
+     "a": "A free bundle that installs **Python plus the common data libraries** (and Jupyter)."
+    },
+    {
+     "q": "What is a Jupyter Notebook?",
+     "a": "A file where you run Python in **cells**, with the output underneath and Markdown notes in between."
+    },
+    {
+     "q": "Name four core Python data libraries.",
+     "a": "**Pandas** (tables), **NumPy** (maths), **Matplotlib/Seaborn** (charts), **scikit-learn** (machine learning)."
+    },
+    {
+     "q": "Two questions to ask before any analysis?",
+     "a": "**What is the purpose?** and **What exactly are we trying to achieve?**"
+    }
+   ]
+  },
+  {
+   "id": "py-02",
+   "title": "Working in Jupyter",
+   "minutes": 5,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Your workbench",
+     "b": "You'll spend hours in notebooks, so knowing how they behave saves a lot of confusion, especially the classic \"it worked yesterday\" problem. Ten minutes on the basics now prevents most of it."
+    },
+    {
+     "t": "learn",
+     "h": "Cells and running them",
+     "b": "- A **code cell** runs Python. A **Markdown cell** holds formatted notes (headings, bullet points).\n- **Shift+Enter** runs the cell and moves to the next one.\n- The number in `[3]` beside a cell shows the **order** it was run in. `[*]` means it's still running.\n- **Esc** then **A** or **B** inserts a cell **above** or **below**. **Esc** then **M** turns a cell into Markdown."
+    },
+    {
+     "t": "ex",
+     "h": "print() vs the last line",
+     "b": "```python\nx = 5\ny = 10\nprint(x)      # print shows output wherever it's used\nx + y         # the LAST line of a cell is displayed automatically → 15\n```\nOnly the **final expression** in a cell shows on its own. Use `print()` to show anything earlier in the cell."
+    },
+    {
+     "t": "learn",
+     "h": "The kernel remembers everything",
+     "b": "The **kernel** is the Python process behind your notebook. It keeps every variable you've created **in memory**, in the order you ran the cells, not the order they appear on the page.\n\nSo if you delete a cell, its variable still exists until you restart. If you run cell 5 before cell 2, you can get results that nobody else can reproduce."
+    },
+    {
+     "t": "warn",
+     "h": "Restart & Run All before trusting results",
+     "b": "Before you share or submit a notebook, use **Kernel → Restart & Run All**. If it runs cleanly from top to bottom, it's reproducible. If it breaks, you were relying on something run out of order or a cell you've since deleted."
+    },
+    {
+     "t": "ex",
+     "h": "Comments",
+     "b": "```python\n# A comment starts with a hash. Python ignores it.\ntotal = 120 + 80   # comments can also go at the end of a line\n```\nUse comments to explain **why**, and Markdown cells to explain the **analysis story**: what question each section answers."
+    },
+    {
+     "t": "quiz",
+     "q": "A cell shows `[*]` next to it. What does that mean?",
+     "o": [
+      "It's still running",
+      "It has an error",
+      "It's a Markdown cell",
+      "It was deleted"
+     ],
+     "f": [
+      "Right. Wait, or use Kernel → Interrupt if it's stuck.",
+      "Errors show as red output below the cell.",
+      "Markdown cells don't have a number.",
+      "Deleted cells disappear completely."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "You deleted the cell that created `sales`, but `print(sales)` still works. Why?",
+     "o": [
+      "Jupyter saves deleted cells",
+      "The kernel still holds the variable in memory until it's restarted",
+      "print() creates the variable",
+      "It's a bug"
+     ],
+     "f": [
+      "It doesn't.",
+      "Right. That's why Restart & Run All matters.",
+      "print only displays things.",
+      "It's normal behaviour."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Shortcut to run a cell and move to the next one?",
+     "a": "**Shift+Enter**"
+    },
+    {
+     "t": "recall",
+     "q": "What is the kernel?",
+     "a": "The Python process that **runs your code and holds variables in memory**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Shortcut to run a cell and move to the next one?",
+     "a": "**Shift+Enter**"
+    },
+    {
+     "q": "What is the kernel?",
+     "a": "The Python process that **runs your code and holds variables in memory**."
+    },
+    {
+     "q": "What does `[*]` beside a cell mean?",
+     "a": "The cell is **still running**."
+    },
+    {
+     "q": "Which value in a cell is shown automatically?",
+     "a": "Only the **last expression**. Use print() for anything else."
+    },
+    {
+     "q": "How do you check a notebook is reproducible?",
+     "a": "**Kernel → Restart & Run All**."
+    }
+   ]
+  },
+  {
+   "id": "py-03",
+   "title": "Variables and data types",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Labels for your data",
+     "b": "Everything in analysis is data stored in **variables**: a sales total, a customer name, a list of prices. Knowing the basic data types explains why `\"5\" + 5` crashes, and why your \"numbers\" sometimes won't add up."
+    },
+    {
+     "t": "ex",
+     "h": "Creating variables",
+     "b": "```python\ncustomer = \"Ana Silva\"      # text (string)\norders = 12                 # whole number (integer)\navg_spend = 34.75           # decimal (float)\nis_member = True            # True/False (boolean)\ndiscount = None             # \"no value\"\n```\n`=` means \"store the value on the right in the name on the left\". It doesn't mean \"equals\" as in maths."
+    },
+    {
+     "t": "learn",
+     "h": "The five basic types",
+     "b": "| Type | Name | Example |\n|---|---|---|\n| `int` | integer | `12`, `-3` |\n| `float` | decimal | `34.75`, `0.2` |\n| `str` | string (text) | `\"Leeds\"`, `'42'` |\n| `bool` | boolean | `True`, `False` |\n| `NoneType` | nothing | `None` |\n\nCheck any value's type with `type()`: `type(34.75)` gives `float`. Text can go in single or double quotes, but it must be the same at both ends."
+    },
+    {
+     "t": "ex",
+     "h": "Converting between types",
+     "b": "```python\nint(\"42\")        # 42      text → integer\nfloat(\"3.5\")     # 3.5     text → float\nstr(2024)        # '2024'  number → text\nint(9.99)        # 9       cuts off the decimals (doesn't round!)\nround(9.99)      # 10      use round() to round\n```\n`int(\"hello\")` raises a **ValueError**, because the text doesn't look like a number."
+    },
+    {
+     "t": "learn",
+     "h": "Naming rules",
+     "b": "- Use letters, numbers and underscores only. A name **can't start with a number** (`2023_sales` is invalid).\n- Names are **case-sensitive**: `Sales` and `sales` are different variables.\n- Don't use Python's reserved words (`for`, `if`, `class`, `list`…).\n- **Convention (PEP 8)**: lower_snake_case with descriptive names, like `monthly_revenue` rather than `mr` or `MonthlyRevenue`."
+    },
+    {
+     "t": "warn",
+     "h": "\"5\" is not 5",
+     "b": "```python\n\"5\" + \"5\"       # '55'  joins text\n5 + 5           # 10\n\"5\" + 5         # TypeError: can only concatenate str (not \"int\") to str\n```\nData loaded from files or typed in by users often arrives as **text**. Convert it with `int()` or `float()` before doing maths."
+    },
+    {
+     "t": "quiz",
+     "q": "What is `type(3.0)`?",
+     "o": [
+      "int",
+      "float",
+      "str",
+      "bool"
+     ],
+     "f": [
+      "The .0 makes it a float.",
+      "Right. Any number with a decimal point is a float.",
+      "It's not in quotes.",
+      "Booleans are True or False."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does `int(7.8)` return?",
+     "o": [
+      "8",
+      "7",
+      "7.8",
+      "An error"
+     ],
+     "f": [
+      "int() doesn't round.",
+      "Right. int() cuts off the decimal part. Use round() to round.",
+      "int() removes the decimals.",
+      "It works fine with floats."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which is a valid variable name?",
+     "o": [
+      "`2nd_quarter`",
+      "`total sales`",
+      "`total_sales_q2`",
+      "`class`"
+     ],
+     "f": [
+      "Names can't start with a number.",
+      "Spaces aren't allowed.",
+      "Right. It's letters, numbers and underscores, and doesn't start with a number.",
+      "`class` is a reserved word."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "The five basic Python data types?",
+     "a": "**int**, **float**, **str**, **bool**, **None**."
+    },
+    {
+     "t": "recall",
+     "q": "How do you check a value's type?",
+     "a": "`type(value)`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "The five basic Python data types?",
+     "a": "**int**, **float**, **str**, **bool**, **None**."
+    },
+    {
+     "q": "How do you check a value's type?",
+     "a": "`type(value)`"
+    },
+    {
+     "q": "What does `int(9.99)` return?",
+     "a": "**9**. It cuts off the decimals (use `round()` to round)."
+    },
+    {
+     "q": "What does `\"3\" + \"4\"` return?",
+     "a": "**'34'**: joining text, not adding."
+    },
+    {
+     "q": "Python naming convention for variables?",
+     "a": "**lower_snake_case**, descriptive: e.g. `monthly_revenue`."
+    },
+    {
+     "q": "Can a variable name start with a number?",
+     "a": "**No.**"
+    }
+   ]
+  },
+  {
+   "id": "py-04",
+   "title": "Operators",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Calculations and decisions",
+     "b": "Operators do the maths and make the comparisons behind every filter and calculation: margin, growth, \"is this order over £100?\". A few surprises, like `//`, `%` and floating-point quirks, are worth knowing before they catch you out."
+    },
+    {
+     "t": "ex",
+     "h": "Arithmetic",
+     "b": "```python\n10 + 3      # 13\n10 - 3      # 7\n10 * 3      # 30\n10 / 3      # 3.3333333333333335   (always a float)\n10 // 3     # 3   floor division: whole part only\n10 % 3      # 1   modulus: the remainder\n2 ** 3      # 8   power\n```\n`%` is handy for checks like \"is this number even?\" (`n % 2 == 0`) or \"every 10th row\"."
+    },
+    {
+     "t": "ex",
+     "h": "Comparisons give True or False",
+     "b": "```python\namount = 120\namount > 100      # True\namount == 120     # True   (two = signs to compare)\namount != 120     # False  (not equal)\n\"tea\" == \"Tea\"    # False  (case-sensitive)\n```\n`=` **assigns** a value. `==` **compares** two values. Mixing them up is one of the most common beginner bugs."
+    },
+    {
+     "t": "ex",
+     "h": "Logical operators",
+     "b": "```python\nregion = \"North\"\namount = 120\namount > 100 and region == \"North\"    # True  (both true)\namount > 500 or region == \"North\"     # True  (at least one true)\nnot region == \"South\"                 # True  (flips the result)\n\"North\" in [\"North\", \"South\"]         # True  (membership)\n```"
+    },
+    {
+     "t": "ex",
+     "h": "Assignment shortcuts",
+     "b": "```python\ntotal = 0\ntotal += 50     # same as total = total + 50  → 50\ntotal -= 10     # → 40\ntotal *= 2      # → 80\n```\n`+=` is everywhere in loops that build up a running total."
+    },
+    {
+     "t": "warn",
+     "h": "Decimals aren't exact",
+     "b": "```python\n0.1 + 0.2              # 0.30000000000000004\nround(0.1 + 0.2, 2)    # 0.3\n```\nComputers store decimals in binary, so tiny rounding errors appear. **Round when you display results**, and never test floats with `==`. Use `round()` or `math.isclose()`. For money in financial systems, Python's `decimal` module is exact."
+    },
+    {
+     "t": "quiz",
+     "q": "What does `17 % 5` return?",
+     "o": [
+      "3.4",
+      "3",
+      "2",
+      "85"
+     ],
+     "f": [
+      "That's 17 / 5.",
+      "That's 17 // 5.",
+      "Right. 17 = 3 × 5 + 2, and % gives the remainder.",
+      "That's 17 * 5."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "`price = 50` then `price == 50`. What does the second line return?",
+     "o": [
+      "True",
+      "50",
+      "An error",
+      "False"
+     ],
+     "f": [
+      "Right. == compares, and 50 equals 50.",
+      "The second line compares. It doesn't assign.",
+      "It's valid.",
+      "The values are equal."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "`/` vs `//`?",
+     "a": "`/` gives a float (3.33). `//` gives the **whole-number** part (3)."
+    },
+    {
+     "t": "recall",
+     "q": "What does `%` do?",
+     "a": "Gives the **remainder** of a division (17 % 5 = 2)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "`/` vs `//`?",
+     "a": "`/` gives a float (3.33). `//` gives the **whole-number** part (3)."
+    },
+    {
+     "q": "What does `%` do?",
+     "a": "Gives the **remainder** of a division (17 % 5 = 2)."
+    },
+    {
+     "q": "`=` vs `==`?",
+     "a": "`=` **assigns** a value. `==` **compares** two values."
+    },
+    {
+     "q": "What does `total += 5` mean?",
+     "a": "`total = total + 5`"
+    },
+    {
+     "q": "Operator for \"is in this list\"?",
+     "a": "`in`, e.g. `\"North\" in regions`"
+    },
+    {
+     "q": "Why does `0.1 + 0.2` give 0.30000000000000004?",
+     "a": "Decimals are stored in **binary**, so they're slightly imprecise. Round them for display."
+    }
+   ]
+  },
+  {
+   "id": "py-05",
+   "title": "Working with strings",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Text is everywhere",
+     "b": "Names, product descriptions, emails, survey comments and codes are all text. Cleaning and slicing strings is a daily job, and everything you learn here carries over to Pandas' `.str` methods."
+    },
+    {
+     "t": "ex",
+     "h": "Indexing and slicing",
+     "b": "```python\ncode = \"INV-2024-0042\"\ncode[0]       # 'I'      first character (counting starts at 0)\ncode[-1]      # '2'      last character\ncode[0:3]     # 'INV'    from 0 up to (not including) 3\ncode[4:8]     # '2024'\ncode[-4:]     # '0042'   the last four\nlen(code)     # 13       number of characters\n```\nIn a slice `[start:stop]`, **stop isn't included**. Leave start or stop out to go from the beginning or to the end."
+    },
+    {
+     "t": "ex",
+     "h": "Useful string methods",
+     "b": "```python\nname = \"  ana SILVA \"\nname.strip()             # 'ana SILVA'   remove outer spaces\nname.strip().title()     # 'Ana Silva'\nname.upper()             # '  ANA SILVA '\n\"a,b,c\".split(\",\")       # ['a', 'b', 'c']\n\"-\".join([\"2024\", \"01\"]) # '2024-01'\n\"tea cake\".replace(\"tea\", \"coffee\")   # 'coffee cake'\n\"Leeds\".startswith(\"Le\") # True\n```\nMethods **return a new string**. The original doesn't change, because strings can't be edited in place."
+    },
+    {
+     "t": "ex",
+     "h": "f-strings: building text from values",
+     "b": "```python\nname = \"Ana\"\ntotal = 1234.5\nf\"{name} spent £{total:,.2f}\"     # 'Ana spent £1,234.50'\nf\"Growth: {0.0567:.1%}\"           # 'Growth: 5.7%'\n```\nPut an `f` before the quotes and variables in `{}`. After a colon you can add formatting: `,.2f` means a thousands separator and 2 decimals, and `.1%` means a percentage with 1 decimal."
+    },
+    {
+     "t": "warn",
+     "h": "Strings can't be changed in place",
+     "b": "```python\ncity = \"leeds\"\ncity.title()      # returns 'Leeds', but city is still 'leeds'!\ncity = city.title()   # reassign to keep the change\n```\nIf a cleaning step seems to \"do nothing\", check that you assigned the result back."
+    },
+    {
+     "t": "quiz",
+     "q": "`s = \"PYTHON\"` — what is `s[1:4]`?",
+     "o": [
+      "'PYT'",
+      "'YTH'",
+      "'YTHO'",
+      "'Y'"
+     ],
+     "f": [
+      "That's s[0:3].",
+      "Right. It covers positions 1, 2 and 3. The stop position (4) isn't included.",
+      "The stop position isn't included.",
+      "That's s[1]."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does `f\"{0.256:.0%}\"` produce?",
+     "o": [
+      "'0.256'",
+      "'25.6%'",
+      "'26%'",
+      "'0%'"
+     ],
+     "f": [
+      "The format spec turns it into a percentage.",
+      ".0% means no decimal places.",
+      "Right. 25.6% rounded to 0 decimal places.",
+      "It multiplies by 100 first."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "Index of the first character in a string?",
+     "a": "**0**"
+    },
+    {
+     "t": "recall",
+     "q": "How do you get the last 3 characters of a string?",
+     "a": "`s[-3:]`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Index of the first character in a string?",
+     "a": "**0**"
+    },
+    {
+     "q": "How do you get the last 3 characters of a string?",
+     "a": "`s[-3:]`"
+    },
+    {
+     "q": "Is the stop position included in a slice?",
+     "a": "**No.** `s[0:3]` gives positions 0, 1 and 2."
+    },
+    {
+     "q": "How do you remove leading and trailing spaces?",
+     "a": "`s.strip()`"
+    },
+    {
+     "q": "How do you split \"a,b,c\" into a list?",
+     "a": "`\"a,b,c\".split(\",\")`"
+    },
+    {
+     "q": "What does `f\"{x:,.2f}\"` do?",
+     "a": "Formats x with a **thousands separator and 2 decimals**, e.g. 1,234.50."
+    },
+    {
+     "q": "Do string methods change the original string?",
+     "a": "**No.** They return a new string, so assign it back."
+    }
+   ]
+  },
+  {
+   "id": "py-06",
+   "title": "Lists",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Collections of values",
+     "b": "A column of prices, the regions to report on, a set of files to load: lists hold ordered collections. They're Python's most-used data structure, and understanding them makes Pandas (which is built on similar ideas) much easier."
+    },
+    {
+     "t": "ex",
+     "h": "Creating and indexing",
+     "b": "```python\nprices = [4.5, 6.0, 3.0, 4.5]\nprices[0]        # 4.5   first\nprices[-1]       # 4.5   last\nprices[1:3]      # [6.0, 3.0]\nlen(prices)      # 4\nsum(prices)      # 18.0\nmax(prices)      # 6.0\n```\nA list can hold any mix of types, and lists can even be nested inside each other."
+    },
+    {
+     "t": "ex",
+     "h": "Changing a list",
+     "b": "```python\nregions = [\"North\", \"South\"]\nregions.append(\"East\")            # add one item to the end\nregions.extend([\"West\", \"Wales\"]) # add several\nregions.insert(0, \"London\")       # add at a position\nregions.remove(\"Wales\")           # remove by value\nlast = regions.pop()              # remove and return the last item\nregions[1] = \"Northern\"           # replace by position\n```\nLists are **mutable**: you can change them after creating them."
+    },
+    {
+     "t": "ex",
+     "h": "Sorting",
+     "b": "```python\nnums = [3, 1, 2]\nsorted(nums)            # [1, 2, 3]   returns a NEW list\nnums.sort()             # changes nums itself → [1, 2, 3]\nnums.sort(reverse=True) # [3, 2, 1]\n```\n`sorted()` leaves the original alone. `.sort()` changes it and returns `None`."
+    },
+    {
+     "t": "warn",
+     "h": "Copies vs the same list",
+     "b": "```python\na = [1, 2, 3]\nb = a           # b is the SAME list, not a copy\nb.append(4)\nprint(a)        # [1, 2, 3, 4]  a changed too!\n\nc = a.copy()    # a real, independent copy\n```\nThis is also why Pandas code uses `df.copy()`. Without it, changes can leak back into the original."
+    },
+    {
+     "t": "ex",
+     "h": "List comprehensions",
+     "b": "A compact way to build a list from another one:\n```python\nprices = [4.5, 6.0, 3.0]\nwith_vat = [round(p * 1.2, 2) for p in prices]   # [5.4, 7.2, 3.6]\nbig = [p for p in prices if p > 4]            # [4.5, 6.0]\n```\nRead it as: \"p × 1.2 (rounded) **for** each p **in** prices\". The `round` is there because of floating-point quirks (see Operators). It's shorter and faster than a loop with `append`.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`x = [10, 20, 30, 40]` — what is `x[-2]`?",
+     "o": [
+      "20",
+      "30",
+      "40",
+      "An error"
+     ],
+     "f": [
+      "That's x[1].",
+      "Right. -1 is the last item, -2 the one before it.",
+      "That's x[-1].",
+      "Negative indexes are allowed."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`nums = [3, 1, 2]` then `result = nums.sort()`. What is `result`?",
+     "o": [
+      "[1, 2, 3]",
+      "None",
+      "[3, 1, 2]",
+      "An error"
+     ],
+     "f": [
+      ".sort() changes nums but returns None.",
+      "Right. Use sorted(nums) if you want the new list returned.",
+      ".sort() returns None.",
+      "It runs fine."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "How do you add one item to the end of a list?",
+     "a": "`my_list.append(item)`"
+    },
+    {
+     "t": "recall",
+     "q": "sorted() vs .sort()?",
+     "a": "`sorted()` **returns a new list**. `.sort()` **changes the list itself** (and returns None)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you add one item to the end of a list?",
+     "a": "`my_list.append(item)`"
+    },
+    {
+     "q": "sorted() vs .sort()?",
+     "a": "`sorted()` **returns a new list**. `.sort()` **changes the list itself** (and returns None)."
+    },
+    {
+     "q": "How do you get the number of items in a list?",
+     "a": "`len(my_list)`"
+    },
+    {
+     "q": "Are lists mutable?",
+     "a": "**Yes.** You can add, remove and change items."
+    },
+    {
+     "q": "Why use `.copy()`?",
+     "a": "`b = a` makes **another name for the same list**. `.copy()` makes an independent one."
+    },
+    {
+     "q": "What does `[p * 2 for p in prices]` do?",
+     "a": "A **list comprehension** that doubles every price."
+    }
+   ]
+  },
+  {
+   "id": "py-07",
+   "title": "Tuples and sets",
+   "minutes": 5,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The right container for the job",
+     "b": "Some data should never change, like coordinates or a fixed configuration. Sometimes you only care about **unique** values, like the distinct customers who bought something. Tuples and sets handle these jobs better than lists."
+    },
+    {
+     "t": "ex",
+     "h": "Tuples: fixed sequences",
+     "b": "```python\nlocation = (51.5072, -0.1276)     # latitude, longitude\nlocation[0]                       # 51.5072\nlat, lon = location               # \"unpacking\" into two variables\n```\nTuples use **round brackets** and are **immutable**: you can't change them after creation. That makes them safe for values that should stay fixed, and functions often **return** several values as a tuple."
+    },
+    {
+     "t": "ex",
+     "h": "Sets: unique values only",
+     "b": "```python\ncustomers = {\"Ana\", \"Ben\", \"Ana\", \"Chi\"}\ncustomers            # {'Ana', 'Ben', 'Chi'}   duplicates removed (order may vary)\nlen(customers)       # 3\n\"Ben\" in customers   # True (very fast to check)\n\nunique_regions = set([\"N\", \"S\", \"N\", \"E\", \"S\"])   # {'N', 'S', 'E'}\n```\nSets are **unordered**: there's no `[0]` index."
+    },
+    {
+     "t": "ex",
+     "h": "Set operations",
+     "b": "```python\njan = {\"Ana\", \"Ben\", \"Chi\"}\nfeb = {\"Ben\", \"Chi\", \"Dee\"}\n\njan & feb      # {'Ben', 'Chi'}   bought in both months\njan | feb      # {'Ana', 'Ben', 'Chi', 'Dee'}   bought in either month\njan - feb      # {'Ana'}          bought in Jan but not Feb (churned!)\nfeb - jan      # {'Dee'}          new in Feb\n```\nThese answer retention questions in one line: who came back, who left, who's new."
+    },
+    {
+     "t": "quiz",
+     "q": "Which container automatically removes duplicates?",
+     "o": [
+      "list",
+      "tuple",
+      "set",
+      "string"
+     ],
+     "f": [
+      "Lists keep duplicates.",
+      "Tuples keep duplicates.",
+      "Right. Sets only hold unique values.",
+      "Strings are text."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "`jan - feb` on two sets of customer names gives…",
+     "o": [
+      "Customers in January who didn't buy in February",
+      "Customers in both months",
+      "All customers",
+      "New customers in February"
+     ],
+     "f": [
+      "Right. These are the customers you lost.",
+      "That's `jan & feb`.",
+      "That's `jan | feb`.",
+      "That's `feb - jan`."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Tuple vs list?",
+     "a": "A tuple is **immutable** (can't be changed) and uses ( ). A list is mutable and uses [ ]."
+    },
+    {
+     "t": "recall",
+     "q": "What is tuple unpacking?",
+     "a": "Assigning parts to variables: `lat, lon = (51.5, -0.1)`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Tuple vs list?",
+     "a": "A tuple is **immutable** (can't be changed) and uses ( ). A list is mutable and uses [ ]."
+    },
+    {
+     "q": "What is tuple unpacking?",
+     "a": "Assigning parts to variables: `lat, lon = (51.5, -0.1)`"
+    },
+    {
+     "q": "Main use of a set?",
+     "a": "Holding **unique** values and doing fast membership checks."
+    },
+    {
+     "q": "Set operators for both / either / only-first?",
+     "a": "`&` (intersection), `|` (union), `-` (difference)."
+    },
+    {
+     "q": "Do sets keep order?",
+     "a": "**No.** Sets are unordered, so there's no indexing."
+    }
+   ]
+  },
+  {
+   "id": "py-08",
+   "title": "Dictionaries",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Look things up by name",
+     "b": "Product → price, region code → region name, a customer record with named fields: dictionaries store **key–value pairs**. They power lookups, they're how JSON from APIs is read into Python, and they're what you pass to `.map()` and `.rename()` in Pandas."
+    },
+    {
+     "t": "ex",
+     "h": "Creating and reading",
+     "b": "```python\nprices = {\"Tea\": 4.5, \"Cake\": 6.0, \"Coffee\": 3.0}\n\nprices[\"Tea\"]              # 4.5\nprices.get(\"Juice\")        # None (no error)\nprices.get(\"Juice\", 0)     # 0    a default value\n\"Cake\" in prices           # True (checks the keys)\nlen(prices)                # 3\n```\nKeys must be **unique**. Using `prices[\"Juice\"]` for a missing key raises a **KeyError**, while `.get()` returns None or your default instead."
+    },
+    {
+     "t": "ex",
+     "h": "Adding and changing",
+     "b": "```python\nprices[\"Juice\"] = 3.5         # add a new key\nprices[\"Tea\"] = 4.75          # update an existing one\nprices.update({\"Cake\": 6.5, \"Scone\": 2.5})   # several at once\ndel prices[\"Scone\"]           # remove\n```"
+    },
+    {
+     "t": "ex",
+     "h": "Looping through a dictionary",
+     "b": "```python\nfor product, price in prices.items():\n    print(f\"{product}: £{price:.2f}\")\n\nlist(prices.keys())      # ['Tea', 'Cake', 'Coffee', 'Juice']\nlist(prices.values())    # [4.75, 6.5, 3.0, 3.5]\n```\n`.items()` gives you each **key and value together**, which is the most common way to loop."
+    },
+    {
+     "t": "ex",
+     "h": "Nested data (like JSON)",
+     "b": "```python\ncustomer = {\n    \"id\": 101,\n    \"name\": \"Ana\",\n    \"orders\": [{\"product\": \"Tea\", \"amount\": 4.5},\n               {\"product\": \"Cake\", \"amount\": 6.0}],\n}\ncustomer[\"orders\"][1][\"product\"]     # 'Cake'\nsum(o[\"amount\"] for o in customer[\"orders\"])   # 10.5\n```\nAPI responses look exactly like this. You'll drill down step by step: a key, then an index, then another key."
+    },
+    {
+     "t": "quiz",
+     "q": "`d = {\"a\": 1}` — what does `d.get(\"b\", 0)` return?",
+     "o": [
+      "None",
+      "0",
+      "KeyError",
+      "1"
+     ],
+     "f": [
+      "The default 0 is returned instead.",
+      "Right. The key isn't found, so the default is used.",
+      ".get() never raises a KeyError.",
+      "That's d[\"a\"]."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does `.items()` give you when looping over a dictionary?",
+     "o": [
+      "Only the keys",
+      "Only the values",
+      "Each key and value together",
+      "The length"
+     ],
+     "f": [
+      "That's .keys() or looping over the dictionary directly.",
+      "That's .values().",
+      "Right. `for k, v in d.items():`",
+      "That's len()."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "What is a dictionary?",
+     "a": "A collection of **key–value pairs**, e.g. `{\"Tea\": 4.5}`."
+    },
+    {
+     "t": "recall",
+     "q": "Safe way to read a key that might not exist?",
+     "a": "`d.get(key, default)`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a dictionary?",
+     "a": "A collection of **key–value pairs**, e.g. `{\"Tea\": 4.5}`."
+    },
+    {
+     "q": "Safe way to read a key that might not exist?",
+     "a": "`d.get(key, default)`"
+    },
+    {
+     "q": "Error from `d[\"missing\"]`?",
+     "a": "**KeyError**"
+    },
+    {
+     "q": "How do you loop over keys and values together?",
+     "a": "`for k, v in d.items():`"
+    },
+    {
+     "q": "Must dictionary keys be unique?",
+     "a": "**Yes.** Assigning to an existing key overwrites its value."
+    },
+    {
+     "q": "Which data format maps directly to Python dictionaries?",
+     "a": "**JSON** (e.g. API responses)."
+    }
+   ]
+  },
+  {
+   "id": "py-09",
+   "title": "If statements",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Code that makes decisions",
+     "b": "\"If stock is below 10, reorder.\" \"If the file is empty, skip it.\" Conditional logic lets code respond to the data. It's the same thinking as Excel's IF, but more flexible."
+    },
+    {
+     "t": "ex",
+     "h": "if, elif, else",
+     "b": "```python\namount = 75\n\nif amount >= 100:\n    size = \"Large\"\nelif amount >= 50:\n    size = \"Medium\"\nelse:\n    size = \"Small\"\n\nprint(size)     # Medium\n```\n- The conditions are checked **top to bottom**, and only the **first** true block runs.\n- Each line ends with a **colon** `:`.\n- The block underneath is **indented by 4 spaces**."
+    },
+    {
+     "t": "warn",
+     "h": "Indentation is part of the code",
+     "b": "```python\nif amount > 100:\nprint(\"Big order\")     # IndentationError: expected an indented block\n```\nPython uses indentation, rather than brackets, to know which lines belong to the `if`. Use **4 spaces** consistently. Jupyter does this automatically when you press Enter after a colon."
+    },
+    {
+     "t": "ex",
+     "h": "Combining conditions",
+     "b": "```python\nregion = \"North\"\nmember = True\n\nif region == \"North\" and member:\n    print(\"Send northern member offer\")\n\nif region not in [\"North\", \"South\"]:\n    print(\"Unknown region\")\n```"
+    },
+    {
+     "t": "learn",
+     "h": "Truthy and falsy",
+     "b": "In an `if`, these all count as **False**: `0`, `0.0`, `\"\"` (empty text), `[]` (empty list), `{}`, `None`. **Everything else** counts as True.\n```python\norders = []\nif not orders:\n    print(\"No orders to process\")\n```\nIt's a neat way to check whether something is empty."
+    },
+    {
+     "t": "quiz",
+     "q": "`score = 85`. Which message prints?\n```python\nif score >= 70:\n    print(\"Pass\")\nelif score >= 80:\n    print(\"Merit\")\n```",
+     "o": [
+      "Pass",
+      "Merit",
+      "Both",
+      "Nothing"
+     ],
+     "f": [
+      "Right. The first true condition wins, so put the higher threshold first.",
+      "The elif is never reached once the first condition is true.",
+      "Only one block of an if/elif chain runs.",
+      "85 >= 70 is true."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Which of these is falsy?",
+     "o": [
+      "`\"0\"`",
+      "`[0]`",
+      "`[]`",
+      "`-1`"
+     ],
+     "f": [
+      "A non-empty string is truthy, even if it says \"0\".",
+      "A list with one item is truthy.",
+      "Right. An empty list counts as False.",
+      "Any non-zero number is truthy."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "Structure of an if/elif/else?",
+     "a": "`if cond:` … `elif cond:` … `else:`, each with a **colon** and an **indented** block below."
+    },
+    {
+     "t": "recall",
+     "q": "How many blocks of an if/elif/else chain run?",
+     "a": "**Only the first** whose condition is true."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Structure of an if/elif/else?",
+     "a": "`if cond:` … `elif cond:` … `else:`, each with a **colon** and an **indented** block below."
+    },
+    {
+     "q": "How many blocks of an if/elif/else chain run?",
+     "a": "**Only the first** whose condition is true."
+    },
+    {
+     "q": "How much indentation does Python expect?",
+     "a": "**4 spaces** (consistently)."
+    },
+    {
+     "q": "Name four falsy values.",
+     "a": "`0`, `\"\"`, `[]`, `None` (also `{}`, `0.0`, False)"
+    },
+    {
+     "q": "How do you check if a list is empty?",
+     "a": "`if not my_list:`"
+    }
+   ]
+  },
+  {
+   "id": "py-10",
+   "title": "Loops",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Repeat without copy-paste",
+     "b": "Load 12 files, check every price, add up a running total: loops repeat a block of code for each item. In Pandas you'll usually use vectorised operations instead, but loops are still essential for files, API pages and anything step-by-step."
+    },
+    {
+     "t": "ex",
+     "h": "for loops",
+     "b": "```python\nprices = [4.5, 6.0, 3.0]\ntotal = 0\nfor price in prices:          # 'price' takes each value in turn\n    total += price\nprint(total)                  # 13.5\n```\nThis **accumulator pattern** (start at 0, then add each item) is very common."
+    },
+    {
+     "t": "ex",
+     "h": "range() and enumerate()",
+     "b": "```python\nfor i in range(3):          # 0, 1, 2  (stops before 3)\n    print(i)\n\nfor i in range(1, 4):       # 1, 2, 3\n    print(f\"Month {i}\")\n\nfor i, region in enumerate([\"North\", \"South\"], start=1):\n    print(i, region)        # 1 North, then 2 South\n```\n`enumerate` gives you a **counter and the item** together, so you don't need a manual `i += 1`."
+    },
+    {
+     "t": "ex",
+     "h": "while loops",
+     "b": "```python\nbalance = 100\nmonths = 0\nwhile balance > 0:\n    balance -= 30\n    months += 1\nprint(months)      # 4\n```\nA `while` loop repeats **as long as the condition is true**. Something inside must eventually make it false, or it runs forever."
+    },
+    {
+     "t": "ex",
+     "h": "break and continue",
+     "b": "```python\nfor order in [12, -5, 30, 0, 45]:\n    if order < 0:\n        continue          # skip this item, go to the next\n    if order == 0:\n        break             # stop the loop completely\n    print(order)          # prints 12, then 30\n```"
+    },
+    {
+     "t": "warn",
+     "h": "Infinite loops",
+     "b": "```python\ncount = 0\nwhile count < 5:\n    print(count)      # forgot count += 1, so this never stops\n```\nIf a cell shows `[*]` forever, use **Kernel → Interrupt** (or the ■ button). Always check that something in the loop moves it towards finishing."
+    },
+    {
+     "t": "ex",
+     "h": "Loops vs Pandas",
+     "b": "```python\n# slow, row-by-row:\ntotals = []\nfor p in prices:\n    totals.append(p * 1.2)\n\n# fast, vectorised (Pandas Series):\ndf['with_vat'] = df['price'] * 1.2\n```\nUse loops for **files, folders, API pages and complex step-by-step logic**. For column maths in a DataFrame, use vectorised operations."
+    },
+    {
+     "t": "quiz",
+     "q": "What does `list(range(2, 6))` give?",
+     "o": [
+      "[2, 3, 4, 5, 6]",
+      "[2, 3, 4, 5]",
+      "[0, 1, 2, 3, 4, 5]",
+      "[2, 6]"
+     ],
+     "f": [
+      "range stops **before** the end value.",
+      "Right. It starts at 2 and stops before 6.",
+      "The start is 2.",
+      "range gives every number in between."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does `continue` do inside a loop?",
+     "o": [
+      "Stops the loop",
+      "Skips the rest of this pass and moves on to the next item",
+      "Restarts the loop from the beginning",
+      "Continues after an error"
+     ],
+     "f": [
+      "That's break.",
+      "Right.",
+      "It just moves to the next item.",
+      "It has nothing to do with errors."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "for vs while?",
+     "a": "`for` loops over **each item** in a sequence. `while` repeats **while a condition is true**."
+    },
+    {
+     "t": "recall",
+     "q": "What does `range(5)` produce?",
+     "a": "**0, 1, 2, 3, 4** (it stops before 5)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "for vs while?",
+     "a": "`for` loops over **each item** in a sequence. `while` repeats **while a condition is true**."
+    },
+    {
+     "q": "What does `range(5)` produce?",
+     "a": "**0, 1, 2, 3, 4** (it stops before 5)."
+    },
+    {
+     "q": "What does `enumerate()` give you?",
+     "a": "A **counter and the item** together."
+    },
+    {
+     "q": "break vs continue?",
+     "a": "`break` **exits** the loop. `continue` **skips to the next** item."
+    },
+    {
+     "q": "How do you stop an infinite loop in Jupyter?",
+     "a": "**Kernel → Interrupt** (■ button)."
+    },
+    {
+     "q": "What is the accumulator pattern?",
+     "a": "Start a total at 0, then **add each item** in the loop."
+    }
+   ]
+  },
+  {
+   "id": "py-11",
+   "title": "Functions",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Reusable building blocks",
+     "b": "Any time you copy and paste code, a function would do the job better. Functions make your work shorter, easier to test, and identical every time it runs. You've already been using built-in ones like `len()`, `sum()` and `print()`."
+    },
+    {
+     "t": "ex",
+     "h": "Defining a function",
+     "b": "```python\ndef margin(revenue, cost):\n    \"\"\"Return profit margin as a percentage.\"\"\"\n    return (revenue - cost) / revenue * 100\n\nmargin(200, 150)      # 25.0\n```\n- `def`, then the name, then the **parameters** in brackets, then a colon.\n- An indented **body**, starting with a **docstring** that explains what it does.\n- `return` sends the result back to wherever the function was called."
+    },
+    {
+     "t": "ex",
+     "h": "Default and keyword arguments",
+     "b": "```python\ndef add_vat(amount, rate=0.2):\n    return round(amount * (1 + rate), 2)\n\nadd_vat(100)                # 120.0   uses the default rate\nadd_vat(100, 0.05)          # 105.0\nadd_vat(rate=0.05, amount=100)   # 105.0  named arguments, any order\n```"
+    },
+    {
+     "t": "learn",
+     "h": "Scope: what a function can see",
+     "b": "Variables created **inside** a function only exist inside it. They're **local**:\n```python\ndef calc():\n    result = 42\n    return result\n\ncalc()\nprint(result)     # NameError: name 'result' is not defined\n```\nTo use a value outside the function, **return** it and store it: `answer = calc()`."
+    },
+    {
+     "t": "warn",
+     "h": "print is not return",
+     "b": "```python\ndef double_print(x):\n    print(x * 2)       # shows 10, but gives nothing back\n\ny = double_print(5)    # prints 10\nprint(y)               # None!\n```\n`print` only **displays** a value. If you want to use the result later, `return` it."
+    },
+    {
+     "t": "ex",
+     "h": "Lambda: a one-line function",
+     "b": "```python\nto_gbp = lambda usd: round(usd * 0.79, 2)\nto_gbp(100)      # 79.0\n```\nLambdas are for tiny throwaway functions, typically passed straight to `sorted()`, `.apply()` or `.map()`. Use `def` for anything longer."
+    },
+    {
+     "t": "quiz",
+     "q": "What does this return: `def f(x, y=2): return x ** y` then `f(3)`?",
+     "o": [
+      "6",
+      "9",
+      "5",
+      "An error"
+     ],
+     "f": [
+      "** is a power, not multiplication.",
+      "Right. y defaults to 2, so 3² = 9.",
+      "That's 3 + 2.",
+      "y has a default, so it's optional."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A function prints a value but has no `return`. What does calling it give you?",
+     "o": [
+      "The printed value",
+      "None",
+      "An error",
+      "0"
+     ],
+     "f": [
+      "Printing only displays it.",
+      "Right. Without return, a function returns None.",
+      "It runs fine.",
+      "It's None, not 0."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Keyword to create a function?",
+     "a": "`def`"
+    },
+    {
+     "t": "recall",
+     "q": "What does `return` do?",
+     "a": "Sends a value **back** to the caller and ends the function."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Keyword to create a function?",
+     "a": "`def`"
+    },
+    {
+     "q": "What does `return` do?",
+     "a": "Sends a value **back** to the caller and ends the function."
+    },
+    {
+     "q": "What is a docstring?",
+     "a": "A `\"\"\"description\"\"\"` on the first line of a function **explaining what it does**."
+    },
+    {
+     "q": "What is a local variable?",
+     "a": "A variable created **inside** a function, which only exists there."
+    },
+    {
+     "q": "print vs return?",
+     "a": "print **displays** a value. return **gives it back** so it can be used."
+    },
+    {
+     "q": "What is a lambda?",
+     "a": "A **one-line anonymous function**: `lambda x: x * 2`"
+    }
+   ]
+  },
+  {
+   "id": "py-12",
+   "title": "Errors and debugging",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Errors are normal",
+     "b": "Every analyst sees errors all day. They're messages about what went wrong, not a sign you're doing badly. The skill is **reading** them quickly. Most fixes take seconds once you know where to look."
+    },
+    {
+     "t": "learn",
+     "h": "Reading a traceback",
+     "b": "When code fails, Python prints a **traceback**. Read it from the **bottom up**:\n```python\nTraceback (most recent call last):\n  Cell In[4], line 2\n    total = price * qty\nNameError: name 'qty' is not defined\n```\n- **Last line**: the **error type** and a plain description. Start here.\n- **Above it**: the **line** where it happened.\n\nThree-step routine: read the last line, find the line it points to, then check spelling, types and brackets there."
+    },
+    {
+     "t": "learn",
+     "h": "The errors you'll see most",
+     "b": "| Error | Usually means |\n|---|---|\n| `SyntaxError` | a typo in the structure: a missing colon, bracket or quote |\n| `IndentationError` | the indentation is missing or inconsistent |\n| `NameError` | the name isn't defined: a typo, or a cell wasn't run |\n| `TypeError` | the wrong type, e.g. `\"5\" + 5` |\n| `ValueError` | the right type with a bad value, e.g. `int(\"abc\")` |\n| `IndexError` | the list position doesn't exist |\n| `KeyError` | a dictionary or column name doesn't exist |\n| `AttributeError` | the method doesn't exist for this type, e.g. `[1, 2].upper()` |\n| `ZeroDivisionError` | dividing by zero |\n| `ModuleNotFoundError` | the library isn't installed, or is misspelt |"
+    },
+    {
+     "t": "ex",
+     "h": "Spot the fix",
+     "b": "```python\nprint(\"Total: \" + 50)          # TypeError → print(\"Total: \" + str(50))\nprices = [1, 2, 3]; prices[3]  # IndexError → the last index is 2\ndf[\"Sales\"]                    # KeyError  → is it 'sales'? check df.columns\nif x > 5                       # SyntaxError → add a colon: if x > 5:\n```\nMost errors come down to **spelling, capital letters, types or a missing symbol**."
+    },
+    {
+     "t": "warn",
+     "h": "Logic errors are silent",
+     "b": "The dangerous bugs **don't raise errors**: they give wrong answers. For example, averaging with the wrong denominator, `range(1, 12)` missing December, or `>` where you meant `>=`. Protect yourself by checking results against a number you know, a small hand-worked example, or a total from the source system."
+    },
+    {
+     "t": "ex",
+     "h": "Handling expected errors",
+     "b": "```python\nvalues = [\"12\", \"abc\", \"7\"]\nclean = []\nfor v in values:\n    try:\n        clean.append(int(v))\n    except ValueError:\n        print(f\"Skipping bad value: {v}\")\nprint(clean)      # [12, 7]\n```\n`try/except` catches a **specific** error you expect, so one bad record doesn't stop the whole job. Never use a bare `except:`, because it hides every bug.",
+     "x": 1
+    },
+    {
+     "t": "learn",
+     "h": "Getting unstuck",
+     "b": "1. Read the **last line** of the error and the line it points to.\n2. `print()` the variables just before that line: what are their **values and types**?\n3. Test the idea on a **tiny example** in a new cell.\n4. Search the exact error message, or read the documentation.\n5. Restart the kernel and run everything, in case it's a cell-order problem."
+    },
+    {
+     "t": "quiz",
+     "q": "`int(\"twelve\")` raises which error?",
+     "o": [
+      "TypeError",
+      "ValueError",
+      "NameError",
+      "SyntaxError"
+     ],
+     "f": [
+      "The type (a string) is acceptable to int(). It's the value that's the problem.",
+      "Right. A string is allowed, but \"twelve\" can't be converted.",
+      "No undefined name is involved.",
+      "The syntax is fine."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`df[\"Revenue\"]` raises KeyError, but you can see a revenue column. Most likely reason?",
+     "o": [
+      "Pandas isn't installed",
+      "The column name is different, e.g. lower case 'revenue' or with a trailing space",
+      "The data is too big",
+      "You need print()"
+     ],
+     "f": [
+      "That would be ModuleNotFoundError.",
+      "Right. Check with `df.columns.tolist()`.",
+      "Size doesn't cause a KeyError.",
+      "The problem is the key name."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Where should you start reading a traceback?",
+     "o": [
+      "The first line",
+      "The last line: the error type and its message",
+      "The middle",
+      "Ignore it and rerun"
+     ],
+     "f": [
+      "The first line just says \"Traceback\".",
+      "Right. Then look at the line it points to.",
+      "Start at the bottom.",
+      "Reading it is the quickest way to fix it."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Which way do you read a traceback?",
+     "a": "**Bottom up**: the last line gives the error type and message."
+    },
+    {
+     "t": "recall",
+     "q": "NameError usually means…?",
+     "a": "A **typo** in a name, or the cell that defines it **wasn't run**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Which way do you read a traceback?",
+     "a": "**Bottom up**: the last line gives the error type and message."
+    },
+    {
+     "q": "NameError usually means…?",
+     "a": "A **typo** in a name, or the cell that defines it **wasn't run**."
+    },
+    {
+     "q": "TypeError vs ValueError?",
+     "a": "**TypeError**: the wrong type (e.g. str + int). **ValueError**: the right type with a bad value (e.g. int(\"abc\"))."
+    },
+    {
+     "q": "KeyError in Pandas usually means…?",
+     "a": "The **column name doesn't match**: check spelling, capitals and spaces."
+    },
+    {
+     "q": "What is a logic error?",
+     "a": "Code that runs **without an error but gives the wrong result**."
+    },
+    {
+     "q": "What does try/except do?",
+     "a": "Catches an **expected error** so the program can handle it and carry on."
+    }
+   ]
+  },
+  {
+   "id": "py-13",
+   "title": "Libraries, objects and dates",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Standing on others' shoulders",
+     "b": "You don't write a CSV reader or a chart engine yourself, you **import** one. Knowing how libraries, objects and methods fit together makes every new tool easier to pick up. Dates are the first library you'll need in almost every analysis."
+    },
+    {
+     "t": "ex",
+     "h": "Importing libraries",
+     "b": "```python\nimport pandas as pd                  # whole library, with a short alias\nimport numpy as np\nfrom datetime import date, timedelta # just the parts you need\nimport math\n\nmath.sqrt(16)       # 4.0\n```\nInstall new libraries once, from a terminal or a notebook cell: `pip install seaborn` (or `conda install seaborn`). After that, you only need to **import** them in each notebook."
+    },
+    {
+     "t": "learn",
+     "h": "Objects, attributes and methods",
+     "b": "In Python, **everything is an object**: a number, a list, a DataFrame.\n- **Attributes** are facts about the object. They're accessed **without** brackets: `df.shape`, `df.columns`.\n- **Methods** are actions the object can do. They're called **with** brackets: `df.head()`, `name.upper()`.\n\nUse `dir(obj)` to list everything an object can do, and `help(obj.method)` to read the documentation."
+    },
+    {
+     "t": "ex",
+     "h": "The datetime module",
+     "b": "```python\nfrom datetime import datetime, date, timedelta\n\ntoday = date.today()                       # e.g. 2026-11-28\ndeadline = date(2026, 12, 31)\n(deadline - today).days                    # days remaining\ntoday + timedelta(days=30)                 # a date 30 days ahead\n\nd = datetime(2024, 1, 5, 14, 30)\nd.year, d.month, d.strftime(\"%A\")          # (2024, 1, 'Friday')\n```"
+    },
+    {
+     "t": "ex",
+     "h": "Formatting and parsing dates",
+     "b": "```python\nd = datetime(2024, 1, 5)\nd.strftime(\"%d/%m/%Y\")      # '05/01/2024'   date → text\nd.strftime(\"%B %Y\")         # 'January 2024'\n\ndatetime.strptime(\"05/01/2024\", \"%d/%m/%Y\")   # text → date\n```\n- `strftime` = **f**ormat (date → **string**)\n- `strptime` = **p**arse (string → date)\n\nCommon codes: `%d` day, `%m` month number, `%B` month name, `%b` short month, `%Y` 4-digit year, `%A` weekday, `%H:%M` time."
+    },
+    {
+     "t": "quiz",
+     "q": "Which is an attribute (not a method) of a DataFrame?",
+     "o": [
+      "`df.shape`",
+      "`df.head()`",
+      "`df.describe()`",
+      "`df.info()`"
+     ],
+     "f": [
+      "Right. There are no brackets, because it's a fact about the object.",
+      "head() is a method: it does something.",
+      "describe() is a method.",
+      "info() is a method."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Which converts the text \"31/12/2024\" into a date?",
+     "o": [
+      "`strftime`",
+      "`datetime.strptime(\"31/12/2024\", \"%d/%m/%Y\")`",
+      "`date.today()`",
+      "`int(\"31/12/2024\")`"
+     ],
+     "f": [
+      "strftime goes the other way: date → text.",
+      "Right. p for parse.",
+      "That gives today's date.",
+      "That's not a number."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Standard alias for importing Pandas?",
+     "a": "`import pandas as pd`"
+    },
+    {
+     "t": "recall",
+     "q": "How do you install a library?",
+     "a": "`pip install name` (or `conda install name`). It's needed once, then just import it."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Standard alias for importing Pandas?",
+     "a": "`import pandas as pd`"
+    },
+    {
+     "q": "How do you install a library?",
+     "a": "`pip install name` (or `conda install name`). It's needed once, then just import it."
+    },
+    {
+     "q": "Attribute vs method?",
+     "a": "Attribute = **fact**, no brackets (`df.shape`). Method = **action**, with brackets (`df.head()`)."
+    },
+    {
+     "q": "strftime vs strptime?",
+     "a": "**strftime**: date → text. **strptime**: text → date."
+    },
+    {
+     "q": "How do you add 30 days to a date?",
+     "a": "`date + timedelta(days=30)`"
+    },
+    {
+     "q": "Format code for a 4-digit year?",
+     "a": "`%Y`"
+    }
+   ]
+  },
+  {
+   "id": "py-14",
+   "title": "PEP 8 and clean code",
+   "minutes": 5,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Code is read more than written",
+     "b": "Your code will be read by colleagues, reviewers and you in six months' time. **PEP 8** is Python's official style guide. Following it makes your notebooks look professional, which matters when your GitHub portfolio is part of a job application. The course's peer review assessed exactly this."
+    },
+    {
+     "t": "learn",
+     "h": "PEP 8 essentials",
+     "b": "- **Names**: `lower_snake_case` for variables and functions, `CapWords` for classes, `UPPER_CASE` for constants (e.g. `VAT_RATE = 0.2`).\n- **Indentation**: 4 spaces per level, never tabs mixed with spaces.\n- **Line length**: up to 79 characters, wrapped inside brackets if longer.\n- **Spaces**: around `=` and operators (`total = a + b`), after commas, none just inside brackets.\n- **Imports**: at the top, one per line, with standard library first and then third-party libraries.\n- **Blank lines**: two between top-level functions, one between logical sections."
+    },
+    {
+     "t": "ex",
+     "h": "Before and after",
+     "b": "```python\n# before\ndef CalcTotal(L,r):\n    T=0\n    for x in L:T+=x*(1+r)\n    return T\n\n# after (PEP 8)\nVAT_RATE = 0.2\n\ndef calculate_total(prices, rate=VAT_RATE):\n    \"\"\"Return the total of prices including VAT.\"\"\"\n    total = 0\n    for price in prices:\n        total += price * (1 + rate)\n    return total\n```\nIt's the same logic, but anyone can read the second version."
+    },
+    {
+     "t": "learn",
+     "h": "Beyond style: good habits",
+     "b": "- **Descriptive names** beat comments: `days_overdue` explains itself.\n- **Comment the why**, not the what.\n- **Don't repeat yourself**: if you've copied code twice, write a function.\n- **Keep notebooks in order** and Restart & Run All before sharing.\n- **Tools do it for you**: `black` or `ruff` can auto-format code, and Jupyter has extensions for this too."
+    },
+    {
+     "t": "quiz",
+     "q": "Which follows PEP 8 for a constant?",
+     "o": [
+      "`vatRate = 0.2`",
+      "`VAT_RATE = 0.2`",
+      "`Vat_Rate = 0.2`",
+      "`vatrate=0.2`"
+     ],
+     "f": [
+      "camelCase isn't PEP 8 style.",
+      "Right. Constants are UPPER_CASE.",
+      "It's mixed case.",
+      "Hard to read, with no spaces around =."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does PEP 8 recommend for indentation?",
+     "o": [
+      "2 spaces",
+      "4 spaces",
+      "One tab",
+      "Any amount, as long as it's consistent"
+     ],
+     "f": [
+      "PEP 8 says 4.",
+      "Right.",
+      "Spaces are preferred, and you shouldn't mix them with tabs.",
+      "Python accepts that, but PEP 8 specifies 4."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How do you make sure your code is readable and maintainable?\"",
+     "b": "I follow **PEP 8**: lower_snake_case names, 4-space indents, imports at the top and sensible line lengths. I use **descriptive names**, so `monthly_revenue` rather than `df2`, and comments that explain **why** rather than what. I move repeated logic into **functions with docstrings**, keep notebooks running cleanly from top to bottom, and use Markdown cells to explain the analysis. On shared projects I'd use an auto-formatter like black so the style stays consistent across the team."
+    },
+    {
+     "t": "recall",
+     "q": "What is PEP 8?",
+     "a": "Python's **official style guide** for readable code."
+    },
+    {
+     "t": "recall",
+     "q": "PEP 8 naming for variables, constants and classes?",
+     "a": "`snake_case`, `UPPER_CASE`, `CapWords`."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is PEP 8?",
+     "a": "Python's **official style guide** for readable code."
+    },
+    {
+     "q": "PEP 8 naming for variables, constants and classes?",
+     "a": "`snake_case`, `UPPER_CASE`, `CapWords`."
+    },
+    {
+     "q": "Maximum line length in PEP 8?",
+     "a": "**79 characters**."
+    },
+    {
+     "q": "Where should imports go?",
+     "a": "At the **top** of the file or notebook, one per line."
+    },
+    {
+     "q": "Tools that auto-format Python code?",
+     "a": "**black** or **ruff**."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,456 @@
+=== py-01 | Why Python for analytics? | 5
+--- why: The analyst's most flexible tool
+Excel stops coping at about a million rows. SQL pulls data out but isn't built for statistics or charts. **Python** does all of it in one place: load any file, clean it, analyse it, chart it, build models and automate the whole thing. That's why "Python" appears in so many data analyst job adverts, and why it's the language most data science is done in.
+--- learn: Why Python in particular?
+- **Readable**: the code looks close to plain English, so it's a good first language.
+- **Huge library ecosystem**: Pandas (tables), NumPy (maths), Matplotlib and Seaborn (charts), scikit-learn (machine learning) and thousands more.
+- **Free and open source**, with a massive community, so almost every error you'll hit has been answered online.
+- **Flexible**: it connects to databases, APIs, Excel files, the web and cloud services.
+- **Automatable**: a report that takes 2 hours by hand can run in seconds, every week.
+--- learn: The analytics maturity levels
+Organisations move up four levels of analytics:
+1. **Descriptive**: what happened? ("Sales fell 10% last quarter")
+2. **Diagnostic**: why did it happen? ("Mostly in one region, after a price rise")
+3. **Predictive**: what will happen? ("Forecast: a further 5% fall")
+4. **Prescriptive**: what should we do? ("Cut the price in that region by 3%")
+
+Excel, SQL and Tableau cover the first two levels well. Python takes you up through **predictive and prescriptive**. A tool doesn't make an organisation mature on its own, though: the skills and the questions matter more.
+--- learn: Anaconda and Jupyter
+- **Python** is the language.
+- **Anaconda** is a free bundle that installs Python **plus** the common data libraries in one go.
+- **Jupyter Notebook** is where you write and run code in **cells**, with the results (tables, charts) appearing directly underneath. You can mix in **Markdown** text to explain your thinking.
+
+Other places to write Python include VS Code, JupyterLab and Google Colab, which runs in a browser with nothing to install.
+--- learn: Think before you code
+The course stresses the analyst's **mindset** before any code:
+- **Curiosity**: what's the real question behind the request? What decision will it inform?
+- **Intellectual honesty**: see the data as it really is (the "scout mindset"), even if it doesn't support what people hope.
+- **Structured thinking**: break the problem into smaller questions, form hypotheses, and test them with data.
+
+Ask "what is the purpose?" and "what exactly are we trying to achieve?" before you write a single line.
+--- quiz
+"Which customers are likely to cancel next month?" Which level of analytics is this?
+* Descriptive || Descriptive looks back at what happened.
+* Diagnostic || Diagnostic explains why something happened.
+*+ Predictive || Right. It's forecasting a future outcome.
+* Prescriptive || Prescriptive recommends what action to take.
+--- quiz
+What is Jupyter Notebook?
+* A Python library for charts || That's Matplotlib or Seaborn.
+*+ An environment where you write and run code in cells, with the output shown underneath || Right. It mixes code, results and explanation in one place.
+* A database || It's not used for storage.
+* Another programming language || It runs Python (and other languages).
+--- real: Interview question
+Q: "Why would you use Python rather than Excel for an analysis?"
+For **larger data** (over about a million rows), for **repeatable** work like a weekly report I can rerun in seconds, for **combining many sources** such as files, databases and APIs, and for **advanced analysis** like statistics, forecasting or machine learning. Code also leaves an **audit trail** of every step. I'd still use Excel for quick one-off checks or when sharing with stakeholders who live in spreadsheets, so it's about using the right tool.
+--- flash
+Q: Four levels of analytics maturity?
+A: **Descriptive** (what happened), **diagnostic** (why), **predictive** (what will happen), **prescriptive** (what to do).
+Q: What is Anaconda?
+A: A free bundle that installs **Python plus the common data libraries** (and Jupyter).
+Q: What is a Jupyter Notebook?
+A: A file where you run Python in **cells**, with the output underneath and Markdown notes in between.
+Q: Name four core Python data libraries.
+A: **Pandas** (tables), **NumPy** (maths), **Matplotlib/Seaborn** (charts), **scikit-learn** (machine learning).
+Q: Two questions to ask before any analysis?
+A: **What is the purpose?** and **What exactly are we trying to achieve?**
+
+=== py-02 | Working in Jupyter | 5
+--- why: Your workbench
+You'll spend hours in notebooks, so knowing how they behave saves a lot of confusion, especially the classic "it worked yesterday" problem. Ten minutes on the basics now prevents most of it.
+--- learn: Cells and running them
+- A **code cell** runs Python. A **Markdown cell** holds formatted notes (headings, bullet points).
+- **Shift+Enter** runs the cell and moves to the next one.
+- The number in `[3]` beside a cell shows the **order** it was run in. `[*]` means it's still running.
+- **Esc** then **A** or **B** inserts a cell **above** or **below**. **Esc** then **M** turns a cell into Markdown.
+--- ex: print() vs the last line
+```python
+x = 5
+y = 10
+print(x)      # print shows output wherever it's used
+x + y         # the LAST line of a cell is displayed automatically → 15
+```
+Only the **final expression** in a cell shows on its own. Use `print()` to show anything earlier in the cell.
+--- learn: The kernel remembers everything
+The **kernel** is the Python process behind your notebook. It keeps every variable you've created **in memory**, in the order you ran the cells, not the order they appear on the page.
+
+So if you delete a cell, its variable still exists until you restart. If you run cell 5 before cell 2, you can get results that nobody else can reproduce.
+--- warn: Restart & Run All before trusting results
+Before you share or submit a notebook, use **Kernel → Restart & Run All**. If it runs cleanly from top to bottom, it's reproducible. If it breaks, you were relying on something run out of order or a cell you've since deleted.
+--- ex: Comments
+```python
+# A comment starts with a hash. Python ignores it.
+total = 120 + 80   # comments can also go at the end of a line
+```
+Use comments to explain **why**, and Markdown cells to explain the **analysis story**: what question each section answers.
+--- quiz
+A cell shows `[*]` next to it. What does that mean?
+*+ It's still running || Right. Wait, or use Kernel → Interrupt if it's stuck.
+* It has an error || Errors show as red output below the cell.
+* It's a Markdown cell || Markdown cells don't have a number.
+* It was deleted || Deleted cells disappear completely.
+--- quiz
+You deleted the cell that created `sales`, but `print(sales)` still works. Why?
+* Jupyter saves deleted cells || It doesn't.
+*+ The kernel still holds the variable in memory until it's restarted || Right. That's why Restart & Run All matters.
+* print() creates the variable || print only displays things.
+* It's a bug || It's normal behaviour.
+--- flash
+Q: Shortcut to run a cell and move to the next one?
+A: **Shift+Enter**
+Q: What is the kernel?
+A: The Python process that **runs your code and holds variables in memory**.
+Q: What does `[*]` beside a cell mean?
+A: The cell is **still running**.
+Q: Which value in a cell is shown automatically?
+A: Only the **last expression**. Use print() for anything else.
+Q: How do you check a notebook is reproducible?
+A: **Kernel → Restart & Run All**.
+
+=== py-03 | Variables and data types | 7
+--- why: Labels for your data
+Everything in analysis is data stored in **variables**: a sales total, a customer name, a list of prices. Knowing the basic data types explains why `"5" + 5` crashes, and why your "numbers" sometimes won't add up.
+--- ex: Creating variables
+```python
+customer = "Ana Silva"      # text (string)
+orders = 12                 # whole number (integer)
+avg_spend = 34.75           # decimal (float)
+is_member = True            # True/False (boolean)
+discount = None             # "no value"
+```
+`=` means "store the value on the right in the name on the left". It doesn't mean "equals" as in maths.
+--- learn: The five basic types
+| Type | Name | Example |
+|---|---|---|
+| `int` | integer | `12`, `-3` |
+| `float` | decimal | `34.75`, `0.2` |
+| `str` | string (text) | `"Leeds"`, `'42'` |
+| `bool` | boolean | `True`, `False` |
+| `NoneType` | nothing | `None` |
+
+Check any value's type with `type()`: `type(34.75)` gives `float`. Text can go in single or double quotes, but it must be the same at both ends.
+--- ex: Converting between types
+```python
+int("42")        # 42      text → integer
+float("3.5")     # 3.5     text → float
+str(2024)        # '2024'  number → text
+int(9.99)        # 9       cuts off the decimals (doesn't round!)
+round(9.99)      # 10      use round() to round
+```
+`int("hello")` raises a **ValueError**, because the text doesn't look like a number.
+--- learn: Naming rules
+- Use letters, numbers and underscores only. A name **can't start with a number** (`2023_sales` is invalid).
+- Names are **case-sensitive**: `Sales` and `sales` are different variables.
+- Don't use Python's reserved words (`for`, `if`, `class`, `list`…).
+- **Convention (PEP 8)**: lower_snake_case with descriptive names, like `monthly_revenue` rather than `mr` or `MonthlyRevenue`.
+--- warn: "5" is not 5
+```python
+"5" + "5"       # '55'  joins text
+5 + 5           # 10
+"5" + 5         # TypeError: can only concatenate str (not "int") to str
+```
+Data loaded from files or typed in by users often arrives as **text**. Convert it with `int()` or `float()` before doing maths.
+--- quiz
+What is `type(3.0)`?
+* int || The .0 makes it a float.
+*+ float || Right. Any number with a decimal point is a float.
+* str || It's not in quotes.
+* bool || Booleans are True or False.
+--- quiz
+What does `int(7.8)` return?
+* 8 || int() doesn't round.
+*+ 7 || Right. int() cuts off the decimal part. Use round() to round.
+* 7.8 || int() removes the decimals.
+* An error || It works fine with floats.
+--- quiz
+Which is a valid variable name?
+* `2nd_quarter` || Names can't start with a number.
+* `total sales` || Spaces aren't allowed.
+*+ `total_sales_q2` || Right. It's letters, numbers and underscores, and doesn't start with a number.
+* `class` || `class` is a reserved word.
+--- flash
+Q: The five basic Python data types?
+A: **int**, **float**, **str**, **bool**, **None**.
+Q: How do you check a value's type?
+A: `type(value)`
+Q: What does `int(9.99)` return?
+A: **9**. It cuts off the decimals (use `round()` to round).
+Q: What does `"3" + "4"` return?
+A: **'34'**: joining text, not adding.
+Q: Python naming convention for variables?
+A: **lower_snake_case**, descriptive: e.g. `monthly_revenue`.
+Q: Can a variable name start with a number?
+A: **No.**
+
+=== py-04 | Operators | 6
+--- why: Calculations and decisions
+Operators do the maths and make the comparisons behind every filter and calculation: margin, growth, "is this order over £100?". A few surprises, like `//`, `%` and floating-point quirks, are worth knowing before they catch you out.
+--- ex: Arithmetic
+```python
+10 + 3      # 13
+10 - 3      # 7
+10 * 3      # 30
+10 / 3      # 3.3333333333333335   (always a float)
+10 // 3     # 3   floor division: whole part only
+10 % 3      # 1   modulus: the remainder
+2 ** 3      # 8   power
+```
+`%` is handy for checks like "is this number even?" (`n % 2 == 0`) or "every 10th row".
+--- ex: Comparisons give True or False
+```python
+amount = 120
+amount > 100      # True
+amount == 120     # True   (two = signs to compare)
+amount != 120     # False  (not equal)
+"tea" == "Tea"    # False  (case-sensitive)
+```
+`=` **assigns** a value. `==` **compares** two values. Mixing them up is one of the most common beginner bugs.
+--- ex: Logical operators
+```python
+region = "North"
+amount = 120
+amount > 100 and region == "North"    # True  (both true)
+amount > 500 or region == "North"     # True  (at least one true)
+not region == "South"                 # True  (flips the result)
+"North" in ["North", "South"]         # True  (membership)
+```
+--- ex: Assignment shortcuts
+```python
+total = 0
+total += 50     # same as total = total + 50  → 50
+total -= 10     # → 40
+total *= 2      # → 80
+```
+`+=` is everywhere in loops that build up a running total.
+--- warn: Decimals aren't exact
+```python
+0.1 + 0.2              # 0.30000000000000004
+round(0.1 + 0.2, 2)    # 0.3
+```
+Computers store decimals in binary, so tiny rounding errors appear. **Round when you display results**, and never test floats with `==`. Use `round()` or `math.isclose()`. For money in financial systems, Python's `decimal` module is exact.
+--- quiz
+What does `17 % 5` return?
+* 3.4 || That's 17 / 5.
+* 3 || That's 17 // 5.
+*+ 2 || Right. 17 = 3 × 5 + 2, and % gives the remainder.
+* 85 || That's 17 * 5.
+--- quiz
+`price = 50` then `price == 50`. What does the second line return?
+*+ True || Right. == compares, and 50 equals 50.
+* 50 || The second line compares. It doesn't assign.
+* An error || It's valid.
+* False || The values are equal.
+--- flash
+Q: `/` vs `//`?
+A: `/` gives a float (3.33). `//` gives the **whole-number** part (3).
+Q: What does `%` do?
+A: Gives the **remainder** of a division (17 % 5 = 2).
+Q: `=` vs `==`?
+A: `=` **assigns** a value. `==` **compares** two values.
+Q: What does `total += 5` mean?
+A: `total = total + 5`
+Q: Operator for "is in this list"?
+A: `in`, e.g. `"North" in regions`
+Q: Why does `0.1 + 0.2` give 0.30000000000000004?
+A: Decimals are stored in **binary**, so they're slightly imprecise. Round them for display.
+
+=== py-05 | Working with strings | 7
+--- why: Text is everywhere
+Names, product descriptions, emails, survey comments and codes are all text. Cleaning and slicing strings is a daily job, and everything you learn here carries over to Pandas' `.str` methods.
+--- ex: Indexing and slicing
+```python
+code = "INV-2024-0042"
+code[0]       # 'I'      first character (counting starts at 0)
+code[-1]      # '2'      last character
+code[0:3]     # 'INV'    from 0 up to (not including) 3
+code[4:8]     # '2024'
+code[-4:]     # '0042'   the last four
+len(code)     # 13       number of characters
+```
+In a slice `[start:stop]`, **stop isn't included**. Leave start or stop out to go from the beginning or to the end.
+--- ex: Useful string methods
+```python
+name = "  ana SILVA "
+name.strip()             # 'ana SILVA'   remove outer spaces
+name.strip().title()     # 'Ana Silva'
+name.upper()             # '  ANA SILVA '
+"a,b,c".split(",")       # ['a', 'b', 'c']
+"-".join(["2024", "01"]) # '2024-01'
+"tea cake".replace("tea", "coffee")   # 'coffee cake'
+"Leeds".startswith("Le") # True
+```
+Methods **return a new string**. The original doesn't change, because strings can't be edited in place.
+--- ex: f-strings: building text from values
+```python
+name = "Ana"
+total = 1234.5
+f"{name} spent £{total:,.2f}"     # 'Ana spent £1,234.50'
+f"Growth: {0.0567:.1%}"           # 'Growth: 5.7%'
+```
+Put an `f` before the quotes and variables in `{}`. After a colon you can add formatting: `,.2f` means a thousands separator and 2 decimals, and `.1%` means a percentage with 1 decimal.
+--- warn: Strings can't be changed in place
+```python
+city = "leeds"
+city.title()      # returns 'Leeds', but city is still 'leeds'!
+city = city.title()   # reassign to keep the change
+```
+If a cleaning step seems to "do nothing", check that you assigned the result back.
+--- quiz
+`s = "PYTHON"` — what is `s[1:4]`?
+* 'PYT' || That's s[0:3].
+*+ 'YTH' || Right. It covers positions 1, 2 and 3. The stop position (4) isn't included.
+* 'YTHO' || The stop position isn't included.
+* 'Y' || That's s[1].
+--- quiz
+What does `f"{0.256:.0%}"` produce?
+* '0.256' || The format spec turns it into a percentage.
+* '25.6%' || .0% means no decimal places.
+*+ '26%' || Right. 25.6% rounded to 0 decimal places.
+* '0%' || It multiplies by 100 first.
+--- flash
+Q: Index of the first character in a string?
+A: **0**
+Q: How do you get the last 3 characters of a string?
+A: `s[-3:]`
+Q: Is the stop position included in a slice?
+A: **No.** `s[0:3]` gives positions 0, 1 and 2.
+Q: How do you remove leading and trailing spaces?
+A: `s.strip()`
+Q: How do you split "a,b,c" into a list?
+A: `"a,b,c".split(",")`
+Q: What does `f"{x:,.2f}"` do?
+A: Formats x with a **thousands separator and 2 decimals**, e.g. 1,234.50.
+Q: Do string methods change the original string?
+A: **No.** They return a new string, so assign it back.
+
+=== py-06 | Lists | 7
+--- why: Collections of values
+A column of prices, the regions to report on, a set of files to load: lists hold ordered collections. They're Python's most-used data structure, and understanding them makes Pandas (which is built on similar ideas) much easier.
+--- ex: Creating and indexing
+```python
+prices = [4.5, 6.0, 3.0, 4.5]
+prices[0]        # 4.5   first
+prices[-1]       # 4.5   last
+prices[1:3]      # [6.0, 3.0]
+len(prices)      # 4
+sum(prices)      # 18.0
+max(prices)      # 6.0
+```
+A list can hold any mix of types, and lists can even be nested inside each other.
+--- ex: Changing a list
+```python
+regions = ["North", "South"]
+regions.append("East")            # add one item to the end
+regions.extend(["West", "Wales"]) # add several
+regions.insert(0, "London")       # add at a position
+regions.remove("Wales")           # remove by value
+last = regions.pop()              # remove and return the last item
+regions[1] = "Northern"           # replace by position
+```
+Lists are **mutable**: you can change them after creating them.
+--- ex: Sorting
+```python
+nums = [3, 1, 2]
+sorted(nums)            # [1, 2, 3]   returns a NEW list
+nums.sort()             # changes nums itself → [1, 2, 3]
+nums.sort(reverse=True) # [3, 2, 1]
+```
+`sorted()` leaves the original alone. `.sort()` changes it and returns `None`.
+--- warn: Copies vs the same list
+```python
+a = [1, 2, 3]
+b = a           # b is the SAME list, not a copy
+b.append(4)
+print(a)        # [1, 2, 3, 4]  a changed too!
+
+c = a.copy()    # a real, independent copy
+```
+This is also why Pandas code uses `df.copy()`. Without it, changes can leak back into the original.
+--- ex: List comprehensions [beyond]
+A compact way to build a list from another one:
+```python
+prices = [4.5, 6.0, 3.0]
+with_vat = [round(p * 1.2, 2) for p in prices]   # [5.4, 7.2, 3.6]
+big = [p for p in prices if p > 4]            # [4.5, 6.0]
+```
+Read it as: "p × 1.2 (rounded) **for** each p **in** prices". The `round` is there because of floating-point quirks (see Operators). It's shorter and faster than a loop with `append`.
+--- quiz
+`x = [10, 20, 30, 40]` — what is `x[-2]`?
+* 20 || That's x[1].
+*+ 30 || Right. -1 is the last item, -2 the one before it.
+* 40 || That's x[-1].
+* An error || Negative indexes are allowed.
+--- quiz
+`nums = [3, 1, 2]` then `result = nums.sort()`. What is `result`?
+* [1, 2, 3] || .sort() changes nums but returns None.
+*+ None || Right. Use sorted(nums) if you want the new list returned.
+* [3, 1, 2] || .sort() returns None.
+* An error || It runs fine.
+--- flash
+Q: How do you add one item to the end of a list?
+A: `my_list.append(item)`
+Q: sorted() vs .sort()?
+A: `sorted()` **returns a new list**. `.sort()` **changes the list itself** (and returns None).
+Q: How do you get the number of items in a list?
+A: `len(my_list)`
+Q: Are lists mutable?
+A: **Yes.** You can add, remove and change items.
+Q: Why use `.copy()`?
+A: `b = a` makes **another name for the same list**. `.copy()` makes an independent one.
+Q: What does `[p * 2 for p in prices]` do?
+A: A **list comprehension** that doubles every price.
+
+=== py-07 | Tuples and sets | 5
+--- why: The right container for the job
+Some data should never change, like coordinates or a fixed configuration. Sometimes you only care about **unique** values, like the distinct customers who bought something. Tuples and sets handle these jobs better than lists.
+--- ex: Tuples: fixed sequences
+```python
+location = (51.5072, -0.1276)     # latitude, longitude
+location[0]                       # 51.5072
+lat, lon = location               # "unpacking" into two variables
+```
+Tuples use **round brackets** and are **immutable**: you can't change them after creation. That makes them safe for values that should stay fixed, and functions often **return** several values as a tuple.
+--- ex: Sets: unique values only
+```python
+customers = {"Ana", "Ben", "Ana", "Chi"}
+customers            # {'Ana', 'Ben', 'Chi'}   duplicates removed (order may vary)
+len(customers)       # 3
+"Ben" in customers   # True (very fast to check)
+
+unique_regions = set(["N", "S", "N", "E", "S"])   # {'N', 'S', 'E'}
+```
+Sets are **unordered**: there's no `[0]` index.
+--- ex: Set operations
+```python
+jan = {"Ana", "Ben", "Chi"}
+feb = {"Ben", "Chi", "Dee"}
+
+jan & feb      # {'Ben', 'Chi'}   bought in both months
+jan | feb      # {'Ana', 'Ben', 'Chi', 'Dee'}   bought in either month
+jan - feb      # {'Ana'}          bought in Jan but not Feb (churned!)
+feb - jan      # {'Dee'}          new in Feb
+```
+These answer retention questions in one line: who came back, who left, who's new.
+--- quiz
+Which container automatically removes duplicates?
+* list || Lists keep duplicates.
+* tuple || Tuples keep duplicates.
+*+ set || Right. Sets only hold unique values.
+* string || Strings are text.
+--- quiz
+`jan - feb` on two sets of customer names gives…
+*+ Customers in January who didn't buy in February || Right. These are the customers you lost.
+* Customers in both months || That's `jan & feb`.
+* All customers || That's `jan | feb`.
+* New customers in February || That's `feb - jan`.
+--- flash
+Q: Tuple vs list?
+A: A tuple is **immutable** (can't be changed) and uses ( ). A list is mutable and uses [ ].
+Q: What is tuple unpacking?
+A: Assigning parts to variables: `lat, lon = (51.5, -0.1)`
+Q: Main use of a set?
+A: Holding **unique** values and doing fast membership checks.
+Q: Set operators for both / either / only-first?
+A: `&` (intersection), `|` (union), `-` (difference).
+Q: Do sets keep order?
+A: **No.** Sets are unordered, so there's no indexing.
