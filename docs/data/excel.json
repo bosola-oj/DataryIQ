@@ -1,0 +1,1695 @@
+{
+ "id": "excel",
+ "name": "Excel for Analysis",
+ "blurb": "Formulas, lookups, cleaning, statistics, pivot tables and charts: Excel the way analysts use it.",
+ "lessons": [
+  {
+   "id": "excel-01",
+   "title": "Spreadsheets for analysis",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Still the most used analytics tool",
+     "b": "Almost every business runs on spreadsheets, whatever other tools it has. Many analyst job adverts list Excel first, and interviews often include a timed Excel task: clean this data, look up these values, build a pivot table. Being quick and accurate in Excel is often what gets you through the first round."
+    },
+    {
+     "t": "learn",
+     "h": "Workbooks, sheets and cells",
+     "b": "- A **workbook** is the file (`.xlsx`).\n- A **worksheet** is one tab inside it.\n- A **cell** is where a column meets a row. Its **address** is the column letter plus the row number, e.g. `C8`.\n- A **range** is a block of cells: `A2:A10` (a column) or `A1:C2` (6 cells).\n\nAnalysis-friendly layout follows the same tidy rules as a database: **one header row, one row per record, one column per field**, no merged cells, and no blank rows in the middle."
+    },
+    {
+     "t": "learn",
+     "h": "CSV vs XLSX",
+     "b": "- **CSV** (comma-separated values) is plain text: just values separated by commas. It has no formatting, formulas or multiple sheets. Almost every system can export it.\n- **XLSX** is an Excel workbook. It keeps formulas, formatting, charts and multiple sheets.\n\nIf you save an XLSX as CSV, **your formulas are replaced by their values** and only the active sheet is kept. Always keep an XLSX master copy."
+    },
+    {
+     "t": "ex",
+     "h": "Import a CSV properly",
+     "b": "Rather than double-clicking a CSV, go to **Data → Get Data → From Text/CSV** (on Mac, **Data → Get Data → Text/CSV**):\n\n1. Choose the file. A **preview** appears.\n2. Check the **delimiter** (comma, semicolon or tab) and that the columns split correctly.\n3. Check the **data types** Excel has guessed for each column.\n4. Click **Load**.\n\nThe preview is the point. You can catch problems before they reach your sheet."
+    },
+    {
+     "t": "warn",
+     "h": "Excel \"helpfully\" changing your data",
+     "b": "If you double-click a CSV, Excel guesses each column's type, and it can get it wrong:\n- **Leading zeros are dropped**: product code `00412` becomes `412`, and UK phone numbers lose their 0.\n- **Codes become dates**: gene names like `MARCH1` and IDs like `1-5` turn into dates.\n- **Long numbers are rounded**: card or account numbers over 15 digits lose their final digits.\n\nThe fix: import through **From Text/CSV** and set those columns to **Text**."
+    },
+    {
+     "t": "ex",
+     "h": "Turn your data into a Table",
+     "b": "Click inside your data and press **Ctrl+T** (it's the same on Mac), then tick **My table has headers**.\n\nA Table:\n- extends formulas automatically when you add rows\n- adds filter buttons to every header\n- has a name (e.g. `Sales`) you can use in formulas: `=SUM(Sales[sales])`\n- grows automatically, so pivot tables and charts built on it pick up new rows\n\nThese are called **structured references**. They're easier to read than `F2:F500` and don't break when the data grows."
+    },
+    {
+     "t": "learn",
+     "h": "Number formatting is only a display",
+     "b": "Formatting changes how a number **looks**, not the value Excel stores. A cell showing `£1,200` might hold `1199.6`.\n\n- Use the formats on the **Home** tab: Currency/Accounting, Percent, Comma, and the buttons to add or remove decimals.\n- **Percent**: `0.25` displays as `25%`.\n- Format a number as text and it **stops behaving like a number**, so it's left out of sums."
+    },
+    {
+     "t": "quiz",
+     "q": "You save a workbook as CSV and reopen it. What has happened to your formulas?",
+     "o": [
+      "They still work",
+      "They've been replaced by their results",
+      "They show as text",
+      "The file won't open"
+     ],
+     "f": [
+      "A CSV can only hold values, not formulas.",
+      "Right. A CSV is plain text, so only the values are saved.",
+      "They become their calculated values.",
+      "It opens fine, but the formulas are gone."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Product codes like `00412` show up as `412` after opening a CSV. What's the best fix?",
+     "o": [
+      "Type the zeros back in",
+      "Import via Data → From Text/CSV and set that column to Text",
+      "Format the cells as Currency",
+      "Use the SUM function"
+     ],
+     "f": [
+      "That's slow, and it's easy to miss some.",
+      "Right. Excel then keeps the values exactly as they are.",
+      "Currency is still a number format, so the zeros stay lost.",
+      "SUM won't bring back lost zeros."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "You receive a CSV export of 50,000 customer records. What do you check before you start analysing?",
+     "b": "I'd open it through **Data → From Text/CSV**, so I can check the delimiter and set types: ID and phone columns as Text, dates as dates. Then I'd convert it to a **Table**, and check the row count against the source system. I'd scan for blank rows, total rows at the bottom, merged headers and odd characters. I'd also keep the raw export untouched and work in a copy."
+    },
+    {
+     "t": "recall",
+     "q": "Workbook vs worksheet?",
+     "a": "A **workbook** is the file. A **worksheet** is one tab inside it."
+    },
+    {
+     "t": "recall",
+     "q": "How many cells are in the range `A1:C2`?",
+     "a": "**6** (3 columns × 2 rows)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Workbook vs worksheet?",
+     "a": "A **workbook** is the file. A **worksheet** is one tab inside it."
+    },
+    {
+     "q": "How many cells are in the range `A1:C2`?",
+     "a": "**6** (3 columns × 2 rows)."
+    },
+    {
+     "q": "What happens to formulas when you save as CSV?",
+     "a": "They're **replaced by their values**, and only the active sheet is saved."
+    },
+    {
+     "q": "Shortcut to turn data into a Table?",
+     "a": "**Ctrl+T**"
+    },
+    {
+     "q": "Why import CSVs via Data → From Text/CSV?",
+     "a": "You get a **preview** and can set **data types** (e.g. keep leading zeros)."
+    },
+    {
+     "q": "Does number formatting change the stored value?",
+     "a": "**No.** It only changes how the value is displayed."
+    }
+   ]
+  },
+  {
+   "id": "excel-02",
+   "title": "Formulas and cell references",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Formulas that copy correctly",
+     "b": "A formula that works in one cell is easy. One that still works when you drag it down 10,000 rows is the real skill. Cell references are behind most \"my numbers are wrong\" spreadsheet problems, and the fix is one symbol: `$`."
+    },
+    {
+     "t": "learn",
+     "h": "Anatomy of a formula",
+     "b": "Every formula starts with **=**, followed by:\n- **cell references**: `B2`\n- **constants**: `0.2`\n- **operators**: `+` `-` `*` `/` `^` (power) `&` (join text)\n- **functions**: `SUM(...)`\n\n```excel\n=B2*1.2\n=(B2+C2)/2\n=A2&\" \"&B2\n```\nThe last one joins text, for example a first and last name with a space between them."
+    },
+    {
+     "t": "learn",
+     "h": "Order of operations",
+     "b": "Excel follows maths order (BODMAS): **Brackets → powers → × ÷ → + −**\n```excel\n=2+3*4\n→ 14\n=(2+3)*4\n→ 20\n```\nWhen in doubt, add brackets. They never hurt and they make formulas easier to read."
+    },
+    {
+     "t": "learn",
+     "h": "Relative references move",
+     "b": "When you copy `=B2*C2` from row 2 down to row 3, Excel changes it to `=B3*C3`. References are **relative** by default: they're stored as \"the cell 2 columns to the left\", not as a fixed address.\n\nThat's what lets you write a formula once and drag the **fill handle** (the small square at the bottom right of a cell) down the whole column."
+    },
+    {
+     "t": "ex",
+     "h": "Absolute references stay put",
+     "b": "Each sale as a % of the total, with the total in `F8`:\n```excel\n=F2/F8\n```\nCopied down, row 3 becomes `=F3/F9`, but F9 is empty, so you get `#DIV/0!`. **Lock** the total with `$`:\n```excel\n=F2/$F$8\n```\nNow every row divides by F8. Press **F4** (Mac: **Cmd+T**) while your cursor is on a reference to cycle through the options:\n\n| Reference | Column | Row |\n|---|---|---|\n| `F8` | moves | moves |\n| `$F$8` | locked | locked |\n| `F$8` | moves | locked |\n| `$F8` | locked | moves |"
+    },
+    {
+     "t": "ex",
+     "h": "Mixed references build grids",
+     "b": "A price × quantity table, where prices go across row 1 and quantities down column A:\n```excel\n=$A2*B$1\n```\n`$A` keeps looking at the quantity column, and `$1` keeps looking at the price row. Write it once in B2 and fill right and down to complete the whole grid.",
+     "x": 1
+    },
+    {
+     "t": "warn",
+     "h": "Copying formulas vs values",
+     "b": "When you copy a cell, Excel copies the **formula**. If you only want the result (for example, after cleaning data with a helper column), use **Paste Special → Values**: Ctrl+Alt+V on Windows, Ctrl+Cmd+V on Mac. Then you can safely delete the helper column without breaking anything."
+    },
+    {
+     "t": "quiz",
+     "q": "You copy `=C2/$C$10` from D2 down to D3. What's in D3?",
+     "o": [
+      "`=C3/$C$11`",
+      "`=C3/$C$10`",
+      "`=C2/$C$10`",
+      "`=C3/C11`"
+     ],
+     "f": [
+      "The $ signs lock C10, so it doesn't move.",
+      "Right. C2 is relative and becomes C3. $C$10 is absolute and stays put.",
+      "The relative part moves down a row.",
+      "The $ signs are kept and the reference stays locked."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does `=10+10/2` return?",
+     "o": [
+      "10",
+      "15",
+      "20",
+      "5"
+     ],
+     "f": [
+      "That's (10+10)/2, which would need brackets.",
+      "Right. 10/2 = 5 first, then + 10.",
+      "That's just 10+10, ignoring the division.",
+      "Only the division part gives 5."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between a relative and an absolute reference?\"",
+     "b": "A **relative** reference like `B2` changes when the formula is copied, so `=B2*C2` becomes `=B3*C3` in the next row. An **absolute** reference like `$B$2` stays fixed wherever it's copied. I use absolute references for anything every row should point at, like a total, a VAT rate or an exchange rate kept in one input cell. **Mixed** references like `$B2` lock just the column or just the row, which is useful for grids. F4 cycles through them."
+    },
+    {
+     "t": "recall",
+     "q": "What must every Excel formula start with?",
+     "a": "An equals sign **=**"
+    },
+    {
+     "t": "recall",
+     "q": "What does `$` do in `$F$8`?",
+     "a": "**Locks** the column and row, so the reference doesn't move when copied."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What must every Excel formula start with?",
+     "a": "An equals sign **=**"
+    },
+    {
+     "q": "What does `$` do in `$F$8`?",
+     "a": "**Locks** the column and row, so the reference doesn't move when copied."
+    },
+    {
+     "q": "Shortcut to toggle `$` signs while editing a reference?",
+     "a": "**F4** (Windows) / **Cmd+T** (Mac)."
+    },
+    {
+     "q": "What does `F$8` lock?",
+     "a": "Only the **row** (8). The column can still move."
+    },
+    {
+     "q": "How do you paste only results, not formulas?",
+     "a": "**Paste Special → Values** (Ctrl+Alt+V / Ctrl+Cmd+V)."
+    },
+    {
+     "q": "Operator that joins text?",
+     "a": "**&**, e.g. `=A2&\" \"&B2`"
+    }
+   ]
+  },
+  {
+   "id": "excel-03",
+   "title": "Core functions",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Quick answers from any column",
+     "b": "\"How many orders?\" \"What's the total?\" \"What's our biggest sale?\" These quick checks happen dozens of times a day, and the right function answers them in seconds. Knowing the small differences, like COUNT vs COUNTA, stops you reporting the wrong number."
+    },
+    {
+     "t": "ex",
+     "h": "Our practice data",
+     "b": "This table is used throughout this topic (a Table named `Sales`, in columns A–F):\n\n| | A | B | C | D | E | F |\n|---|---|---|---|---|---|---|\n| **1** | order_id | date | region | rep | product | sales |\n| **2** | 1001 | 05/01/2024 | North | Ana | Laptop | 1200 |\n| **3** | 1002 | 09/01/2024 | South | Ben | Mouse | 25 |\n| **4** | 1003 | 02/02/2024 | North | Chi | Monitor | 300 |\n| **5** | 1004 | 15/02/2024 | East | Ana | Laptop | 1150 |\n| **6** | 1005 | 01/03/2024 | South | Dee | Monitor | 320 |\n| **7** | 1006 | 20/03/2024 | North | Ben | Mouse | 30 |"
+    },
+    {
+     "t": "ex",
+     "h": "The essentials",
+     "b": "```excel\n=SUM(F2:F7)\n→ 3025\n=AVERAGE(F2:F7)\n→ 504.17\n=MIN(F2:F7)\n→ 25\n=MAX(F2:F7)\n→ 1200\n=ROUND(AVERAGE(F2:F7), 0)\n→ 504\n```\n**AutoSum** shortcut: select the cell below a column and press **Alt+=** (Mac: **Cmd+Shift+T**)."
+    },
+    {
+     "t": "learn",
+     "h": "Four kinds of count",
+     "b": "- `COUNT(range)` counts cells with **numbers**.\n- `COUNTA(range)` counts cells that are **not empty**: text, numbers, anything.\n- `COUNTBLANK(range)` counts **empty** cells.\n- `COUNTIF(range, criteria)` counts cells **matching a condition** (next lesson).\n\n```excel\n=COUNT(C2:C7)\n→ 0\n=COUNTA(C2:C7)\n→ 6\n```\n`COUNT` on the region column gives **0**, because the regions are text. Use `COUNTA` to count rows."
+    },
+    {
+     "t": "warn",
+     "h": "Numbers stored as text",
+     "b": "If a number has a small green triangle in its corner, or sits on the **left** of the cell (numbers normally sit on the right), it's **text**, and `SUM` will **silently skip it**.\n\nFixes:\n- Select the column, then **Data → Text to Columns → Finish**.\n- Or click the warning icon and choose **Convert to Number**.\n- In a formula: `=VALUE(A2)`.\n\nAlways compare a quick `=COUNT()` with `=COUNTA()` on a number column. If they differ, something is stored as text or blank."
+    },
+    {
+     "t": "ex",
+     "h": "AGGREGATE: ignore errors",
+     "b": "If one cell in a column contains an error like `#DIV/0!`, then `SUM` and `AVERAGE` return an error too. `AGGREGATE` can skip errors:\n```excel\n=AGGREGATE(9, 6, F2:F500)\n```\n- The first number picks the **function**: 1 = AVERAGE, 4 = MAX, 5 = MIN, 9 = SUM, 14 = LARGE…\n- The second number picks **what to ignore**: 6 = ignore error values, 5 = ignore hidden rows, 7 = both.\n\nIt's handy for messy data. But the better long-term fix is to find and fix the errors."
+    },
+    {
+     "t": "quiz",
+     "q": "A column has 100 cells: 90 numbers, 6 text entries (\"n/a\") and 4 blanks. What does `COUNT` return?",
+     "o": [
+      "90",
+      "96",
+      "100",
+      "4"
+     ],
+     "f": [
+      "Right. COUNT only counts numbers.",
+      "That's COUNTA: everything that isn't empty.",
+      "Blanks are never counted.",
+      "That's COUNTBLANK."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "`=SUM(F2:F100)` seems too low, and some numbers sit on the left of their cells. Why?",
+     "o": [
+      "SUM has a row limit",
+      "Those numbers are stored as text, so SUM skips them",
+      "The column is too narrow",
+      "There are hidden rows"
+     ],
+     "f": [
+      "There's no such limit at this size.",
+      "Right. Convert them with Text to Columns or VALUE.",
+      "Width only affects how values are displayed.",
+      "SUM still includes hidden rows."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between COUNT, COUNTA and COUNTBLANK?\"",
+     "b": "`COUNT` counts only cells containing numbers. `COUNTA` counts every non-empty cell, including text. `COUNTBLANK` counts empty cells. On a column that should be all numbers, I compare COUNT with COUNTA. If COUNTA is higher, some values are stored as text, which means SUM and AVERAGE would quietly leave them out."
+    },
+    {
+     "t": "recall",
+     "q": "COUNT vs COUNTA?",
+     "a": "COUNT = cells with **numbers**. COUNTA = **non-empty** cells (text too)."
+    },
+    {
+     "t": "recall",
+     "q": "How do you count empty cells?",
+     "a": "`COUNTBLANK(range)`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "COUNT vs COUNTA?",
+     "a": "COUNT = cells with **numbers**. COUNTA = **non-empty** cells (text too)."
+    },
+    {
+     "q": "How do you count empty cells?",
+     "a": "`COUNTBLANK(range)`"
+    },
+    {
+     "q": "AutoSum shortcut?",
+     "a": "**Alt+=** (Windows) / **Cmd+Shift+T** (Mac)."
+    },
+    {
+     "q": "Two signs that a number is stored as text?",
+     "a": "It's **left-aligned**, and/or has a **green triangle** in the corner."
+    },
+    {
+     "q": "What does `AGGREGATE(9, 6, range)` do?",
+     "a": "**SUM** (9) while **ignoring error values** (6)."
+    },
+    {
+     "q": "How do you round a value to 2 decimals?",
+     "a": "`=ROUND(value, 2)`"
+    }
+   ]
+  },
+  {
+   "id": "excel-04",
+   "title": "IF logic",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Let the sheet make decisions",
+     "b": "\"Flag orders over £1,000.\" \"Mark targets as Hit or Missed.\" \"Give each customer a tier.\" Logical functions let a spreadsheet apply business rules to every row automatically, consistently, and in a way that's easy to update when the rule changes."
+    },
+    {
+     "t": "ex",
+     "h": "IF",
+     "b": "`=IF(test, value_if_true, value_if_false)`\n```excel\n=IF(F2>=1000, \"Large\", \"Standard\")\n→ Large\n=IF(F3>=1000, \"Large\", \"Standard\")\n→ Standard\n```\nText results go in **\"double quotes\"**. Numbers don't need them."
+    },
+    {
+     "t": "ex",
+     "h": "AND, OR, NOT",
+     "b": "```excel\n=IF(AND(C2=\"North\", F2>500), \"Priority\", \"\")\n→ Priority\n=IF(OR(E2=\"Laptop\", E2=\"Monitor\"), \"Hardware\", \"Accessory\")\n→ Hardware\n```\n- `AND(...)` is TRUE only if **every** condition is true.\n- `OR(...)` is TRUE if **any** condition is true.\n- `NOT(...)` flips TRUE and FALSE.\n\n`\"\"` (two quotes with nothing between) gives an empty-looking cell."
+    },
+    {
+     "t": "ex",
+     "h": "More than two outcomes",
+     "b": "Nested IFs check one condition after another:\n```excel\n=IF(F2>=1000, \"Large\", IF(F2>=100, \"Medium\", \"Small\"))\n```\n`IFS` is easier to read (Excel 2019 and later):\n```excel\n=IFS(F2>=1000, \"Large\", F2>=100, \"Medium\", TRUE, \"Small\")\n```\nConditions are checked **in order**, so put the **highest threshold first**. The final `TRUE` acts as the \"everything else\" case.\n\nResults: 1200 → Large, 300 → Medium, 25 → Small."
+    },
+    {
+     "t": "warn",
+     "h": "Thresholds in the wrong order",
+     "b": "```excel\n=IF(F2>=100, \"Medium\", IF(F2>=1000, \"Large\", \"Small\"))\n```\nThis returns **\"Medium\" for 1200**. The first test is already true, so the \"Large\" test is never reached. Always order thresholds **from highest to lowest** (or lowest to highest with `<`)."
+    },
+    {
+     "t": "ex",
+     "h": "IFERROR and IFNA",
+     "b": "Replace an error with something friendlier:\n```excel\n=IFERROR(F2/G2, 0)\n=IFNA(XLOOKUP(D2, Reps[rep], Reps[team]), \"Not found\")\n```\n- `IFERROR` catches **every** error.\n- `IFNA` catches only `#N/A`, the \"not found\" error from lookups.\n\n`IFNA` is safer for lookups, because it won't hide real mistakes like a `#REF!` from a deleted column."
+    },
+    {
+     "t": "quiz",
+     "q": "`=IF(AND(F2>100, C2=\"South\"), \"Yes\", \"No\")` on row 6 (South, 320). Result?",
+     "o": [
+      "Yes",
+      "No",
+      "TRUE",
+      "#VALUE!"
+     ],
+     "f": [
+      "Right. Both conditions are true: 320 > 100 and the region is South.",
+      "Check both conditions: 320 > 100 and region = South are both true.",
+      "IF returns the value you specify, \"Yes\", not TRUE.",
+      "The formula is valid."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Why prefer IFNA over IFERROR around a lookup?",
+     "o": [
+      "IFNA is faster",
+      "IFNA only hides \"not found\", so real errors like #REF! still show",
+      "IFERROR doesn't work with lookups",
+      "IFNA returns TRUE/FALSE"
+     ],
+     "f": [
+      "Speed isn't the reason.",
+      "Right. You don't want to hide genuine mistakes.",
+      "It works, but it hides too much.",
+      "It returns whatever value you give it."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "Sales want every rep marked \"Bonus\" if their quarterly sales are at least £50,000 **and** their customer rating is at least 4. How?",
+     "b": "```excel\n=IF(AND(B2>=50000, C2>=4), \"Bonus\", \"No bonus\")\n```\nI'd put the thresholds (50,000 and 4) in their own **input cells** and refer to them with absolute references, like `$H$1`. Then when the rule changes next quarter, sales can update one cell instead of every formula. I'd also check with a COUNTIF how many reps qualify, as a sense-check."
+    },
+    {
+     "t": "recall",
+     "q": "Structure of IF?",
+     "a": "`=IF(test, value_if_true, value_if_false)`"
+    },
+    {
+     "t": "recall",
+     "q": "AND vs OR?",
+     "a": "AND = **all** conditions true. OR = **any** condition true."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Structure of IF?",
+     "a": "`=IF(test, value_if_true, value_if_false)`"
+    },
+    {
+     "q": "AND vs OR?",
+     "a": "AND = **all** conditions true. OR = **any** condition true."
+    },
+    {
+     "q": "Alternative to nested IFs (Excel 2019+)?",
+     "a": "`IFS(test1, result1, test2, result2, …, TRUE, else)`"
+    },
+    {
+     "q": "In what order should IF thresholds go?",
+     "a": "From **highest to lowest** (when using >=), so the right test is reached first."
+    },
+    {
+     "q": "IFERROR vs IFNA?",
+     "a": "IFERROR catches **all** errors. IFNA catches only **#N/A** (not found)."
+    },
+    {
+     "q": "How do you return a blank-looking cell?",
+     "a": "`\"\"` (two double quotes with nothing between)"
+    }
+   ]
+  },
+  {
+   "id": "excel-05",
+   "title": "COUNTIFS, SUMIFS and AVERAGEIFS",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Summaries without a pivot table",
+     "b": "\"How many North orders?\" \"Total laptop sales in Q1?\" Conditional functions answer these straight in a cell, and they update instantly. They're how you build summary tables and KPI boxes that stay live when the data changes. Interviewers love them."
+    },
+    {
+     "t": "ex",
+     "h": "COUNTIF and SUMIF",
+     "b": "```excel\n=COUNTIF(C2:C7, \"North\")\n→ 3\n=SUMIF(C2:C7, \"North\", F2:F7)\n→ 1530\n=AVERAGEIF(E2:E7, \"Laptop\", F2:F7)\n→ 1175\n```\nRead it as: **check this range, for this condition, then add up or average this other range.**"
+    },
+    {
+     "t": "ex",
+     "h": "Several conditions with -IFS",
+     "b": "```excel\n=COUNTIFS(C2:C7, \"North\", F2:F7, \">100\")\n→ 2\n=SUMIFS(F2:F7, C2:C7, \"North\", F2:F7, \">100\")\n→ 1500\n```\nWatch the argument order:\n- `SUMIF(criteria_range, criteria, sum_range)`: the sum range comes **last**\n- `SUMIFS(sum_range, criteria_range1, criteria1, …)`: the sum range comes **first**\n\nUse the **-IFS** versions all the time. They work with one condition or many, so you only need to remember one order."
+    },
+    {
+     "t": "learn",
+     "h": "Writing criteria",
+     "b": "| Criteria | Meaning |\n|---|---|\n| `\"North\"` | equals North (not case-sensitive) |\n| `\">100\"` | greater than 100 |\n| `\"<>South\"` | not South |\n| `\"Lap*\"` | starts with Lap (`*` = anything) |\n| `\"?ouse\"` | any one character, then \"ouse\" |\n| `\">=\"&H1` | greater than or equal to the value in H1 |\n| `\"\"` | blank |\n\nOperators go **inside the quotes**. To use a cell value, join it on with `&`."
+    },
+    {
+     "t": "ex",
+     "h": "Date ranges",
+     "b": "Total sales in February 2024, with the start date in H1 and the end date in H2:\n```excel\n=SUMIFS(F2:F7, B2:B7, \">=\"&H1, B2:B7, \"<=\"&H2)\n→ 1450\n```\n(300 + 1150.) Putting the dates in cells means you can change the period without editing the formula."
+    },
+    {
+     "t": "ex",
+     "h": "Build a summary table",
+     "b": "Type the regions down column H, then put this in I2 and fill it down:\n```excel\n=SUMIFS($F$2:$F$7, $C$2:$C$7, H2)\n```\n| region | sales |\n|---|---|\n| North | 1530 |\n| South | 345 |\n| East | 1150 |\n\nThe data ranges are **locked** with `$`, and `H2` moves down with each row. It's a live summary table without a pivot table."
+    },
+    {
+     "t": "quiz",
+     "q": "What does `=COUNTIFS(E2:E7, \"Mouse\", C2:C7, \"North\")` return?",
+     "o": [
+      "2",
+      "1",
+      "3",
+      "0"
+     ],
+     "f": [
+      "There are two Mouse orders, but only one is in the North.",
+      "Right. Only order 1006 (Ben, North, Mouse) meets both conditions.",
+      "There are three North orders, but only one is a Mouse.",
+      "Order 1006 matches both."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which is correct to sum sales over the value in H1?",
+     "o": [
+      "`=SUMIF(F2:F7, \">H1\")`",
+      "`=SUMIF(F2:F7, \">\"&H1)`",
+      "`=SUMIF(F2:F7, >H1)`",
+      "`=SUMIF(F2:F7, H1>)`"
+     ],
+     "f": [
+      "Inside quotes, H1 is just the letters H1.",
+      "Right. Join the operator to the cell value with &.",
+      "The operator must be inside quotes.",
+      "That isn't valid criteria syntax."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Given a sales table, find total revenue for the North region in Q1, and explain your formula.\"",
+     "b": "```excel\n=SUMIFS(Sales[sales], Sales[region], \"North\",\n        Sales[date], \">=\"&DATE(2024,1,1),\n        Sales[date], \"<=\"&DATE(2024,3,31))\n```\n`SUMIFS` adds up the sales column only for rows that meet **every** condition: region is North, and the date is between 1 January and 31 March. `DATE()` builds the dates so they aren't misread because of regional date formats. In a real model, the region and dates would sit in input cells so the formula can be reused."
+    },
+    {
+     "t": "recall",
+     "q": "What does SUMIF do?",
+     "a": "Adds up a range **only where a condition is met**."
+    },
+    {
+     "t": "recall",
+     "q": "Argument order of SUMIFS?",
+     "a": "`SUMIFS(sum_range, criteria_range1, criteria1, …)`: the **sum range comes first**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does SUMIF do?",
+     "a": "Adds up a range **only where a condition is met**."
+    },
+    {
+     "q": "Argument order of SUMIFS?",
+     "a": "`SUMIFS(sum_range, criteria_range1, criteria1, …)`: the **sum range comes first**."
+    },
+    {
+     "q": "How do you write \"greater than the value in H1\" as criteria?",
+     "a": "`\">\"&H1`"
+    },
+    {
+     "q": "Wildcards in COUNTIF criteria?",
+     "a": "`*` = any number of characters. `?` = exactly one character."
+    },
+    {
+     "q": "Criteria for \"not equal to South\"?",
+     "a": "`\"<>South\"`"
+    },
+    {
+     "q": "Are COUNTIF criteria case-sensitive?",
+     "a": "**No.** \"north\" matches \"North\"."
+    }
+   ]
+  },
+  {
+   "id": "excel-06",
+   "title": "Lookups: VLOOKUP, XLOOKUP, INDEX/MATCH",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The number one Excel interview question",
+     "b": "Data is spread across sheets: sales in one, rep details in another, prices in a third. **Lookups** pull matching information across, like a join in SQL. \"Can you do a VLOOKUP?\" is the classic Excel interview question. Knowing XLOOKUP and INDEX/MATCH as well shows you're past the basics."
+    },
+    {
+     "t": "ex",
+     "h": "The lookup table",
+     "b": "A second table, named `Reps`:\n\n| | J | K | L |\n|---|---|---|---|\n| **1** | rep | team | start_year |\n| **2** | Ana | Enterprise | 2019 |\n| **3** | Ben | SMB | 2021 |\n| **4** | Chi | Enterprise | 2022 |\n| **5** | Dee | SMB | 2020 |\n\nYou want each sale's **team** next to it in the Sales table."
+    },
+    {
+     "t": "ex",
+     "h": "VLOOKUP",
+     "b": "`=VLOOKUP(lookup_value, table, column_number, FALSE)`\n```excel\n=VLOOKUP(D2, $J$2:$L$5, 2, FALSE)\n→ Enterprise\n```\n\"Find D2 (Ana) in the **first column** of J2:L5, and return the value from the **2nd column** of that range.\"\n\nAlways use **FALSE** (exact match) as the last argument. If you leave it out, Excel uses an **approximate match**, which returns wrong values with no warning when the data isn't sorted."
+    },
+    {
+     "t": "warn",
+     "h": "VLOOKUP's three weaknesses",
+     "b": "1. **It can only look right.** The value you're searching for must be in the **first** column of the range.\n2. **The column number is hard-coded.** Insert a column in the lookup table and `2` now points at the wrong data, again with no error.\n3. **It defaults to approximate match.** Forgetting `FALSE` is the classic beginner mistake.\n\nThese are why XLOOKUP was introduced."
+    },
+    {
+     "t": "ex",
+     "h": "XLOOKUP (Excel 365 / 2021+)",
+     "b": "`=XLOOKUP(lookup_value, lookup_range, return_range, [if_not_found])`\n```excel\n=XLOOKUP(D2, $J$2:$J$5, $K$2:$K$5, \"Not found\")\n→ Enterprise\n```\n- It's an **exact match by default**.\n- It can return a column to the **left or right** of the lookup column.\n- Inserting columns doesn't break it, because you point at the return column directly.\n- It has a **built-in \"not found\" value**, so there's no need to wrap it in IFNA."
+    },
+    {
+     "t": "ex",
+     "h": "INDEX/MATCH: works in every version",
+     "b": "```excel\n=INDEX($K$2:$K$5, MATCH(D2, $J$2:$J$5, 0))\n→ Enterprise\n```\n- `MATCH(D2, J2:J5, 0)` finds the **position** of Ana in the list, which is 1. The 0 means exact match.\n- `INDEX(K2:K5, 1)` returns the **1st item** of the team column.\n\nIt's as flexible as XLOOKUP and works in older Excel versions. Many experienced analysts still use it, so recognise it when you see it."
+    },
+    {
+     "t": "warn",
+     "h": "Why lookups return #N/A",
+     "b": "`#N/A` means \"not found\". Common causes:\n- **Extra spaces**: `\"Ana \"` ≠ `\"Ana\"`. Fix with `TRIM`.\n- **Number vs text**: `1001` (number) ≠ `\"1001\"` (text).\n- The value genuinely **isn't in the lookup table**.\n- **Range not locked**: when you dragged the formula down, the range moved past the data. Use `$` or a Table.\n\nDon't hide every #N/A with IFERROR. Find out why first. A missing match can be a real data quality issue."
+    },
+    {
+     "t": "quiz",
+     "q": "Which VLOOKUP returns Chi's **start_year**?",
+     "o": [
+      "`=VLOOKUP(\"Chi\", J2:L5, 2, FALSE)`",
+      "`=VLOOKUP(\"Chi\", J2:L5, 3, FALSE)`",
+      "`=VLOOKUP(\"Chi\", J2:L5, 3)`",
+      "`=VLOOKUP(J2:L5, \"Chi\", 3, FALSE)`"
+     ],
+     "f": [
+      "Column 2 of the range is team.",
+      "Right. start_year is the 3rd column of J2:L5, giving 2022.",
+      "Without FALSE it's an approximate match, which is risky.",
+      "The arguments are in the wrong order."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You need to find a rep's name using their team. The team is to the **right** of the name. What works?",
+     "o": [
+      "VLOOKUP",
+      "XLOOKUP or INDEX/MATCH",
+      "HLOOKUP",
+      "COUNTIF"
+     ],
+     "f": [
+      "VLOOKUP can't return a column to the left of the lookup column.",
+      "Right. Both can look in any direction.",
+      "HLOOKUP looks across rows, not columns.",
+      "COUNTIF counts matches. It doesn't return values."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does the 0 in `MATCH(D2, J2:J5, 0)` mean?",
+     "o": [
+      "Exact match",
+      "Start at row 0",
+      "Return 0 if not found",
+      "Ignore blanks"
+     ],
+     "f": [
+      "Right. 0 = exact. 1 or -1 are approximate matches on sorted data.",
+      "MATCH doesn't take a starting row.",
+      "It returns #N/A if nothing is found.",
+      "That isn't what this argument does."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between VLOOKUP and XLOOKUP? Which would you use?\"",
+     "b": "VLOOKUP searches the **first column** of a range and returns a value from a column number to the right. It can't look left, it breaks if columns are inserted, and it defaults to approximate match unless you add FALSE. **XLOOKUP** takes separate lookup and return ranges, so it can look left or right and doesn't break when columns are inserted. It's exact by default and has a built-in \"if not found\" option. I'd use XLOOKUP in modern Excel, and INDEX/MATCH if the file has to work in older versions. Either way, I check any #N/As for extra spaces or numbers stored as text."
+    },
+    {
+     "t": "recall",
+     "q": "VLOOKUP's four arguments?",
+     "a": "`VLOOKUP(lookup_value, table, column_number, FALSE)`"
+    },
+    {
+     "t": "recall",
+     "q": "Why always use FALSE in VLOOKUP?",
+     "a": "For an **exact match**. Leaving it out uses an approximate match, which can return wrong values."
+    }
+   ],
+   "flash": [
+    {
+     "q": "VLOOKUP's four arguments?",
+     "a": "`VLOOKUP(lookup_value, table, column_number, FALSE)`"
+    },
+    {
+     "q": "Why always use FALSE in VLOOKUP?",
+     "a": "For an **exact match**. Leaving it out uses an approximate match, which can return wrong values."
+    },
+    {
+     "q": "Main limitation of VLOOKUP?",
+     "a": "It can only search the **first column** and return values to the **right**."
+    },
+    {
+     "q": "XLOOKUP's arguments?",
+     "a": "`XLOOKUP(lookup_value, lookup_range, return_range, [if_not_found])`"
+    },
+    {
+     "q": "What does INDEX/MATCH do?",
+     "a": "MATCH finds the **position**, and INDEX returns the item at that position. It works in any direction and in any Excel version."
+    },
+    {
+     "q": "Common reasons a lookup returns #N/A?",
+     "a": "**Extra spaces**, **number vs text** mismatch, value genuinely missing, or the range not locked with $."
+    }
+   ]
+  },
+  {
+   "id": "excel-07",
+   "title": "Text and date functions",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Real data needs reshaping",
+     "b": "Names in capitals, codes with prefixes, full names that need splitting, dates stored as text… Text and date functions fix these across thousands of rows in seconds, and they're a common timed task in interviews."
+    },
+    {
+     "t": "ex",
+     "h": "Tidying text",
+     "b": "```excel\n=TRIM(\"  ana   silva \")\n→ ana silva\n=PROPER(\"ana silva\")\n→ Ana Silva\n=UPPER(\"sw1a 1aa\")\n→ SW1A 1AA\n=LOWER(\"Ana@Mail.COM\")\n→ ana@mail.com\n=LEN(\"Laptop\")\n→ 6\n```\n`TRIM` removes spaces at the start and end, **and** squeezes repeated spaces in the middle down to one. You can nest them: `=PROPER(TRIM(A2))`."
+    },
+    {
+     "t": "ex",
+     "h": "Cutting text apart",
+     "b": "```excel\n=LEFT(\"INV-2024-0042\", 3)\n→ INV\n=RIGHT(\"INV-2024-0042\", 4)\n→ 0042\n=MID(\"INV-2024-0042\", 5, 4)\n→ 2024\n=FIND(\"-\", \"INV-2024-0042\")\n→ 4\n```\n`MID(text, start, length)` takes characters from the middle. `FIND` gives the position of a character, so you can cut text at a changing position: `=LEFT(A2, FIND(\" \", A2)-1)` returns the first name.\n\nFor quick one-off splits, **Data → Text to Columns** splits a column at a delimiter, like a space or comma."
+    },
+    {
+     "t": "ex",
+     "h": "Joining text",
+     "b": "```excel\n=A2&\" \"&B2\n→ Ana Silva\n=CONCAT(A2, \" \", B2)\n→ Ana Silva\n=TEXTJOIN(\", \", TRUE, A2:A5)\n→ Ana, Ben, Chi, Dee\n=TEXT(F2, \"£#,##0\")\n→ £1,200\n=TEXT(B2, \"mmm yyyy\")\n→ Jan 2024\n```\n`TEXTJOIN(separator, ignore_blanks, range)` joins a whole range together. `TEXT` formats a number or date **as text**. That's great for labels, but the result can't be used in maths any more."
+    },
+    {
+     "t": "learn",
+     "h": "Dates are numbers",
+     "b": "Excel stores a date as the **number of days since 1 January 1900**. So 05/01/2024 is really **45296**, formatted to look like a date. That's why date maths works:\n```excel\n=B3-B2\n→ 4\n=TODAY()-B2\n```\nThe first gives the days between two dates. The second gives a date's age in days. If a \"date\" won't calculate, it's probably **text**. Convert it with `DATEVALUE` or Text to Columns."
+    },
+    {
+     "t": "ex",
+     "h": "Date functions",
+     "b": "```excel\n=YEAR(B2)\n→ 2024\n=MONTH(B2)\n→ 1\n=DATE(2024, 3, 31)\n→ 31/03/2024\n=EOMONTH(B2, 0)\n→ 31/01/2024\n=EOMONTH(B2, -1)+1\n→ 01/01/2024\n=NETWORKDAYS(B2, B3)\n→ 3\n=WEEKDAY(B2, 2)\n→ 5\n```\n- `EOMONTH(date, 0)` gives the **end of that month**, which is perfect for grouping by month.\n- `NETWORKDAYS` counts **working days** (Monday to Friday) between two dates, including both. Fri 5 Jan to Tue 9 Jan is 3 working days.\n- `WEEKDAY(date, 2)` numbers Monday as 1, so 5 is a Friday."
+    },
+    {
+     "t": "warn",
+     "h": "UK vs US dates",
+     "b": "`05/01/2024` is **5 January** in the UK and **May 1st** in the US. A CSV from a US system can silently swap the day and month, and dates after the 12th won't convert at all, so they stay as text. Check a few dates against the source, and use `DATE(year, month, day)` in formulas, which works the same everywhere."
+    },
+    {
+     "t": "quiz",
+     "q": "`=MID(\"UK-LON-0042\", 4, 3)` returns?",
+     "o": [
+      "UK-",
+      "LON",
+      "004",
+      "-LO"
+     ],
+     "f": [
+      "That's LEFT(…, 3).",
+      "Right. It starts at character 4 and takes 3 characters.",
+      "That would start at character 8.",
+      "Character 4 is L, not the dash."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A date cell is left-aligned and `=B2+1` gives #VALUE!. What's wrong?",
+     "o": [
+      "The date is stored as text",
+      "You can't add to dates",
+      "The column is too narrow",
+      "It needs the TODAY function"
+     ],
+     "f": [
+      "Right. Real dates are numbers and sit on the right. Convert it with DATEVALUE or Text to Columns.",
+      "Date + 1 gives the next day.",
+      "That would show ####, not #VALUE!.",
+      "TODAY isn't involved."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "A column has full names like \"SMITH, john\" and you need \"John Smith\". How?",
+     "b": "I'd split at the comma: the surname is `LEFT(A2, FIND(\",\", A2)-1)`, and the first name is `TRIM(MID(A2, FIND(\",\", A2)+1, 100))`. Then I'd join them as `PROPER(first & \" \" & surname)`. For one-off jobs, **Flash Fill** is faster: type the result for the first two rows and press **Ctrl+E** (Mac: **Data → Flash Fill**), and Excel copies the pattern. I'd spot-check names like \"O'Brien\" or \"McDonald\", where PROPER can get the capitals wrong."
+    },
+    {
+     "t": "recall",
+     "q": "What does TRIM remove?",
+     "a": "Spaces at the **start/end**, and extra spaces between words (leaving one)."
+    },
+    {
+     "t": "recall",
+     "q": "LEFT, RIGHT, MID?",
+     "a": "Take characters from the **start**, the **end**, or from a **position in the middle** (`MID(text, start, length)`)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does TRIM remove?",
+     "a": "Spaces at the **start/end**, and extra spaces between words (leaving one)."
+    },
+    {
+     "q": "LEFT, RIGHT, MID?",
+     "a": "Take characters from the **start**, the **end**, or from a **position in the middle** (`MID(text, start, length)`)."
+    },
+    {
+     "q": "How does Excel store dates?",
+     "a": "As **numbers**: days since 1 January 1900."
+    },
+    {
+     "q": "Function for the last day of a month?",
+     "a": "`EOMONTH(date, 0)`"
+    },
+    {
+     "q": "How do you count working days between two dates?",
+     "a": "`NETWORKDAYS(start, end)`"
+    },
+    {
+     "q": "What does `TEXT(F2, \"£#,##0\")` return?",
+     "a": "The number formatted as **text**, e.g. £1,200. You can't do maths with it after."
+    },
+    {
+     "q": "Shortcut for Flash Fill?",
+     "a": "**Ctrl+E** on Windows (Mac: Data → Flash Fill)"
+    }
+   ]
+  },
+  {
+   "id": "excel-08",
+   "title": "Sorting and filtering",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "See only what matters",
+     "b": "A 20,000-row export is useless until you can find the top 10 customers or just last month's returns. Sorting and filtering are how you explore data in Excel, and with the newer dynamic functions you can build filtered views that update themselves."
+    },
+    {
+     "t": "ex",
+     "h": "Sorting",
+     "b": "- **Quick sort**: click a cell in the column, then **Data → A→Z** or **Z→A**.\n- **Multi-level sort**: **Data → Sort**, then **Add Level**. For example, sort by region A→Z, then by sales largest to smallest within each region.\n- **Custom order**: in the Sort dialog, choose **Order → Custom List** to sort things like Low, Medium, High or months in calendar order rather than alphabetically."
+    },
+    {
+     "t": "warn",
+     "h": "Sort the whole table, not one column",
+     "b": "If you select **just one column** and sort it, Excel may ask whether to \"expand the selection\". Choose **Continue with the current selection** and that column is reordered **on its own**. Every row is now mismatched, with sales attached to the wrong reps. Click a single cell inside the data (or use a Table) and Excel sorts whole rows together. If it does go wrong, **Undo (Ctrl+Z) straight away**."
+    },
+    {
+     "t": "ex",
+     "h": "Filters",
+     "b": "Turn filters on with **Data → Filter** (Ctrl+Shift+L; Mac: Cmd+Shift+F), or use a Table, which has them built in.\n- Tick or untick values in the dropdown.\n- **Number Filters**: Greater Than, Top 10, Above Average…\n- **Text Filters**: Contains, Begins With…\n- **Date Filters**: This Month, Last Quarter…\n\nFilters **hide** rows, they don't delete them. A funnel icon on the header shows a filter is active, so check for it before trusting any totals you can see."
+    },
+    {
+     "t": "warn",
+     "h": "SUM includes hidden rows",
+     "b": "After filtering, `=SUM(F2:F500)` still adds up **every** row, including the hidden ones. To total only what's visible:\n```excel\n=SUBTOTAL(109, F2:F500)\n=AGGREGATE(9, 5, F2:F500)\n```\nBoth ignore hidden rows. A Table's **Total Row** (Table Design → Total Row) uses SUBTOTAL automatically."
+    },
+    {
+     "t": "ex",
+     "h": "Advanced Filter",
+     "b": "**Data → Advanced** filters using a **criteria range** you type on the sheet. It copies the matching rows to another location:\n\n| region | sales |\n|---|---|\n| North | >500 |\n| South | >300 |\n\nCriteria on the **same row** are combined with AND. Criteria on **different rows** are combined with OR. So this means \"North and over 500, **or** South and over 300\"."
+    },
+    {
+     "t": "ex",
+     "h": "Dynamic filters",
+     "b": "Excel 365 can filter and sort with formulas that **spill** results into the cells below:\n```excel\n=UNIQUE(C2:C7)\n→ North, South, East\n=FILTER(A2:F7, F2:F7>300)\n→ rows 1001, 1004, 1005\n=SORT(FILTER(A2:F7, F2:F7>300), 6, -1)\n```\nThe last one sorts those rows by column 6 (sales), largest first. Unlike manual filters, these update automatically when the data changes. They're great for dashboards and \"top N\" lists.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You filter to the North region and `=SUM(F2:F7)` still shows 3025. Why?",
+     "o": [
+      "The filter didn't work",
+      "SUM includes hidden rows, so use SUBTOTAL(109, …) for visible rows only",
+      "You need to refresh",
+      "The data is text"
+     ],
+     "f": [
+      "The filter worked. SUM just ignores filters.",
+      "Right. SUBTOTAL or AGGREGATE with option 5 ignores hidden rows.",
+      "Normal formulas don't need a refresh.",
+      "Then the total would be lower, not unchanged."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "In Advanced Filter, criteria on **different rows** mean…",
+     "o": [
+      "AND",
+      "OR",
+      "NOT",
+      "They're ignored"
+     ],
+     "f": [
+      "Criteria on the same row are AND.",
+      "Right. Each row of criteria is an alternative.",
+      "There's no NOT layout.",
+      "Every row is used."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "\"Send me the top 10 customers by revenue this quarter.\" How would you do it quickly in Excel?",
+     "b": "I'd filter the data to this quarter with a date filter, then build a quick **pivot table** with customers in rows and the sum of revenue in values. Then I'd sort it largest to smallest and use **Value Filters → Top 10**. In Excel 365 I might instead use `=TAKE(SORT(...), 10)` so it updates automatically. Either way, I'd check that the quarter's total matches the overall figure, so I know nothing was filtered out by mistake."
+    },
+    {
+     "t": "recall",
+     "q": "How do you sort by two columns?",
+     "a": "**Data → Sort → Add Level** (e.g. region, then sales)."
+    },
+    {
+     "t": "recall",
+     "q": "Shortcut to turn filters on and off?",
+     "a": "**Ctrl+Shift+L** (Windows) / **Cmd+Shift+F** (Mac)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you sort by two columns?",
+     "a": "**Data → Sort → Add Level** (e.g. region, then sales)."
+    },
+    {
+     "q": "Shortcut to turn filters on and off?",
+     "a": "**Ctrl+Shift+L** (Windows) / **Cmd+Shift+F** (Mac)."
+    },
+    {
+     "q": "How do you sum only the visible (filtered) rows?",
+     "a": "`=SUBTOTAL(109, range)` or `=AGGREGATE(9, 5, range)`"
+    },
+    {
+     "q": "Advanced Filter: same row vs different rows?",
+     "a": "Same row = **AND**. Different rows = **OR**."
+    },
+    {
+     "q": "What does `=UNIQUE(range)` do?",
+     "a": "Returns a **list of distinct values** that spills into the cells below (Excel 365)."
+    },
+    {
+     "q": "What's the danger when sorting a single selected column?",
+     "a": "Only that column is reordered, so **rows become mismatched**."
+    }
+   ]
+  },
+  {
+   "id": "excel-09",
+   "title": "Data quality and validation",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Bad data in, bad decisions out",
+     "b": "Poor data quality costs organisations a lot of money through wrong decisions, wasted marketing and compliance failures. As an analyst, you're often the first person to notice it. Being able to name **what kind** of problem you've found, and stop it happening again, is a skill employers value."
+    },
+    {
+     "t": "learn",
+     "h": "Six dimensions of data quality",
+     "b": "From the DAMA data management framework:\n1. **Validity**: is it in the right format, type and range? (No age of 250.)\n2. **Accuracy**: does it reflect reality? (Is the address actually correct?)\n3. **Completeness**: is anything missing that should be there?\n4. **Consistency**: is it recorded the same way everywhere? (\"UK\" vs \"United Kingdom\")\n5. **Uniqueness**: are there duplicates? (The same customer entered four times.)\n6. **Timeliness**: is it up to date enough for the decision?"
+    },
+    {
+     "t": "ex",
+     "h": "Spot the dimension",
+     "b": "| Problem found | Dimension |\n|---|---|\n| Phone numbers with letters in them | Validity |\n| Customer listed as living at an old address | Accuracy |\n| 30% of emails are blank | Completeness |\n| \"Male\", \"M\" and \"male\" in one column | Consistency |\n| Same order ID twice | Uniqueness |\n| Stock levels from last month used today | Timeliness |"
+    },
+    {
+     "t": "learn",
+     "h": "Data dictionaries",
+     "b": "A **data dictionary** documents the rules for each column. For example:\n- **Column name**: `gender`\n- **Definition**: the employee's self-reported gender\n- **Data type**: text\n- **Allowed values**: \"Female\", \"Male\", \"Prefer not to say\"\n- **Mandatory?**: yes\n\nIf you're given data with no documentation, **reverse-engineer** one. Sort and filter each column to find its min and max values and the categories it uses. It's the yardstick you clean against."
+    },
+    {
+     "t": "ex",
+     "h": "Data Validation: stop errors at entry",
+     "b": "**Data → Data Validation** controls what can be typed into a cell:\n- **List**: a dropdown of allowed values, e.g. `North,South,East,West`\n- **Whole number / Decimal**: between a minimum and a maximum\n- **Date**: within a range\n- **Text length**: e.g. exactly 11 characters for a phone number\n- **Input Message / Error Alert** tabs: guide people and block bad entries\n\n**Data validity** asks whether the data obeys the rules. **Data validation** is the tool that enforces those rules at entry."
+    },
+    {
+     "t": "warn",
+     "h": "Validation doesn't check existing data",
+     "b": "Data Validation only checks **new** entries. It doesn't flag bad values that are already there, and pasted values can get round it. After setting it up, use **Data → Data Validation → Circle Invalid Data** to highlight existing values that break the rules."
+    },
+    {
+     "t": "quiz",
+     "q": "A \"country\" column contains \"UK\", \"U.K.\" and \"United Kingdom\". Which dimension is affected?",
+     "o": [
+      "Completeness",
+      "Consistency",
+      "Timeliness",
+      "Uniqueness"
+     ],
+     "f": [
+      "Nothing is missing.",
+      "Right. The same thing is recorded in different ways.",
+      "This isn't about how current the data is.",
+      "Uniqueness is about duplicate records."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does a data dictionary contain?",
+     "o": [
+      "The data itself",
+      "Each column's definition, type, allowed values and whether it's mandatory",
+      "A list of formulas",
+      "Pivot tables"
+     ],
+     "f": [
+      "It describes the data, it doesn't hold it.",
+      "Right. It's the rulebook for the data.",
+      "That's not its purpose.",
+      "Pivot tables are an analysis tool."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How do you assess the quality of a data set you've just been given?\"",
+     "b": "I check it against the six dimensions. **Validity**: are types, formats and ranges right? **Completeness**: what percentage is blank in each column? **Uniqueness**: are there duplicate IDs? **Consistency**: are categories spelled the same way? **Accuracy**: do the totals reconcile with a trusted source? **Timeliness**: how recent is it? If there's no data dictionary I build one as I go, and I log every issue I find and how I fixed it, so the cleaning can be repeated and checked."
+    },
+    {
+     "t": "recall",
+     "q": "The six dimensions of data quality?",
+     "a": "**Validity, Accuracy, Completeness, Consistency, Uniqueness, Timeliness.**"
+    },
+    {
+     "t": "recall",
+     "q": "What is a data dictionary?",
+     "a": "Documentation of each column's **definition, type, allowed values** and whether it's **mandatory**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The six dimensions of data quality?",
+     "a": "**Validity, Accuracy, Completeness, Consistency, Uniqueness, Timeliness.**"
+    },
+    {
+     "q": "What is a data dictionary?",
+     "a": "Documentation of each column's **definition, type, allowed values** and whether it's **mandatory**."
+    },
+    {
+     "q": "Validity vs validation?",
+     "a": "**Validity** = does data obey the rules. **Validation** = the tool that enforces rules at entry."
+    },
+    {
+     "q": "How do you add a dropdown list to cells?",
+     "a": "**Data → Data Validation → Allow: List**"
+    },
+    {
+     "q": "How do you find existing values that break validation rules?",
+     "a": "**Data Validation → Circle Invalid Data**"
+    },
+    {
+     "q": "\"M\", \"Male\" and \"male\" in one column breaks which dimension?",
+     "a": "**Consistency**"
+    }
+   ]
+  },
+  {
+   "id": "excel-10",
+   "title": "Cleaning data in Excel",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Most of the job",
+     "b": "Analysts spend most of their time preparing data. A clear, repeatable cleaning routine is what separates trustworthy analysis from numbers nobody believes. Interview tasks often hand you a deliberately messy sheet to see how you'd approach it."
+    },
+    {
+     "t": "learn",
+     "h": "Golden rules",
+     "b": "1. **Never edit the raw data.** Keep the original tab or file untouched and work on a copy.\n2. **Work in helper columns**, e.g. `=TRIM(A2)` next to the original. Check them, then **Paste Values** over the original and delete the helper.\n3. **Log every change**: what you changed, why, and how many rows were affected.\n4. **Test on a small extract** before applying a change to everything."
+    },
+    {
+     "t": "learn",
+     "h": "Excel error codes",
+     "b": "| Error | Means |\n|---|---|\n| `#DIV/0!` | dividing by zero or by a blank |\n| `#N/A` | value not found (lookups) |\n| `#VALUE!` | wrong type, e.g. text in maths |\n| `#REF!` | the formula points to a deleted cell |\n| `#NAME?` | misspelt function or range name |\n| `#NULL!` | a missing separator between references |\n| `#####` | the column is too narrow (not really an error) |\n\nTo find them all: **Home → Find & Select → Go To Special → Formulas → Errors**."
+    },
+    {
+     "t": "ex",
+     "h": "The cleaning toolkit",
+     "b": "- **Spaces**: `=TRIM(A2)`\n- **Capitals**: `=PROPER(A2)`, `=UPPER(A2)`, `=LOWER(A2)`\n- **Unwanted characters**: **Find & Replace** (Ctrl+H). To find a literal `*` or `?`, type `~*` or `~?`. To find line breaks, type **Ctrl+J** in the Find box.\n- **Numbers stored as text**: **Data → Text to Columns → Finish**\n- **Split columns**: **Text to Columns** with a delimiter\n- **Duplicates**: **Data → Remove Duplicates**, choosing which columns define a duplicate\n- **Highlight problems**: **Conditional Formatting → Highlight Cell Rules → Duplicate Values**, or a rule that formats errors"
+    },
+    {
+     "t": "ex",
+     "h": "Filling blanks in one go",
+     "b": "1. Select the column.\n2. **Go To Special → Blanks**. Every empty cell is now selected.\n3. Type the value (or a formula like `=A2`, meaning \"the cell above\") and press **Ctrl+Enter** to fill them all at once."
+    },
+    {
+     "t": "warn",
+     "h": "Blanks vs #N/A vs 0",
+     "b": "The course suggested filling blanks with `#N/A`. Understand the trade-off:\n- `#N/A` **breaks** `SUM` and `AVERAGE` (they return #N/A), so you then need `AGGREGATE` or `IFNA`. But charts skip #N/A points, which is useful for line charts.\n- Leaving cells **blank** means `SUM`, `AVERAGE` and `COUNT` simply ignore them.\n- Filling with **0** pulls averages down, which is wrong if the value is actually unknown.\n\nOnly use 0 when zero is genuinely true, for example \"no sales that day\"."
+    },
+    {
+     "t": "ex",
+     "h": "Remove duplicates safely",
+     "b": "1. **Copy the sheet** first.\n2. Highlight duplicates with **Conditional Formatting → Duplicate Values** and look at them. Are they true duplicates, or two different people called John Smith?\n3. **Data → Remove Duplicates** and tick **only the columns that define a duplicate**, e.g. just `order_id`.\n4. Note how many were removed. Excel tells you, so record it in your log.\n\nTo flag duplicates with a formula instead: `=COUNTIF($A$2:$A$500, A2)>1` returns TRUE for repeated values."
+    },
+    {
+     "t": "learn",
+     "h": "Power Query",
+     "b": "For cleaning you'll **repeat** (for example, the same export every week), use **Data → Get Data → Power Query**. Each step (trim, split, change type, remove duplicates, merge tables) is **recorded**, and next week you press **Refresh** and every step runs again on the new file. It's Excel's built-in ETL tool, and it's increasingly expected in analyst roles. Power BI uses the same tool.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A formula shows `#REF!`. What's the most likely cause?",
+     "o": [
+      "Dividing by zero",
+      "A cell or column it referred to was deleted",
+      "A lookup found nothing",
+      "Text used in maths"
+     ],
+     "f": [
+      "That's #DIV/0!.",
+      "Right. The reference no longer exists.",
+      "That's #N/A.",
+      "That's #VALUE!."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Monthly sales has blanks for months when the shop was closed. What should go in those cells to get a correct average sales per open month?",
+     "o": [
+      "0",
+      "Leave them blank",
+      "#N/A",
+      "The word \"closed\""
+     ],
+     "f": [
+      "Zeros would drag the average down with months that weren't trading.",
+      "Right. AVERAGE ignores blank cells, so only open months count.",
+      "That makes AVERAGE return #N/A unless you use AGGREGATE.",
+      "Text is ignored, but it's messier, and a later VALUE conversion would fail."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"You're given a messy spreadsheet of customer data. Walk me through how you'd clean it.\"",
+     "b": "First I make a **copy** and keep the raw data untouched. I build or check a **data dictionary**, then work through the quality dimensions. I **TRIM** and fix the **capitalisation** of text, convert **numbers and dates stored as text**, standardise categories with Find & Replace or a lookup table, and handle **blanks** depending on what they mean. I **remove duplicates** on the key column after checking them, and look at **outliers** with sorting or quartiles. I log each step with row counts, and if the job will repeat, I'd build it in **Power Query** so it's one click next time."
+    },
+    {
+     "t": "recall",
+     "q": "What does `#VALUE!` mean?",
+     "a": "The wrong data type is in a calculation, e.g. **text in maths**."
+    },
+    {
+     "t": "recall",
+     "q": "What does `#REF!` mean?",
+     "a": "The formula points to a **cell that no longer exists** (it was deleted)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does `#VALUE!` mean?",
+     "a": "The wrong data type is in a calculation, e.g. **text in maths**."
+    },
+    {
+     "q": "What does `#REF!` mean?",
+     "a": "The formula points to a **cell that no longer exists** (it was deleted)."
+    },
+    {
+     "q": "How do you select all blank cells in a range?",
+     "a": "**Go To Special → Blanks** (then type a value and press Ctrl+Enter to fill them)."
+    },
+    {
+     "q": "How do you find a literal `*` with Find & Replace?",
+     "a": "Search for **~***"
+    },
+    {
+     "q": "Why keep raw data untouched?",
+     "a": "So you can **go back**, **check** your cleaning, and **repeat** it."
+    },
+    {
+     "q": "Blank vs 0 for unknown values?",
+     "a": "Leave **blank**. A 0 claims a real zero and drags averages down."
+    },
+    {
+     "q": "Excel tool for repeatable cleaning steps?",
+     "a": "**Power Query** (Data → Get Data)"
+    }
+   ]
+  },
+  {
+   "id": "excel-11",
+   "title": "Descriptive statistics in Excel",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Summarise before you conclude",
+     "b": "Before any chart or recommendation, you need to know what's typical, how much it varies, and what looks odd. Descriptive statistics answer those questions in a few formulas. Choosing the right one, like median vs mean, can change the whole story."
+    },
+    {
+     "t": "ex",
+     "h": "Our example: delivery times (minutes)",
+     "b": "12, 15, 18, 20, 22, 25, 28, 30, 60 (in A2:A10)\n```excel\n=AVERAGE(A2:A10)\n→ 25.56\n=MEDIAN(A2:A10)\n→ 22\n=MODE.SNGL(A2:A10)\n→ #N/A\n=MIN(A2:A10)\n→ 12\n=MAX(A2:A10)\n→ 60\n```\nThere's no mode because every value appears once. One slow 60-minute delivery pulls the **mean** above the **median**."
+    },
+    {
+     "t": "learn",
+     "h": "Mean, median or mode?",
+     "b": "| Data | Mean | Median | Mode |\n|---|---|---|---|\n| Numbers, roughly symmetric | ✓ | ✓ | rarely |\n| Numbers, skewed (pay, prices) | misleading | ✓ | rarely |\n| Ordered categories (ratings 1–5) | careful | ✓ | ✓ |\n| Unordered categories (colour, region) | ✗ | ✗ | ✓ |\n\nIf the **mean is much higher than the median**, a few large values are pulling it up. The data is **right-skewed**, so report the median."
+    },
+    {
+     "t": "ex",
+     "h": "Spread: quartiles and IQR",
+     "b": "```excel\n=QUARTILE.INC(A2:A10, 1)\n→ 18\n=QUARTILE.INC(A2:A10, 3)\n→ 28\n=QUARTILE.INC(A2:A10,3)-QUARTILE.INC(A2:A10,1)\n→ 10\n```\nThe **IQR** (interquartile range) is the spread of the **middle 50%**, so outliers don't affect it. The older `QUARTILE` works the same as `QUARTILE.INC`. `QUARTILE.EXC` uses a slightly different method (here it gives 16.5 and 29), so state which one you used."
+    },
+    {
+     "t": "ex",
+     "h": "Spot outliers with fences",
+     "b": "```excel\nLower fence: =Q1 - 1.5*IQR\n→ 3\nUpper fence: =Q3 + 1.5*IQR\n→ 43\n```\nAnything below 3 or above 43 is an outlier, so the **60-minute** delivery is flagged. Flag every row with:\n```excel\n=OR(A2<$D$4, A2>$D$5)\n```\n(with the fences in D4 and D5). Then **investigate**: was it a recording error, or a real problem like a breakdown? Don't delete it automatically."
+    },
+    {
+     "t": "learn",
+     "h": "Standard deviation: sample or population?",
+     "b": "- `STDEV.S` (**sample**): use this when your data is a **sample** of a bigger group. It divides by n − 1. It's the usual choice.\n- `STDEV.P` (**population**): use this only when you have **every** value there is.\n\n```excel\n=STDEV.S(A2:A10)\n→ 14.18\n=STDEV.P(A2:A10)\n→ 13.37\n```\n`VAR.S` and `VAR.P` are the matching **variances** (standard deviation squared)."
+    },
+    {
+     "t": "ex",
+     "h": "Quick summary of everything",
+     "b": "**Data → Data Analysis → Descriptive Statistics** (you may need to switch on the free **Analysis ToolPak** add-in first) produces the mean, median, mode, standard deviation, variance, range, skewness, kurtosis, min, max and count in one table. Use it for a quick first look, then build your own formulas for anything you'll present.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "House prices: mean £420k, median £310k. Which better describes a typical house?",
+     "o": [
+      "The mean",
+      "The median",
+      "The mode",
+      "Either, they're the same"
+     ],
+     "f": [
+      "A few very expensive houses inflate the mean.",
+      "Right. The data is right-skewed, so the median reflects a typical house.",
+      "With prices, almost every value is unique.",
+      "They're clearly different here."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Q1 = 40, Q3 = 60. Which value is an outlier by the 1.5×IQR rule?",
+     "o": [
+      "15",
+      "85",
+      "95",
+      "50"
+     ],
+     "f": [
+      "The lower fence is 40 − 30 = 10, so 15 is fine.",
+      "The upper fence is 60 + 30 = 90, so 85 is fine.",
+      "Right. It's above the upper fence of 90.",
+      "That's right in the middle."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "You survey 200 of your 5,000 customers. Which standard deviation function?",
+     "o": [
+      "STDEV.S",
+      "STDEV.P",
+      "VAR.P",
+      "AVERAGE"
+     ],
+     "f": [
+      "Right. It's a sample of the population.",
+      "That's only for when you have all 5,000.",
+      "That's a variance, and for a whole population.",
+      "That measures the centre, not the spread."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"When would you use the median instead of the mean?\"",
+     "b": "When the data is **skewed** or has **outliers**, for example salaries, house prices, order values or delivery times. A handful of extreme values pull the mean towards them, so it no longer represents a typical case, while the median is the middle value and barely moves. A quick check: if the mean and median are far apart, the data is skewed. I'd usually report the median with the IQR, and mention the mean if the audience expects it."
+    },
+    {
+     "t": "recall",
+     "q": "Excel functions for mean, median and mode?",
+     "a": "`AVERAGE`, `MEDIAN`, `MODE.SNGL`"
+    },
+    {
+     "t": "recall",
+     "q": "How do you calculate the IQR in Excel?",
+     "a": "`=QUARTILE.INC(r,3) - QUARTILE.INC(r,1)`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Excel functions for mean, median and mode?",
+     "a": "`AVERAGE`, `MEDIAN`, `MODE.SNGL`"
+    },
+    {
+     "q": "How do you calculate the IQR in Excel?",
+     "a": "`=QUARTILE.INC(r,3) - QUARTILE.INC(r,1)`"
+    },
+    {
+     "q": "The outlier fences formula?",
+     "a": "Below **Q1 − 1.5×IQR** or above **Q3 + 1.5×IQR**."
+    },
+    {
+     "q": "STDEV.S vs STDEV.P?",
+     "a": "**.S** for a **sample** (divides by n−1, the usual choice). **.P** for the **whole population**."
+    },
+    {
+     "q": "Mean much higher than median means…?",
+     "a": "**Right-skewed** data, pulled up by large values."
+    },
+    {
+     "q": "Best average for categories like region?",
+     "a": "The **mode** (most common value)."
+    }
+   ]
+  },
+  {
+   "id": "excel-12",
+   "title": "Pivot tables",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Summaries in seconds",
+     "b": "\"Sales by region by month, as a percentage of the total.\" Writing that with formulas takes a while, but a pivot table builds it in seconds by dragging fields around. Pivot tables are the most-used analysis feature in Excel, and almost every Excel interview task includes one."
+    },
+    {
+     "t": "ex",
+     "h": "Build one",
+     "b": "1. Click inside your data (ideally a **Table**).\n2. **Insert → PivotTable → New Worksheet → OK**.\n3. Drag fields into the four boxes:\n- **Rows**: the categories down the side, e.g. region\n- **Columns**: the categories across the top, e.g. month\n- **Values**: the numbers to summarise, e.g. sales\n- **Filters**: a filter for the whole table, e.g. product"
+    },
+    {
+     "t": "ex",
+     "h": "Sales by region",
+     "b": "Region in Rows, sales in Values:\n\n| Row Labels | Sum of sales |\n|---|---|\n| East | 1150 |\n| North | 1530 |\n| South | 345 |\n| **Grand Total** | **3025** |\n\nThat's the same answer the three SUMIFS formulas gave, in about four clicks."
+    },
+    {
+     "t": "ex",
+     "h": "Change the calculation",
+     "b": "Click the field in **Values** → **Value Field Settings**:\n- **Summarize Values By**: Sum, Count, Average, Max, Min…\n- **Show Values As**: **% of Grand Total**, % of Column Total, Difference From, Running Total In…\n\nWith % of Grand Total, North becomes **50.6%**, East **38.0%** and South **11.4%**. Drag sales into Values **twice** to show the amount and the % side by side."
+    },
+    {
+     "t": "ex",
+     "h": "Group, sort and refresh",
+     "b": "- **Group dates**: right-click a date in the pivot → **Group** → Months, Quarters, Years.\n- **Sort**: right-click a value → **Sort → Largest to Smallest**.\n- **Top N**: Row Labels dropdown → **Value Filters → Top 10**.\n- **Slicers**: **PivotTable Analyze → Insert Slicer** adds clickable filter buttons, which are great for dashboards.\n- **Refresh**: when the source data changes, right-click → **Refresh**. **Pivot tables don't update by themselves.**"
+    },
+    {
+     "t": "warn",
+     "h": "Count vs Sum surprises",
+     "b": "If a numbers column contains **any text or blanks**, Excel may default the pivot to **Count** instead of **Sum**. Always check what the Values field says (\"Count of sales\" vs \"Sum of sales\"). Also, if your source isn't a Table, new rows added below the original range **won't be included** when you refresh. That's another reason to use Tables."
+    },
+    {
+     "t": "ex",
+     "h": "Calculated fields",
+     "b": "**PivotTable Analyze → Fields, Items & Sets → Calculated Field** adds a new measure from existing fields, for example `= profit / sales` for margin. It calculates on the **totals**, not row by row, which is usually right for ratios.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You added 200 new rows below your data and refreshed the pivot, but the totals didn't change. Why?",
+     "o": [
+      "Pivot tables can't be refreshed",
+      "The pivot's source range didn't include the new rows, so use a Table as the source",
+      "The new rows are hidden",
+      "You need to rebuild the pivot from scratch"
+     ],
+     "f": [
+      "They can: right-click → Refresh.",
+      "Right. A Table grows automatically. A fixed range doesn't.",
+      "Hidden rows are still included in pivots.",
+      "Changing the data source or using a Table fixes it."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "How do you show each region's share of total sales?",
+     "o": [
+      "Add a COUNT",
+      "Value Field Settings → Show Values As → % of Grand Total",
+      "Sort descending",
+      "Insert a slicer"
+     ],
+     "f": [
+      "That counts rows, not shares.",
+      "Right. North shows 50.6%.",
+      "That changes the order, not the values.",
+      "Slicers filter. They don't calculate shares."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"You're given a sales data set. Show me revenue by region and quarter, and the top 3 products.\"",
+     "b": "I'd convert the data to a **Table** and insert a **pivot table**: region in Rows, date in Columns grouped into **Quarters**, revenue in Values as Sum. I'd add **% of Grand Total** as a second value so the shares are clear. For products, a second pivot with product in Rows, sorted largest to smallest, with **Value Filters → Top 10** set to 3. Then I'd sense-check the grand total against `=SUM` of the revenue column, and mention that pivots need refreshing when the data changes."
+    },
+    {
+     "t": "recall",
+     "q": "The four areas of a pivot table?",
+     "a": "**Rows, Columns, Values, Filters.**"
+    },
+    {
+     "t": "recall",
+     "q": "How do you change Sum to Average in a pivot?",
+     "a": "**Value Field Settings → Summarize Values By**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "The four areas of a pivot table?",
+     "a": "**Rows, Columns, Values, Filters.**"
+    },
+    {
+     "q": "How do you change Sum to Average in a pivot?",
+     "a": "**Value Field Settings → Summarize Values By**"
+    },
+    {
+     "q": "How do you show percentages of the total?",
+     "a": "**Value Field Settings → Show Values As → % of Grand Total**"
+    },
+    {
+     "q": "How do you group dates into months or quarters?",
+     "a": "Right-click a date in the pivot → **Group**"
+    },
+    {
+     "q": "Do pivot tables update automatically?",
+     "a": "**No.** Right-click → **Refresh** (and use a Table so new rows are included)."
+    },
+    {
+     "q": "What are slicers?",
+     "a": "**Clickable filter buttons** for pivot tables and charts."
+    },
+    {
+     "q": "Why might a pivot show \"Count of sales\"?",
+     "a": "The column contains **text or blanks**, so Excel defaults to Count."
+    }
+   ]
+  },
+  {
+   "id": "excel-13",
+   "title": "Charts that tell the truth",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "A good chart lands the point",
+     "b": "Stakeholders remember a picture far more easily than a table. A well-chosen chart makes the insight obvious in seconds. A poorly chosen one confuses people or, worse, misleads them. Charts are also how your work gets judged in presentations and portfolio pieces."
+    },
+    {
+     "t": "learn",
+     "h": "Exploratory vs explanatory",
+     "b": "- **Exploratory** charts are for **you**: quick, rough charts to find patterns while you analyse.\n- **Explanatory** charts are for **your audience**: polished, one clear message, with the rest stripped away.\n\nMost charts you make are exploratory. The few you present should be explanatory, with a title that **states the finding**: \"North drives half of all sales\", not \"Sales by region\"."
+    },
+    {
+     "t": "learn",
+     "h": "Choosing the chart",
+     "b": "| You want to show… | Use |\n|---|---|\n| Compare categories | **Bar** (horizontal) or column |\n| Change over time | **Line** |\n| Parts of a whole (2–3 parts) | Stacked bar (pie only if very few parts) |\n| Relationship between two numbers | **Scatter** |\n| Distribution of one number | **Histogram** or **box plot** |\n| Exact values | A **table** |\n\nIn Excel: select the data → **Insert** → choose the chart. **Recommended Charts** is a reasonable starting point."
+    },
+    {
+     "t": "learn",
+     "h": "Design principles",
+     "b": "- **Start bar and column charts at zero**, or the differences look bigger than they are.\n- **Declutter**: remove gridlines, borders, 3D effects and legends you don't need.\n- **Label directly**: put the values or series names on the chart, rather than relying on a legend.\n- **Use colour on purpose**: grey for everything else, one highlight colour for the point you're making.\n- **Sort bars** largest to smallest, unless the categories have a natural order like months."
+    },
+    {
+     "t": "learn",
+     "h": "Preattentive attributes",
+     "b": "Some visual differences are noticed **before** we consciously read anything: **colour**, **size**, **position**, **length**, **bold** and **enclosure**. Use them to pull the eye straight to the message. For example, make one bar purple and the rest grey, and everyone looks at that bar first.\n\nIf you highlight everything, nothing stands out. Keep it to one or two highlights."
+    },
+    {
+     "t": "warn",
+     "h": "Charts that mislead",
+     "b": "- A **truncated y-axis** on a bar chart (starting at 90 instead of 0) makes a 2% difference look huge.\n- **3D and pie charts** distort how big each slice looks. People are bad at comparing angles.\n- **Two y-axes** can suggest a relationship that isn't there.\n- **Cherry-picked time ranges** hide the real trend.\n\nMisleading charts damage trust, even when it's accidental."
+    },
+    {
+     "t": "ex",
+     "h": "Histograms and box plots in Excel",
+     "b": "- **Histogram**: select the numbers → **Insert → Statistic chart → Histogram**. Right-click the axis to set the **bin width**.\n- **Box & Whisker**: same menu. It shows the median, quartiles and outlier dots, so it's the IQR rule drawn as a picture.\n\nUse them to check the **shape** of the data (symmetric, skewed, two peaks) before choosing an average."
+    },
+    {
+     "t": "quiz",
+     "q": "You want to show monthly revenue over two years. Which chart?",
+     "o": [
+      "Pie",
+      "Line chart",
+      "Scatter",
+      "Histogram"
+     ],
+     "f": [
+      "Pie charts show parts of a whole, not change over time.",
+      "Right. Lines are best for trends over time.",
+      "Scatter shows the relationship between two numeric variables.",
+      "A histogram shows the distribution of one variable."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A bar chart's y-axis starts at 95, and one bar looks twice as tall as another. What's the problem?",
+     "o": [
+      "A truncated axis exaggerates the difference, so bar charts should start at 0",
+      "It needs 3D",
+      "It needs more colours",
+      "Nothing, it's fine"
+     ],
+     "f": [
+      "Right. Bar length should be proportional to the value.",
+      "3D distorts things further.",
+      "Colour won't fix the scale.",
+      "It misleads the reader."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "Your manager says \"make this chart better\" about a cluttered 3D pie with 9 slices. What do you do?",
+     "b": "I'd replace it with a **horizontal bar chart sorted largest to smallest**, because people compare lengths much more accurately than angles, and 9 slices is far too many for a pie. I'd remove the 3D, gridlines and legend, label the bars directly, colour the bar that matters in a highlight colour with the rest in grey, and change the title to the finding, e.g. \"Three products make up 70% of revenue\"."
+    },
+    {
+     "t": "recall",
+     "q": "Best chart for change over time?",
+     "a": "A **line chart**."
+    },
+    {
+     "t": "recall",
+     "q": "Best chart to compare categories?",
+     "a": "A **bar chart** (sorted, starting at zero)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Best chart for change over time?",
+     "a": "A **line chart**."
+    },
+    {
+     "q": "Best chart to compare categories?",
+     "a": "A **bar chart** (sorted, starting at zero)."
+    },
+    {
+     "q": "Exploratory vs explanatory charts?",
+     "a": "**Exploratory** = to find patterns yourself. **Explanatory** = polished, with one message for an audience."
+    },
+    {
+     "q": "What are preattentive attributes?",
+     "a": "Visual cues noticed instantly: **colour, size, position, length, bold, enclosure**."
+    },
+    {
+     "q": "Why should bar charts start at zero?",
+     "a": "Bar **length** represents value, so a cut-off axis exaggerates differences."
+    },
+    {
+     "q": "Chart for the distribution of one variable?",
+     "a": "A **histogram** or **box plot**."
+    },
+    {
+     "q": "What makes a good chart title?",
+     "a": "One that states the **finding**, not just the topic."
+    }
+   ]
+  },
+  {
+   "id": "excel-14",
+   "title": "Excel like a pro",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Speed signals skill",
+     "b": "In timed interview tasks and busy jobs, keyboard fluency and good structure show immediately. A well-built workbook (clear inputs, consistent formulas, no hard-coded numbers) is also one your colleagues can trust and reuse."
+    },
+    {
+     "t": "learn",
+     "h": "Shortcuts worth learning",
+     "b": "| Action | Windows | Mac |\n|---|---|---|\n| Jump to the edge of the data | Ctrl+Arrow | Cmd+Arrow |\n| Select to the edge | Ctrl+Shift+Arrow | Cmd+Shift+Arrow |\n| Make a Table | Ctrl+T | Ctrl+T |\n| Toggle filters | Ctrl+Shift+L | Cmd+Shift+F |\n| Lock reference ($) | F4 | Cmd+T |\n| AutoSum | Alt+= | Cmd+Shift+T |\n| Paste Special (values) | Ctrl+Alt+V | Ctrl+Cmd+V |\n| Fill down | Ctrl+D | Cmd+D |\n| Flash Fill | Ctrl+E | Data → Flash Fill |\n| Find & Replace | Ctrl+H | Ctrl+H |"
+    },
+    {
+     "t": "learn",
+     "h": "Build workbooks people trust",
+     "b": "- **Separate inputs, calculations and outputs**: an Inputs tab (rates, dates, targets), a Data tab, and a Summary tab.\n- **No hard-coded numbers** inside formulas: `=F2*$B$1`, not `=F2*1.2`. Label the input cell \"VAT rate\".\n- **Consistent formulas** down each column, with no one-off overrides hidden in the middle.\n- **Colour code**: blue text for inputs, black for formulas. That's a common finance convention.\n- Add a **README/notes tab**: source, date, owner, and what each tab does."
+    },
+    {
+     "t": "ex",
+     "h": "Conditional formatting for insight",
+     "b": "**Home → Conditional Formatting**:\n- **Highlight Cell Rules**: greater than, text contains, duplicates\n- **Top/Bottom Rules**: top 10, above average\n- **Data Bars / Color Scales**: an instant visual heatmap in the cells\n- **New Rule → Use a formula**: e.g. `=$F2>1000` highlights the **whole row** for large orders (the `$` locks the column)"
+    },
+    {
+     "t": "ex",
+     "h": "What-if tools",
+     "b": "- **Goal Seek** (Data → What-If Analysis): \"what price gives us £10k profit?\" Excel works backwards to the input.\n- **Scenario Manager**: save best, expected and worst-case input sets and compare them.\n- **Data Tables**: see how an output changes across a range of inputs, like price × volume.",
+     "x": 1
+    },
+    {
+     "t": "learn",
+     "h": "Excel vs SQL vs Python",
+     "b": "- **Excel**: quick analysis, small to medium data (under about 1 million rows), sharing with non-technical stakeholders, financial models.\n- **SQL**: pulling and combining data from databases, very large data, repeatable extracts.\n- **Python/R**: automated, repeatable pipelines, advanced statistics and machine learning, large or messy data.\n\nA typical workflow: **SQL** to extract, **Python or Excel** to analyse, and **Excel, Tableau or Power BI** to present. Knowing when to switch tools is a skill interviewers look for."
+    },
+    {
+     "t": "quiz",
+     "q": "Which is the best practice for a VAT calculation used in 500 formulas?",
+     "o": [
+      "`=F2*1.2` in each cell",
+      "Put 20% in a labelled input cell and use `=F2*(1+$B$1)`",
+      "Calculate it by hand",
+      "Use a pivot table"
+     ],
+     "f": [
+      "If the rate changes, you'd have to edit 500 formulas.",
+      "Right. Change one cell and everything updates.",
+      "That's slow and error-prone.",
+      "Pivot tables summarise. They don't apply rates."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "To highlight the whole row when sales (column F) are over 1000, the conditional formatting formula should be…",
+     "o": [
+      "`=F2>1000`",
+      "`=$F2>1000`",
+      "`=$F$2>1000`",
+      "`=SUM(F:F)>1000`"
+     ],
+     "f": [
+      "Without the $, the column shifts as the rule applies across the row.",
+      "Right. Lock the column so every cell in the row checks column F.",
+      "That would check only F2 for every row.",
+      "That tests the whole column total."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Tell me about a time you made a spreadsheet more reliable or efficient.\"",
+     "b": "I'd use the STAR structure. **Situation**: a weekly report was rebuilt by hand from an export, which took two hours and caused frequent errors. **Task**: make it faster and reliable. **Action**: I loaded the export through Power Query so the cleaning steps ran automatically, moved the rates and dates to an Inputs tab, replaced hard-coded numbers with references, and used SUMIFS and pivot tables with slicers for the summary. **Result**: the report took 10 minutes, the errors stopped, and a colleague could run it while I was away. (Swap in your own real example from your previous roles.)"
+    },
+    {
+     "t": "recall",
+     "q": "Shortcut to jump to the last row of data?",
+     "a": "**Ctrl+Down Arrow** (Mac: Cmd+Down Arrow)"
+    },
+    {
+     "t": "recall",
+     "q": "Why avoid hard-coded numbers in formulas?",
+     "a": "Changing an assumption then means editing **every formula**. Put it in one labelled input cell instead."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Shortcut to jump to the last row of data?",
+     "a": "**Ctrl+Down Arrow** (Mac: Cmd+Down Arrow)"
+    },
+    {
+     "q": "Why avoid hard-coded numbers in formulas?",
+     "a": "Changing an assumption then means editing **every formula**. Put it in one labelled input cell instead."
+    },
+    {
+     "q": "What is Goal Seek?",
+     "a": "A What-If tool that finds the **input value needed** to reach a target output."
+    },
+    {
+     "q": "Conditional formatting formula to highlight whole rows where F > 1000?",
+     "a": "`=$F2>1000`"
+    },
+    {
+     "q": "Three tabs of a well-built workbook?",
+     "a": "**Inputs**, **calculations/data**, **outputs/summary** (plus a notes tab)."
+    },
+    {
+     "q": "When would you choose SQL over Excel?",
+     "a": "For **very large data**, data in **databases**, and **repeatable extracts** that combine tables."
+    }
+   ]
+  }
+ ]
+}

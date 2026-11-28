@@ -48,6 +48,8 @@ TOPICS = {
                    files='content/pandas_part*.txt'),
     'sql': dict(name='SQL & Databases', blurb='Query, filter, group and join data in relational databases, from first SELECT to window functions.',
                 files='content/sql_part*.txt'),
+    'excel': dict(name='Excel for Analysis', blurb='Formulas, lookups, cleaning, statistics, pivot tables and charts: Excel the way analysts use it.',
+                  files='content/excel_part*.txt'),
 }
 
 for tid, cfg in TOPICS.items():

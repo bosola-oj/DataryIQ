@@ -1,0 +1,618 @@
+=== excel-01 | Spreadsheets for analysis | 6
+--- why: Still the most used analytics tool
+Almost every business runs on spreadsheets, whatever other tools it has. Many analyst job adverts list Excel first, and interviews often include a timed Excel task: clean this data, look up these values, build a pivot table. Being quick and accurate in Excel is often what gets you through the first round.
+--- learn: Workbooks, sheets and cells
+- A **workbook** is the file (`.xlsx`).
+- A **worksheet** is one tab inside it.
+- A **cell** is where a column meets a row. Its **address** is the column letter plus the row number, e.g. `C8`.
+- A **range** is a block of cells: `A2:A10` (a column) or `A1:C2` (6 cells).
+
+Analysis-friendly layout follows the same tidy rules as a database: **one header row, one row per record, one column per field**, no merged cells, and no blank rows in the middle.
+--- learn: CSV vs XLSX
+- **CSV** (comma-separated values) is plain text: just values separated by commas. It has no formatting, formulas or multiple sheets. Almost every system can export it.
+- **XLSX** is an Excel workbook. It keeps formulas, formatting, charts and multiple sheets.
+
+If you save an XLSX as CSV, **your formulas are replaced by their values** and only the active sheet is kept. Always keep an XLSX master copy.
+--- ex: Import a CSV properly
+Rather than double-clicking a CSV, go to **Data → Get Data → From Text/CSV** (on Mac, **Data → Get Data → Text/CSV**):
+
+1. Choose the file. A **preview** appears.
+2. Check the **delimiter** (comma, semicolon or tab) and that the columns split correctly.
+3. Check the **data types** Excel has guessed for each column.
+4. Click **Load**.
+
+The preview is the point. You can catch problems before they reach your sheet.
+--- warn: Excel "helpfully" changing your data
+If you double-click a CSV, Excel guesses each column's type, and it can get it wrong:
+- **Leading zeros are dropped**: product code `00412` becomes `412`, and UK phone numbers lose their 0.
+- **Codes become dates**: gene names like `MARCH1` and IDs like `1-5` turn into dates.
+- **Long numbers are rounded**: card or account numbers over 15 digits lose their final digits.
+
+The fix: import through **From Text/CSV** and set those columns to **Text**.
+--- ex: Turn your data into a Table
+Click inside your data and press **Ctrl+T** (it's the same on Mac), then tick **My table has headers**.
+
+A Table:
+- extends formulas automatically when you add rows
+- adds filter buttons to every header
+- has a name (e.g. `Sales`) you can use in formulas: `=SUM(Sales[sales])`
+- grows automatically, so pivot tables and charts built on it pick up new rows
+
+These are called **structured references**. They're easier to read than `F2:F500` and don't break when the data grows.
+--- learn: Number formatting is only a display
+Formatting changes how a number **looks**, not the value Excel stores. A cell showing `£1,200` might hold `1199.6`.
+
+- Use the formats on the **Home** tab: Currency/Accounting, Percent, Comma, and the buttons to add or remove decimals.
+- **Percent**: `0.25` displays as `25%`.
+- Format a number as text and it **stops behaving like a number**, so it's left out of sums.
+--- quiz
+You save a workbook as CSV and reopen it. What has happened to your formulas?
+* They still work || A CSV can only hold values, not formulas.
+*+ They've been replaced by their results || Right. A CSV is plain text, so only the values are saved.
+* They show as text || They become their calculated values.
+* The file won't open || It opens fine, but the formulas are gone.
+--- quiz
+Product codes like `00412` show up as `412` after opening a CSV. What's the best fix?
+* Type the zeros back in || That's slow, and it's easy to miss some.
+*+ Import via Data → From Text/CSV and set that column to Text || Right. Excel then keeps the values exactly as they are.
+* Format the cells as Currency || Currency is still a number format, so the zeros stay lost.
+* Use the SUM function || SUM won't bring back lost zeros.
+--- real: On the job
+Q: You receive a CSV export of 50,000 customer records. What do you check before you start analysing?
+I'd open it through **Data → From Text/CSV**, so I can check the delimiter and set types: ID and phone columns as Text, dates as dates. Then I'd convert it to a **Table**, and check the row count against the source system. I'd scan for blank rows, total rows at the bottom, merged headers and odd characters. I'd also keep the raw export untouched and work in a copy.
+--- flash
+Q: Workbook vs worksheet?
+A: A **workbook** is the file. A **worksheet** is one tab inside it.
+Q: How many cells are in the range `A1:C2`?
+A: **6** (3 columns × 2 rows).
+Q: What happens to formulas when you save as CSV?
+A: They're **replaced by their values**, and only the active sheet is saved.
+Q: Shortcut to turn data into a Table?
+A: **Ctrl+T**
+Q: Why import CSVs via Data → From Text/CSV?
+A: You get a **preview** and can set **data types** (e.g. keep leading zeros).
+Q: Does number formatting change the stored value?
+A: **No.** It only changes how the value is displayed.
+
+=== excel-02 | Formulas and cell references | 7
+--- why: Formulas that copy correctly
+A formula that works in one cell is easy. One that still works when you drag it down 10,000 rows is the real skill. Cell references are behind most "my numbers are wrong" spreadsheet problems, and the fix is one symbol: `$`.
+--- learn: Anatomy of a formula
+Every formula starts with **=**, followed by:
+- **cell references**: `B2`
+- **constants**: `0.2`
+- **operators**: `+` `-` `*` `/` `^` (power) `&` (join text)
+- **functions**: `SUM(...)`
+
+```excel
+=B2*1.2
+=(B2+C2)/2
+=A2&" "&B2
+```
+The last one joins text, for example a first and last name with a space between them.
+--- learn: Order of operations
+Excel follows maths order (BODMAS): **Brackets → powers → × ÷ → + −**
+```excel
+=2+3*4
+→ 14
+=(2+3)*4
+→ 20
+```
+When in doubt, add brackets. They never hurt and they make formulas easier to read.
+--- learn: Relative references move
+When you copy `=B2*C2` from row 2 down to row 3, Excel changes it to `=B3*C3`. References are **relative** by default: they're stored as "the cell 2 columns to the left", not as a fixed address.
+
+That's what lets you write a formula once and drag the **fill handle** (the small square at the bottom right of a cell) down the whole column.
+--- ex: Absolute references stay put
+Each sale as a % of the total, with the total in `F8`:
+```excel
+=F2/F8
+```
+Copied down, row 3 becomes `=F3/F9`, but F9 is empty, so you get `#DIV/0!`. **Lock** the total with `$`:
+```excel
+=F2/$F$8
+```
+Now every row divides by F8. Press **F4** (Mac: **Cmd+T**) while your cursor is on a reference to cycle through the options:
+
+| Reference | Column | Row |
+|---|---|---|
+| `F8` | moves | moves |
+| `$F$8` | locked | locked |
+| `F$8` | moves | locked |
+| `$F8` | locked | moves |
+--- ex: Mixed references build grids [beyond]
+A price × quantity table, where prices go across row 1 and quantities down column A:
+```excel
+=$A2*B$1
+```
+`$A` keeps looking at the quantity column, and `$1` keeps looking at the price row. Write it once in B2 and fill right and down to complete the whole grid.
+--- warn: Copying formulas vs values
+When you copy a cell, Excel copies the **formula**. If you only want the result (for example, after cleaning data with a helper column), use **Paste Special → Values**: Ctrl+Alt+V on Windows, Ctrl+Cmd+V on Mac. Then you can safely delete the helper column without breaking anything.
+--- quiz
+You copy `=C2/$C$10` from D2 down to D3. What's in D3?
+* `=C3/$C$11` || The $ signs lock C10, so it doesn't move.
+*+ `=C3/$C$10` || Right. C2 is relative and becomes C3. $C$10 is absolute and stays put.
+* `=C2/$C$10` || The relative part moves down a row.
+* `=C3/C11` || The $ signs are kept and the reference stays locked.
+--- quiz
+What does `=10+10/2` return?
+* 10 || That's (10+10)/2, which would need brackets.
+*+ 15 || Right. 10/2 = 5 first, then + 10.
+* 20 || That's just 10+10, ignoring the division.
+* 5 || Only the division part gives 5.
+--- real: Interview question
+Q: "What's the difference between a relative and an absolute reference?"
+A **relative** reference like `B2` changes when the formula is copied, so `=B2*C2` becomes `=B3*C3` in the next row. An **absolute** reference like `$B$2` stays fixed wherever it's copied. I use absolute references for anything every row should point at, like a total, a VAT rate or an exchange rate kept in one input cell. **Mixed** references like `$B2` lock just the column or just the row, which is useful for grids. F4 cycles through them.
+--- flash
+Q: What must every Excel formula start with?
+A: An equals sign **=**
+Q: What does `$` do in `$F$8`?
+A: **Locks** the column and row, so the reference doesn't move when copied.
+Q: Shortcut to toggle `$` signs while editing a reference?
+A: **F4** (Windows) / **Cmd+T** (Mac).
+Q: What does `F$8` lock?
+A: Only the **row** (8). The column can still move.
+Q: How do you paste only results, not formulas?
+A: **Paste Special → Values** (Ctrl+Alt+V / Ctrl+Cmd+V).
+Q: Operator that joins text?
+A: **&**, e.g. `=A2&" "&B2`
+
+=== excel-03 | Core functions | 6
+--- why: Quick answers from any column
+"How many orders?" "What's the total?" "What's our biggest sale?" These quick checks happen dozens of times a day, and the right function answers them in seconds. Knowing the small differences, like COUNT vs COUNTA, stops you reporting the wrong number.
+--- ex: Our practice data
+This table is used throughout this topic (a Table named `Sales`, in columns A–F):
+
+| | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|
+| **1** | order_id | date | region | rep | product | sales |
+| **2** | 1001 | 05/01/2024 | North | Ana | Laptop | 1200 |
+| **3** | 1002 | 09/01/2024 | South | Ben | Mouse | 25 |
+| **4** | 1003 | 02/02/2024 | North | Chi | Monitor | 300 |
+| **5** | 1004 | 15/02/2024 | East | Ana | Laptop | 1150 |
+| **6** | 1005 | 01/03/2024 | South | Dee | Monitor | 320 |
+| **7** | 1006 | 20/03/2024 | North | Ben | Mouse | 30 |
+--- ex: The essentials
+```excel
+=SUM(F2:F7)
+→ 3025
+=AVERAGE(F2:F7)
+→ 504.17
+=MIN(F2:F7)
+→ 25
+=MAX(F2:F7)
+→ 1200
+=ROUND(AVERAGE(F2:F7), 0)
+→ 504
+```
+**AutoSum** shortcut: select the cell below a column and press **Alt+=** (Mac: **Cmd+Shift+T**).
+--- learn: Four kinds of count
+- `COUNT(range)` counts cells with **numbers**.
+- `COUNTA(range)` counts cells that are **not empty**: text, numbers, anything.
+- `COUNTBLANK(range)` counts **empty** cells.
+- `COUNTIF(range, criteria)` counts cells **matching a condition** (next lesson).
+
+```excel
+=COUNT(C2:C7)
+→ 0
+=COUNTA(C2:C7)
+→ 6
+```
+`COUNT` on the region column gives **0**, because the regions are text. Use `COUNTA` to count rows.
+--- warn: Numbers stored as text
+If a number has a small green triangle in its corner, or sits on the **left** of the cell (numbers normally sit on the right), it's **text**, and `SUM` will **silently skip it**.
+
+Fixes:
+- Select the column, then **Data → Text to Columns → Finish**.
+- Or click the warning icon and choose **Convert to Number**.
+- In a formula: `=VALUE(A2)`.
+
+Always compare a quick `=COUNT()` with `=COUNTA()` on a number column. If they differ, something is stored as text or blank.
+--- ex: AGGREGATE: ignore errors
+If one cell in a column contains an error like `#DIV/0!`, then `SUM` and `AVERAGE` return an error too. `AGGREGATE` can skip errors:
+```excel
+=AGGREGATE(9, 6, F2:F500)
+```
+- The first number picks the **function**: 1 = AVERAGE, 4 = MAX, 5 = MIN, 9 = SUM, 14 = LARGE…
+- The second number picks **what to ignore**: 6 = ignore error values, 5 = ignore hidden rows, 7 = both.
+
+It's handy for messy data. But the better long-term fix is to find and fix the errors.
+--- quiz
+A column has 100 cells: 90 numbers, 6 text entries ("n/a") and 4 blanks. What does `COUNT` return?
+*+ 90 || Right. COUNT only counts numbers.
+* 96 || That's COUNTA: everything that isn't empty.
+* 100 || Blanks are never counted.
+* 4 || That's COUNTBLANK.
+--- quiz
+`=SUM(F2:F100)` seems too low, and some numbers sit on the left of their cells. Why?
+* SUM has a row limit || There's no such limit at this size.
+*+ Those numbers are stored as text, so SUM skips them || Right. Convert them with Text to Columns or VALUE.
+* The column is too narrow || Width only affects how values are displayed.
+* There are hidden rows || SUM still includes hidden rows.
+--- real: Interview question
+Q: "What's the difference between COUNT, COUNTA and COUNTBLANK?"
+`COUNT` counts only cells containing numbers. `COUNTA` counts every non-empty cell, including text. `COUNTBLANK` counts empty cells. On a column that should be all numbers, I compare COUNT with COUNTA. If COUNTA is higher, some values are stored as text, which means SUM and AVERAGE would quietly leave them out.
+--- flash
+Q: COUNT vs COUNTA?
+A: COUNT = cells with **numbers**. COUNTA = **non-empty** cells (text too).
+Q: How do you count empty cells?
+A: `COUNTBLANK(range)`
+Q: AutoSum shortcut?
+A: **Alt+=** (Windows) / **Cmd+Shift+T** (Mac).
+Q: Two signs that a number is stored as text?
+A: It's **left-aligned**, and/or has a **green triangle** in the corner.
+Q: What does `AGGREGATE(9, 6, range)` do?
+A: **SUM** (9) while **ignoring error values** (6).
+Q: How do you round a value to 2 decimals?
+A: `=ROUND(value, 2)`
+
+=== excel-04 | IF logic | 7
+--- why: Let the sheet make decisions
+"Flag orders over £1,000." "Mark targets as Hit or Missed." "Give each customer a tier." Logical functions let a spreadsheet apply business rules to every row automatically, consistently, and in a way that's easy to update when the rule changes.
+--- ex: IF
+`=IF(test, value_if_true, value_if_false)`
+```excel
+=IF(F2>=1000, "Large", "Standard")
+→ Large
+=IF(F3>=1000, "Large", "Standard")
+→ Standard
+```
+Text results go in **"double quotes"**. Numbers don't need them.
+--- ex: AND, OR, NOT
+```excel
+=IF(AND(C2="North", F2>500), "Priority", "")
+→ Priority
+=IF(OR(E2="Laptop", E2="Monitor"), "Hardware", "Accessory")
+→ Hardware
+```
+- `AND(...)` is TRUE only if **every** condition is true.
+- `OR(...)` is TRUE if **any** condition is true.
+- `NOT(...)` flips TRUE and FALSE.
+
+`""` (two quotes with nothing between) gives an empty-looking cell.
+--- ex: More than two outcomes
+Nested IFs check one condition after another:
+```excel
+=IF(F2>=1000, "Large", IF(F2>=100, "Medium", "Small"))
+```
+`IFS` is easier to read (Excel 2019 and later):
+```excel
+=IFS(F2>=1000, "Large", F2>=100, "Medium", TRUE, "Small")
+```
+Conditions are checked **in order**, so put the **highest threshold first**. The final `TRUE` acts as the "everything else" case.
+
+Results: 1200 → Large, 300 → Medium, 25 → Small.
+--- warn: Thresholds in the wrong order
+```excel
+=IF(F2>=100, "Medium", IF(F2>=1000, "Large", "Small"))
+```
+This returns **"Medium" for 1200**. The first test is already true, so the "Large" test is never reached. Always order thresholds **from highest to lowest** (or lowest to highest with `<`).
+--- ex: IFERROR and IFNA
+Replace an error with something friendlier:
+```excel
+=IFERROR(F2/G2, 0)
+=IFNA(XLOOKUP(D2, Reps[rep], Reps[team]), "Not found")
+```
+- `IFERROR` catches **every** error.
+- `IFNA` catches only `#N/A`, the "not found" error from lookups.
+
+`IFNA` is safer for lookups, because it won't hide real mistakes like a `#REF!` from a deleted column.
+--- quiz
+`=IF(AND(F2>100, C2="South"), "Yes", "No")` on row 6 (South, 320). Result?
+*+ Yes || Right. Both conditions are true: 320 > 100 and the region is South.
+* No || Check both conditions: 320 > 100 and region = South are both true.
+* TRUE || IF returns the value you specify, "Yes", not TRUE.
+* #VALUE! || The formula is valid.
+--- quiz
+Why prefer IFNA over IFERROR around a lookup?
+* IFNA is faster || Speed isn't the reason.
+*+ IFNA only hides "not found", so real errors like #REF! still show || Right. You don't want to hide genuine mistakes.
+* IFERROR doesn't work with lookups || It works, but it hides too much.
+* IFNA returns TRUE/FALSE || It returns whatever value you give it.
+--- real: On the job
+Q: Sales want every rep marked "Bonus" if their quarterly sales are at least £50,000 **and** their customer rating is at least 4. How?
+```excel
+=IF(AND(B2>=50000, C2>=4), "Bonus", "No bonus")
+```
+I'd put the thresholds (50,000 and 4) in their own **input cells** and refer to them with absolute references, like `$H$1`. Then when the rule changes next quarter, sales can update one cell instead of every formula. I'd also check with a COUNTIF how many reps qualify, as a sense-check.
+--- flash
+Q: Structure of IF?
+A: `=IF(test, value_if_true, value_if_false)`
+Q: AND vs OR?
+A: AND = **all** conditions true. OR = **any** condition true.
+Q: Alternative to nested IFs (Excel 2019+)?
+A: `IFS(test1, result1, test2, result2, …, TRUE, else)`
+Q: In what order should IF thresholds go?
+A: From **highest to lowest** (when using >=), so the right test is reached first.
+Q: IFERROR vs IFNA?
+A: IFERROR catches **all** errors. IFNA catches only **#N/A** (not found).
+Q: How do you return a blank-looking cell?
+A: `""` (two double quotes with nothing between)
+
+=== excel-05 | COUNTIFS, SUMIFS and AVERAGEIFS | 7
+--- why: Summaries without a pivot table
+"How many North orders?" "Total laptop sales in Q1?" Conditional functions answer these straight in a cell, and they update instantly. They're how you build summary tables and KPI boxes that stay live when the data changes. Interviewers love them.
+--- ex: COUNTIF and SUMIF
+```excel
+=COUNTIF(C2:C7, "North")
+→ 3
+=SUMIF(C2:C7, "North", F2:F7)
+→ 1530
+=AVERAGEIF(E2:E7, "Laptop", F2:F7)
+→ 1175
+```
+Read it as: **check this range, for this condition, then add up or average this other range.**
+--- ex: Several conditions with -IFS
+```excel
+=COUNTIFS(C2:C7, "North", F2:F7, ">100")
+→ 2
+=SUMIFS(F2:F7, C2:C7, "North", F2:F7, ">100")
+→ 1500
+```
+Watch the argument order:
+- `SUMIF(criteria_range, criteria, sum_range)`: the sum range comes **last**
+- `SUMIFS(sum_range, criteria_range1, criteria1, …)`: the sum range comes **first**
+
+Use the **-IFS** versions all the time. They work with one condition or many, so you only need to remember one order.
+--- learn: Writing criteria
+| Criteria | Meaning |
+|---|---|
+| `"North"` | equals North (not case-sensitive) |
+| `">100"` | greater than 100 |
+| `"<>South"` | not South |
+| `"Lap*"` | starts with Lap (`*` = anything) |
+| `"?ouse"` | any one character, then "ouse" |
+| `">="&H1` | greater than or equal to the value in H1 |
+| `""` | blank |
+
+Operators go **inside the quotes**. To use a cell value, join it on with `&`.
+--- ex: Date ranges
+Total sales in February 2024, with the start date in H1 and the end date in H2:
+```excel
+=SUMIFS(F2:F7, B2:B7, ">="&H1, B2:B7, "<="&H2)
+→ 1450
+```
+(300 + 1150.) Putting the dates in cells means you can change the period without editing the formula.
+--- ex: Build a summary table
+Type the regions down column H, then put this in I2 and fill it down:
+```excel
+=SUMIFS($F$2:$F$7, $C$2:$C$7, H2)
+```
+| region | sales |
+|---|---|
+| North | 1530 |
+| South | 345 |
+| East | 1150 |
+
+The data ranges are **locked** with `$`, and `H2` moves down with each row. It's a live summary table without a pivot table.
+--- quiz
+What does `=COUNTIFS(E2:E7, "Mouse", C2:C7, "North")` return?
+* 2 || There are two Mouse orders, but only one is in the North.
+*+ 1 || Right. Only order 1006 (Ben, North, Mouse) meets both conditions.
+* 3 || There are three North orders, but only one is a Mouse.
+* 0 || Order 1006 matches both.
+--- quiz
+Which is correct to sum sales over the value in H1?
+* `=SUMIF(F2:F7, ">H1")` || Inside quotes, H1 is just the letters H1.
+*+ `=SUMIF(F2:F7, ">"&H1)` || Right. Join the operator to the cell value with &.
+* `=SUMIF(F2:F7, >H1)` || The operator must be inside quotes.
+* `=SUMIF(F2:F7, H1>)` || That isn't valid criteria syntax.
+--- real: Interview question
+Q: "Given a sales table, find total revenue for the North region in Q1, and explain your formula."
+```excel
+=SUMIFS(Sales[sales], Sales[region], "North",
+        Sales[date], ">="&DATE(2024,1,1),
+        Sales[date], "<="&DATE(2024,3,31))
+```
+`SUMIFS` adds up the sales column only for rows that meet **every** condition: region is North, and the date is between 1 January and 31 March. `DATE()` builds the dates so they aren't misread because of regional date formats. In a real model, the region and dates would sit in input cells so the formula can be reused.
+--- flash
+Q: What does SUMIF do?
+A: Adds up a range **only where a condition is met**.
+Q: Argument order of SUMIFS?
+A: `SUMIFS(sum_range, criteria_range1, criteria1, …)`: the **sum range comes first**.
+Q: How do you write "greater than the value in H1" as criteria?
+A: `">"&H1`
+Q: Wildcards in COUNTIF criteria?
+A: `*` = any number of characters. `?` = exactly one character.
+Q: Criteria for "not equal to South"?
+A: `"<>South"`
+Q: Are COUNTIF criteria case-sensitive?
+A: **No.** "north" matches "North".
+
+=== excel-06 | Lookups: VLOOKUP, XLOOKUP, INDEX/MATCH | 9
+--- why: The number one Excel interview question
+Data is spread across sheets: sales in one, rep details in another, prices in a third. **Lookups** pull matching information across, like a join in SQL. "Can you do a VLOOKUP?" is the classic Excel interview question. Knowing XLOOKUP and INDEX/MATCH as well shows you're past the basics.
+--- ex: The lookup table
+A second table, named `Reps`:
+
+| | J | K | L |
+|---|---|---|---|
+| **1** | rep | team | start_year |
+| **2** | Ana | Enterprise | 2019 |
+| **3** | Ben | SMB | 2021 |
+| **4** | Chi | Enterprise | 2022 |
+| **5** | Dee | SMB | 2020 |
+
+You want each sale's **team** next to it in the Sales table.
+--- ex: VLOOKUP
+`=VLOOKUP(lookup_value, table, column_number, FALSE)`
+```excel
+=VLOOKUP(D2, $J$2:$L$5, 2, FALSE)
+→ Enterprise
+```
+"Find D2 (Ana) in the **first column** of J2:L5, and return the value from the **2nd column** of that range."
+
+Always use **FALSE** (exact match) as the last argument. If you leave it out, Excel uses an **approximate match**, which returns wrong values with no warning when the data isn't sorted.
+--- warn: VLOOKUP's three weaknesses
+1. **It can only look right.** The value you're searching for must be in the **first** column of the range.
+2. **The column number is hard-coded.** Insert a column in the lookup table and `2` now points at the wrong data, again with no error.
+3. **It defaults to approximate match.** Forgetting `FALSE` is the classic beginner mistake.
+
+These are why XLOOKUP was introduced.
+--- ex: XLOOKUP (Excel 365 / 2021+)
+`=XLOOKUP(lookup_value, lookup_range, return_range, [if_not_found])`
+```excel
+=XLOOKUP(D2, $J$2:$J$5, $K$2:$K$5, "Not found")
+→ Enterprise
+```
+- It's an **exact match by default**.
+- It can return a column to the **left or right** of the lookup column.
+- Inserting columns doesn't break it, because you point at the return column directly.
+- It has a **built-in "not found" value**, so there's no need to wrap it in IFNA.
+--- ex: INDEX/MATCH: works in every version
+```excel
+=INDEX($K$2:$K$5, MATCH(D2, $J$2:$J$5, 0))
+→ Enterprise
+```
+- `MATCH(D2, J2:J5, 0)` finds the **position** of Ana in the list, which is 1. The 0 means exact match.
+- `INDEX(K2:K5, 1)` returns the **1st item** of the team column.
+
+It's as flexible as XLOOKUP and works in older Excel versions. Many experienced analysts still use it, so recognise it when you see it.
+--- warn: Why lookups return #N/A
+`#N/A` means "not found". Common causes:
+- **Extra spaces**: `"Ana "` ≠ `"Ana"`. Fix with `TRIM`.
+- **Number vs text**: `1001` (number) ≠ `"1001"` (text).
+- The value genuinely **isn't in the lookup table**.
+- **Range not locked**: when you dragged the formula down, the range moved past the data. Use `$` or a Table.
+
+Don't hide every #N/A with IFERROR. Find out why first. A missing match can be a real data quality issue.
+--- quiz
+Which VLOOKUP returns Chi's **start_year**?
+* `=VLOOKUP("Chi", J2:L5, 2, FALSE)` || Column 2 of the range is team.
+*+ `=VLOOKUP("Chi", J2:L5, 3, FALSE)` || Right. start_year is the 3rd column of J2:L5, giving 2022.
+* `=VLOOKUP("Chi", J2:L5, 3)` || Without FALSE it's an approximate match, which is risky.
+* `=VLOOKUP(J2:L5, "Chi", 3, FALSE)` || The arguments are in the wrong order.
+--- quiz
+You need to find a rep's name using their team. The team is to the **right** of the name. What works?
+* VLOOKUP || VLOOKUP can't return a column to the left of the lookup column.
+*+ XLOOKUP or INDEX/MATCH || Right. Both can look in any direction.
+* HLOOKUP || HLOOKUP looks across rows, not columns.
+* COUNTIF || COUNTIF counts matches. It doesn't return values.
+--- quiz
+What does the 0 in `MATCH(D2, J2:J5, 0)` mean?
+*+ Exact match || Right. 0 = exact. 1 or -1 are approximate matches on sorted data.
+* Start at row 0 || MATCH doesn't take a starting row.
+* Return 0 if not found || It returns #N/A if nothing is found.
+* Ignore blanks || That isn't what this argument does.
+--- real: Interview question
+Q: "What's the difference between VLOOKUP and XLOOKUP? Which would you use?"
+VLOOKUP searches the **first column** of a range and returns a value from a column number to the right. It can't look left, it breaks if columns are inserted, and it defaults to approximate match unless you add FALSE. **XLOOKUP** takes separate lookup and return ranges, so it can look left or right and doesn't break when columns are inserted. It's exact by default and has a built-in "if not found" option. I'd use XLOOKUP in modern Excel, and INDEX/MATCH if the file has to work in older versions. Either way, I check any #N/As for extra spaces or numbers stored as text.
+--- flash
+Q: VLOOKUP's four arguments?
+A: `VLOOKUP(lookup_value, table, column_number, FALSE)`
+Q: Why always use FALSE in VLOOKUP?
+A: For an **exact match**. Leaving it out uses an approximate match, which can return wrong values.
+Q: Main limitation of VLOOKUP?
+A: It can only search the **first column** and return values to the **right**.
+Q: XLOOKUP's arguments?
+A: `XLOOKUP(lookup_value, lookup_range, return_range, [if_not_found])`
+Q: What does INDEX/MATCH do?
+A: MATCH finds the **position**, and INDEX returns the item at that position. It works in any direction and in any Excel version.
+Q: Common reasons a lookup returns #N/A?
+A: **Extra spaces**, **number vs text** mismatch, value genuinely missing, or the range not locked with $.
+
+=== excel-07 | Text and date functions | 8
+--- why: Real data needs reshaping
+Names in capitals, codes with prefixes, full names that need splitting, dates stored as text… Text and date functions fix these across thousands of rows in seconds, and they're a common timed task in interviews.
+--- ex: Tidying text
+```excel
+=TRIM("  ana   silva ")
+→ ana silva
+=PROPER("ana silva")
+→ Ana Silva
+=UPPER("sw1a 1aa")
+→ SW1A 1AA
+=LOWER("Ana@Mail.COM")
+→ ana@mail.com
+=LEN("Laptop")
+→ 6
+```
+`TRIM` removes spaces at the start and end, **and** squeezes repeated spaces in the middle down to one. You can nest them: `=PROPER(TRIM(A2))`.
+--- ex: Cutting text apart
+```excel
+=LEFT("INV-2024-0042", 3)
+→ INV
+=RIGHT("INV-2024-0042", 4)
+→ 0042
+=MID("INV-2024-0042", 5, 4)
+→ 2024
+=FIND("-", "INV-2024-0042")
+→ 4
+```
+`MID(text, start, length)` takes characters from the middle. `FIND` gives the position of a character, so you can cut text at a changing position: `=LEFT(A2, FIND(" ", A2)-1)` returns the first name.
+
+For quick one-off splits, **Data → Text to Columns** splits a column at a delimiter, like a space or comma.
+--- ex: Joining text
+```excel
+=A2&" "&B2
+→ Ana Silva
+=CONCAT(A2, " ", B2)
+→ Ana Silva
+=TEXTJOIN(", ", TRUE, A2:A5)
+→ Ana, Ben, Chi, Dee
+=TEXT(F2, "£#,##0")
+→ £1,200
+=TEXT(B2, "mmm yyyy")
+→ Jan 2024
+```
+`TEXTJOIN(separator, ignore_blanks, range)` joins a whole range together. `TEXT` formats a number or date **as text**. That's great for labels, but the result can't be used in maths any more.
+--- learn: Dates are numbers
+Excel stores a date as the **number of days since 1 January 1900**. So 05/01/2024 is really **45296**, formatted to look like a date. That's why date maths works:
+```excel
+=B3-B2
+→ 4
+=TODAY()-B2
+```
+The first gives the days between two dates. The second gives a date's age in days. If a "date" won't calculate, it's probably **text**. Convert it with `DATEVALUE` or Text to Columns.
+--- ex: Date functions
+```excel
+=YEAR(B2)
+→ 2024
+=MONTH(B2)
+→ 1
+=DATE(2024, 3, 31)
+→ 31/03/2024
+=EOMONTH(B2, 0)
+→ 31/01/2024
+=EOMONTH(B2, -1)+1
+→ 01/01/2024
+=NETWORKDAYS(B2, B3)
+→ 3
+=WEEKDAY(B2, 2)
+→ 5
+```
+- `EOMONTH(date, 0)` gives the **end of that month**, which is perfect for grouping by month.
+- `NETWORKDAYS` counts **working days** (Monday to Friday) between two dates, including both. Fri 5 Jan to Tue 9 Jan is 3 working days.
+- `WEEKDAY(date, 2)` numbers Monday as 1, so 5 is a Friday.
+--- warn: UK vs US dates
+`05/01/2024` is **5 January** in the UK and **May 1st** in the US. A CSV from a US system can silently swap the day and month, and dates after the 12th won't convert at all, so they stay as text. Check a few dates against the source, and use `DATE(year, month, day)` in formulas, which works the same everywhere.
+--- quiz
+`=MID("UK-LON-0042", 4, 3)` returns?
+* UK- || That's LEFT(…, 3).
+*+ LON || Right. It starts at character 4 and takes 3 characters.
+* 004 || That would start at character 8.
+* -LO || Character 4 is L, not the dash.
+--- quiz
+A date cell is left-aligned and `=B2+1` gives #VALUE!. What's wrong?
+*+ The date is stored as text || Right. Real dates are numbers and sit on the right. Convert it with DATEVALUE or Text to Columns.
+* You can't add to dates || Date + 1 gives the next day.
+* The column is too narrow || That would show ####, not #VALUE!.
+* It needs the TODAY function || TODAY isn't involved.
+--- real: On the job
+Q: A column has full names like "SMITH, john" and you need "John Smith". How?
+I'd split at the comma: the surname is `LEFT(A2, FIND(",", A2)-1)`, and the first name is `TRIM(MID(A2, FIND(",", A2)+1, 100))`. Then I'd join them as `PROPER(first & " " & surname)`. For one-off jobs, **Flash Fill** is faster: type the result for the first two rows and press **Ctrl+E** (Mac: **Data → Flash Fill**), and Excel copies the pattern. I'd spot-check names like "O'Brien" or "McDonald", where PROPER can get the capitals wrong.
+--- flash
+Q: What does TRIM remove?
+A: Spaces at the **start/end**, and extra spaces between words (leaving one).
+Q: LEFT, RIGHT, MID?
+A: Take characters from the **start**, the **end**, or from a **position in the middle** (`MID(text, start, length)`).
+Q: How does Excel store dates?
+A: As **numbers**: days since 1 January 1900.
+Q: Function for the last day of a month?
+A: `EOMONTH(date, 0)`
+Q: How do you count working days between two dates?
+A: `NETWORKDAYS(start, end)`
+Q: What does `TEXT(F2, "£#,##0")` return?
+A: The number formatted as **text**, e.g. £1,200. You can't do maths with it after.
+Q: Shortcut for Flash Fill?
+A: **Ctrl+E** on Windows (Mac: Data → Flash Fill)

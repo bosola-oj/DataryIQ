@@ -1,0 +1,524 @@
+=== excel-08 | Sorting and filtering | 6
+--- why: See only what matters
+A 20,000-row export is useless until you can find the top 10 customers or just last month's returns. Sorting and filtering are how you explore data in Excel, and with the newer dynamic functions you can build filtered views that update themselves.
+--- ex: Sorting
+- **Quick sort**: click a cell in the column, then **Data → A→Z** or **Z→A**.
+- **Multi-level sort**: **Data → Sort**, then **Add Level**. For example, sort by region A→Z, then by sales largest to smallest within each region.
+- **Custom order**: in the Sort dialog, choose **Order → Custom List** to sort things like Low, Medium, High or months in calendar order rather than alphabetically.
+--- warn: Sort the whole table, not one column
+If you select **just one column** and sort it, Excel may ask whether to "expand the selection". Choose **Continue with the current selection** and that column is reordered **on its own**. Every row is now mismatched, with sales attached to the wrong reps. Click a single cell inside the data (or use a Table) and Excel sorts whole rows together. If it does go wrong, **Undo (Ctrl+Z) straight away**.
+--- ex: Filters
+Turn filters on with **Data → Filter** (Ctrl+Shift+L; Mac: Cmd+Shift+F), or use a Table, which has them built in.
+- Tick or untick values in the dropdown.
+- **Number Filters**: Greater Than, Top 10, Above Average…
+- **Text Filters**: Contains, Begins With…
+- **Date Filters**: This Month, Last Quarter…
+
+Filters **hide** rows, they don't delete them. A funnel icon on the header shows a filter is active, so check for it before trusting any totals you can see.
+--- warn: SUM includes hidden rows
+After filtering, `=SUM(F2:F500)` still adds up **every** row, including the hidden ones. To total only what's visible:
+```excel
+=SUBTOTAL(109, F2:F500)
+=AGGREGATE(9, 5, F2:F500)
+```
+Both ignore hidden rows. A Table's **Total Row** (Table Design → Total Row) uses SUBTOTAL automatically.
+--- ex: Advanced Filter
+**Data → Advanced** filters using a **criteria range** you type on the sheet. It copies the matching rows to another location:
+
+| region | sales |
+|---|---|
+| North | >500 |
+| South | >300 |
+
+Criteria on the **same row** are combined with AND. Criteria on **different rows** are combined with OR. So this means "North and over 500, **or** South and over 300".
+--- ex: Dynamic filters [beyond]
+Excel 365 can filter and sort with formulas that **spill** results into the cells below:
+```excel
+=UNIQUE(C2:C7)
+→ North, South, East
+=FILTER(A2:F7, F2:F7>300)
+→ rows 1001, 1004, 1005
+=SORT(FILTER(A2:F7, F2:F7>300), 6, -1)
+```
+The last one sorts those rows by column 6 (sales), largest first. Unlike manual filters, these update automatically when the data changes. They're great for dashboards and "top N" lists.
+--- quiz
+You filter to the North region and `=SUM(F2:F7)` still shows 3025. Why?
+* The filter didn't work || The filter worked. SUM just ignores filters.
+*+ SUM includes hidden rows, so use SUBTOTAL(109, …) for visible rows only || Right. SUBTOTAL or AGGREGATE with option 5 ignores hidden rows.
+* You need to refresh || Normal formulas don't need a refresh.
+* The data is text || Then the total would be lower, not unchanged.
+--- quiz
+In Advanced Filter, criteria on **different rows** mean…
+* AND || Criteria on the same row are AND.
+*+ OR || Right. Each row of criteria is an alternative.
+* NOT || There's no NOT layout.
+* They're ignored || Every row is used.
+--- real: On the job
+Q: "Send me the top 10 customers by revenue this quarter." How would you do it quickly in Excel?
+I'd filter the data to this quarter with a date filter, then build a quick **pivot table** with customers in rows and the sum of revenue in values. Then I'd sort it largest to smallest and use **Value Filters → Top 10**. In Excel 365 I might instead use `=TAKE(SORT(...), 10)` so it updates automatically. Either way, I'd check that the quarter's total matches the overall figure, so I know nothing was filtered out by mistake.
+--- flash
+Q: How do you sort by two columns?
+A: **Data → Sort → Add Level** (e.g. region, then sales).
+Q: Shortcut to turn filters on and off?
+A: **Ctrl+Shift+L** (Windows) / **Cmd+Shift+F** (Mac).
+Q: How do you sum only the visible (filtered) rows?
+A: `=SUBTOTAL(109, range)` or `=AGGREGATE(9, 5, range)`
+Q: Advanced Filter: same row vs different rows?
+A: Same row = **AND**. Different rows = **OR**.
+Q: What does `=UNIQUE(range)` do?
+A: Returns a **list of distinct values** that spills into the cells below (Excel 365).
+Q: What's the danger when sorting a single selected column?
+A: Only that column is reordered, so **rows become mismatched**.
+
+=== excel-09 | Data quality and validation | 7
+--- why: Bad data in, bad decisions out
+Poor data quality costs organisations a lot of money through wrong decisions, wasted marketing and compliance failures. As an analyst, you're often the first person to notice it. Being able to name **what kind** of problem you've found, and stop it happening again, is a skill employers value.
+--- learn: Six dimensions of data quality
+From the DAMA data management framework:
+1. **Validity**: is it in the right format, type and range? (No age of 250.)
+2. **Accuracy**: does it reflect reality? (Is the address actually correct?)
+3. **Completeness**: is anything missing that should be there?
+4. **Consistency**: is it recorded the same way everywhere? ("UK" vs "United Kingdom")
+5. **Uniqueness**: are there duplicates? (The same customer entered four times.)
+6. **Timeliness**: is it up to date enough for the decision?
+--- ex: Spot the dimension
+| Problem found | Dimension |
+|---|---|
+| Phone numbers with letters in them | Validity |
+| Customer listed as living at an old address | Accuracy |
+| 30% of emails are blank | Completeness |
+| "Male", "M" and "male" in one column | Consistency |
+| Same order ID twice | Uniqueness |
+| Stock levels from last month used today | Timeliness |
+--- learn: Data dictionaries
+A **data dictionary** documents the rules for each column. For example:
+- **Column name**: `gender`
+- **Definition**: the employee's self-reported gender
+- **Data type**: text
+- **Allowed values**: "Female", "Male", "Prefer not to say"
+- **Mandatory?**: yes
+
+If you're given data with no documentation, **reverse-engineer** one. Sort and filter each column to find its min and max values and the categories it uses. It's the yardstick you clean against.
+--- ex: Data Validation: stop errors at entry
+**Data → Data Validation** controls what can be typed into a cell:
+- **List**: a dropdown of allowed values, e.g. `North,South,East,West`
+- **Whole number / Decimal**: between a minimum and a maximum
+- **Date**: within a range
+- **Text length**: e.g. exactly 11 characters for a phone number
+- **Input Message / Error Alert** tabs: guide people and block bad entries
+
+**Data validity** asks whether the data obeys the rules. **Data validation** is the tool that enforces those rules at entry.
+--- warn: Validation doesn't check existing data
+Data Validation only checks **new** entries. It doesn't flag bad values that are already there, and pasted values can get round it. After setting it up, use **Data → Data Validation → Circle Invalid Data** to highlight existing values that break the rules.
+--- quiz
+A "country" column contains "UK", "U.K." and "United Kingdom". Which dimension is affected?
+* Completeness || Nothing is missing.
+*+ Consistency || Right. The same thing is recorded in different ways.
+* Timeliness || This isn't about how current the data is.
+* Uniqueness || Uniqueness is about duplicate records.
+--- quiz
+What does a data dictionary contain?
+* The data itself || It describes the data, it doesn't hold it.
+*+ Each column's definition, type, allowed values and whether it's mandatory || Right. It's the rulebook for the data.
+* A list of formulas || That's not its purpose.
+* Pivot tables || Pivot tables are an analysis tool.
+--- real: Interview question
+Q: "How do you assess the quality of a data set you've just been given?"
+I check it against the six dimensions. **Validity**: are types, formats and ranges right? **Completeness**: what percentage is blank in each column? **Uniqueness**: are there duplicate IDs? **Consistency**: are categories spelled the same way? **Accuracy**: do the totals reconcile with a trusted source? **Timeliness**: how recent is it? If there's no data dictionary I build one as I go, and I log every issue I find and how I fixed it, so the cleaning can be repeated and checked.
+--- flash
+Q: The six dimensions of data quality?
+A: **Validity, Accuracy, Completeness, Consistency, Uniqueness, Timeliness.**
+Q: What is a data dictionary?
+A: Documentation of each column's **definition, type, allowed values** and whether it's **mandatory**.
+Q: Validity vs validation?
+A: **Validity** = does data obey the rules. **Validation** = the tool that enforces rules at entry.
+Q: How do you add a dropdown list to cells?
+A: **Data → Data Validation → Allow: List**
+Q: How do you find existing values that break validation rules?
+A: **Data Validation → Circle Invalid Data**
+Q: "M", "Male" and "male" in one column breaks which dimension?
+A: **Consistency**
+
+=== excel-10 | Cleaning data in Excel | 8
+--- why: Most of the job
+Analysts spend most of their time preparing data. A clear, repeatable cleaning routine is what separates trustworthy analysis from numbers nobody believes. Interview tasks often hand you a deliberately messy sheet to see how you'd approach it.
+--- learn: Golden rules
+1. **Never edit the raw data.** Keep the original tab or file untouched and work on a copy.
+2. **Work in helper columns**, e.g. `=TRIM(A2)` next to the original. Check them, then **Paste Values** over the original and delete the helper.
+3. **Log every change**: what you changed, why, and how many rows were affected.
+4. **Test on a small extract** before applying a change to everything.
+--- learn: Excel error codes
+| Error | Means |
+|---|---|
+| `#DIV/0!` | dividing by zero or by a blank |
+| `#N/A` | value not found (lookups) |
+| `#VALUE!` | wrong type, e.g. text in maths |
+| `#REF!` | the formula points to a deleted cell |
+| `#NAME?` | misspelt function or range name |
+| `#NULL!` | a missing separator between references |
+| `#####` | the column is too narrow (not really an error) |
+
+To find them all: **Home → Find & Select → Go To Special → Formulas → Errors**.
+--- ex: The cleaning toolkit
+- **Spaces**: `=TRIM(A2)`
+- **Capitals**: `=PROPER(A2)`, `=UPPER(A2)`, `=LOWER(A2)`
+- **Unwanted characters**: **Find & Replace** (Ctrl+H). To find a literal `*` or `?`, type `~*` or `~?`. To find line breaks, type **Ctrl+J** in the Find box.
+- **Numbers stored as text**: **Data → Text to Columns → Finish**
+- **Split columns**: **Text to Columns** with a delimiter
+- **Duplicates**: **Data → Remove Duplicates**, choosing which columns define a duplicate
+- **Highlight problems**: **Conditional Formatting → Highlight Cell Rules → Duplicate Values**, or a rule that formats errors
+--- ex: Filling blanks in one go
+1. Select the column.
+2. **Go To Special → Blanks**. Every empty cell is now selected.
+3. Type the value (or a formula like `=A2`, meaning "the cell above") and press **Ctrl+Enter** to fill them all at once.
+--- warn: Blanks vs #N/A vs 0
+The course suggested filling blanks with `#N/A`. Understand the trade-off:
+- `#N/A` **breaks** `SUM` and `AVERAGE` (they return #N/A), so you then need `AGGREGATE` or `IFNA`. But charts skip #N/A points, which is useful for line charts.
+- Leaving cells **blank** means `SUM`, `AVERAGE` and `COUNT` simply ignore them.
+- Filling with **0** pulls averages down, which is wrong if the value is actually unknown.
+
+Only use 0 when zero is genuinely true, for example "no sales that day".
+--- ex: Remove duplicates safely
+1. **Copy the sheet** first.
+2. Highlight duplicates with **Conditional Formatting → Duplicate Values** and look at them. Are they true duplicates, or two different people called John Smith?
+3. **Data → Remove Duplicates** and tick **only the columns that define a duplicate**, e.g. just `order_id`.
+4. Note how many were removed. Excel tells you, so record it in your log.
+
+To flag duplicates with a formula instead: `=COUNTIF($A$2:$A$500, A2)>1` returns TRUE for repeated values.
+--- learn: Power Query [beyond]
+For cleaning you'll **repeat** (for example, the same export every week), use **Data → Get Data → Power Query**. Each step (trim, split, change type, remove duplicates, merge tables) is **recorded**, and next week you press **Refresh** and every step runs again on the new file. It's Excel's built-in ETL tool, and it's increasingly expected in analyst roles. Power BI uses the same tool.
+--- quiz
+A formula shows `#REF!`. What's the most likely cause?
+* Dividing by zero || That's #DIV/0!.
+*+ A cell or column it referred to was deleted || Right. The reference no longer exists.
+* A lookup found nothing || That's #N/A.
+* Text used in maths || That's #VALUE!.
+--- quiz
+Monthly sales has blanks for months when the shop was closed. What should go in those cells to get a correct average sales per open month?
+* 0 || Zeros would drag the average down with months that weren't trading.
+*+ Leave them blank || Right. AVERAGE ignores blank cells, so only open months count.
+* #N/A || That makes AVERAGE return #N/A unless you use AGGREGATE.
+* The word "closed" || Text is ignored, but it's messier, and a later VALUE conversion would fail.
+--- real: Interview question
+Q: "You're given a messy spreadsheet of customer data. Walk me through how you'd clean it."
+First I make a **copy** and keep the raw data untouched. I build or check a **data dictionary**, then work through the quality dimensions. I **TRIM** and fix the **capitalisation** of text, convert **numbers and dates stored as text**, standardise categories with Find & Replace or a lookup table, and handle **blanks** depending on what they mean. I **remove duplicates** on the key column after checking them, and look at **outliers** with sorting or quartiles. I log each step with row counts, and if the job will repeat, I'd build it in **Power Query** so it's one click next time.
+--- flash
+Q: What does `#VALUE!` mean?
+A: The wrong data type is in a calculation, e.g. **text in maths**.
+Q: What does `#REF!` mean?
+A: The formula points to a **cell that no longer exists** (it was deleted).
+Q: How do you select all blank cells in a range?
+A: **Go To Special → Blanks** (then type a value and press Ctrl+Enter to fill them).
+Q: How do you find a literal `*` with Find & Replace?
+A: Search for **~***
+Q: Why keep raw data untouched?
+A: So you can **go back**, **check** your cleaning, and **repeat** it.
+Q: Blank vs 0 for unknown values?
+A: Leave **blank**. A 0 claims a real zero and drags averages down.
+Q: Excel tool for repeatable cleaning steps?
+A: **Power Query** (Data → Get Data)
+
+=== excel-11 | Descriptive statistics in Excel | 8
+--- why: Summarise before you conclude
+Before any chart or recommendation, you need to know what's typical, how much it varies, and what looks odd. Descriptive statistics answer those questions in a few formulas. Choosing the right one, like median vs mean, can change the whole story.
+--- ex: Our example: delivery times (minutes)
+12, 15, 18, 20, 22, 25, 28, 30, 60 (in A2:A10)
+```excel
+=AVERAGE(A2:A10)
+→ 25.56
+=MEDIAN(A2:A10)
+→ 22
+=MODE.SNGL(A2:A10)
+→ #N/A
+=MIN(A2:A10)
+→ 12
+=MAX(A2:A10)
+→ 60
+```
+There's no mode because every value appears once. One slow 60-minute delivery pulls the **mean** above the **median**.
+--- learn: Mean, median or mode?
+| Data | Mean | Median | Mode |
+|---|---|---|---|
+| Numbers, roughly symmetric | ✓ | ✓ | rarely |
+| Numbers, skewed (pay, prices) | misleading | ✓ | rarely |
+| Ordered categories (ratings 1–5) | careful | ✓ | ✓ |
+| Unordered categories (colour, region) | ✗ | ✗ | ✓ |
+
+If the **mean is much higher than the median**, a few large values are pulling it up. The data is **right-skewed**, so report the median.
+--- ex: Spread: quartiles and IQR
+```excel
+=QUARTILE.INC(A2:A10, 1)
+→ 18
+=QUARTILE.INC(A2:A10, 3)
+→ 28
+=QUARTILE.INC(A2:A10,3)-QUARTILE.INC(A2:A10,1)
+→ 10
+```
+The **IQR** (interquartile range) is the spread of the **middle 50%**, so outliers don't affect it. The older `QUARTILE` works the same as `QUARTILE.INC`. `QUARTILE.EXC` uses a slightly different method (here it gives 16.5 and 29), so state which one you used.
+--- ex: Spot outliers with fences
+```excel
+Lower fence: =Q1 - 1.5*IQR
+→ 3
+Upper fence: =Q3 + 1.5*IQR
+→ 43
+```
+Anything below 3 or above 43 is an outlier, so the **60-minute** delivery is flagged. Flag every row with:
+```excel
+=OR(A2<$D$4, A2>$D$5)
+```
+(with the fences in D4 and D5). Then **investigate**: was it a recording error, or a real problem like a breakdown? Don't delete it automatically.
+--- learn: Standard deviation: sample or population?
+- `STDEV.S` (**sample**): use this when your data is a **sample** of a bigger group. It divides by n − 1. It's the usual choice.
+- `STDEV.P` (**population**): use this only when you have **every** value there is.
+
+```excel
+=STDEV.S(A2:A10)
+→ 14.18
+=STDEV.P(A2:A10)
+→ 13.37
+```
+`VAR.S` and `VAR.P` are the matching **variances** (standard deviation squared).
+--- ex: Quick summary of everything [beyond]
+**Data → Data Analysis → Descriptive Statistics** (you may need to switch on the free **Analysis ToolPak** add-in first) produces the mean, median, mode, standard deviation, variance, range, skewness, kurtosis, min, max and count in one table. Use it for a quick first look, then build your own formulas for anything you'll present.
+--- quiz
+House prices: mean £420k, median £310k. Which better describes a typical house?
+* The mean || A few very expensive houses inflate the mean.
+*+ The median || Right. The data is right-skewed, so the median reflects a typical house.
+* The mode || With prices, almost every value is unique.
+* Either, they're the same || They're clearly different here.
+--- quiz
+Q1 = 40, Q3 = 60. Which value is an outlier by the 1.5×IQR rule?
+* 15 || The lower fence is 40 − 30 = 10, so 15 is fine.
+* 85 || The upper fence is 60 + 30 = 90, so 85 is fine.
+*+ 95 || Right. It's above the upper fence of 90.
+* 50 || That's right in the middle.
+--- quiz
+You survey 200 of your 5,000 customers. Which standard deviation function?
+*+ STDEV.S || Right. It's a sample of the population.
+* STDEV.P || That's only for when you have all 5,000.
+* VAR.P || That's a variance, and for a whole population.
+* AVERAGE || That measures the centre, not the spread.
+--- real: Interview question
+Q: "When would you use the median instead of the mean?"
+When the data is **skewed** or has **outliers**, for example salaries, house prices, order values or delivery times. A handful of extreme values pull the mean towards them, so it no longer represents a typical case, while the median is the middle value and barely moves. A quick check: if the mean and median are far apart, the data is skewed. I'd usually report the median with the IQR, and mention the mean if the audience expects it.
+--- flash
+Q: Excel functions for mean, median and mode?
+A: `AVERAGE`, `MEDIAN`, `MODE.SNGL`
+Q: How do you calculate the IQR in Excel?
+A: `=QUARTILE.INC(r,3) - QUARTILE.INC(r,1)`
+Q: The outlier fences formula?
+A: Below **Q1 − 1.5×IQR** or above **Q3 + 1.5×IQR**.
+Q: STDEV.S vs STDEV.P?
+A: **.S** for a **sample** (divides by n−1, the usual choice). **.P** for the **whole population**.
+Q: Mean much higher than median means…?
+A: **Right-skewed** data, pulled up by large values.
+Q: Best average for categories like region?
+A: The **mode** (most common value).
+
+=== excel-12 | Pivot tables | 8
+--- why: Summaries in seconds
+"Sales by region by month, as a percentage of the total." Writing that with formulas takes a while, but a pivot table builds it in seconds by dragging fields around. Pivot tables are the most-used analysis feature in Excel, and almost every Excel interview task includes one.
+--- ex: Build one
+1. Click inside your data (ideally a **Table**).
+2. **Insert → PivotTable → New Worksheet → OK**.
+3. Drag fields into the four boxes:
+- **Rows**: the categories down the side, e.g. region
+- **Columns**: the categories across the top, e.g. month
+- **Values**: the numbers to summarise, e.g. sales
+- **Filters**: a filter for the whole table, e.g. product
+--- ex: Sales by region
+Region in Rows, sales in Values:
+
+| Row Labels | Sum of sales |
+|---|---|
+| East | 1150 |
+| North | 1530 |
+| South | 345 |
+| **Grand Total** | **3025** |
+
+That's the same answer the three SUMIFS formulas gave, in about four clicks.
+--- ex: Change the calculation
+Click the field in **Values** → **Value Field Settings**:
+- **Summarize Values By**: Sum, Count, Average, Max, Min…
+- **Show Values As**: **% of Grand Total**, % of Column Total, Difference From, Running Total In…
+
+With % of Grand Total, North becomes **50.6%**, East **38.0%** and South **11.4%**. Drag sales into Values **twice** to show the amount and the % side by side.
+--- ex: Group, sort and refresh
+- **Group dates**: right-click a date in the pivot → **Group** → Months, Quarters, Years.
+- **Sort**: right-click a value → **Sort → Largest to Smallest**.
+- **Top N**: Row Labels dropdown → **Value Filters → Top 10**.
+- **Slicers**: **PivotTable Analyze → Insert Slicer** adds clickable filter buttons, which are great for dashboards.
+- **Refresh**: when the source data changes, right-click → **Refresh**. **Pivot tables don't update by themselves.**
+--- warn: Count vs Sum surprises
+If a numbers column contains **any text or blanks**, Excel may default the pivot to **Count** instead of **Sum**. Always check what the Values field says ("Count of sales" vs "Sum of sales"). Also, if your source isn't a Table, new rows added below the original range **won't be included** when you refresh. That's another reason to use Tables.
+--- ex: Calculated fields [beyond]
+**PivotTable Analyze → Fields, Items & Sets → Calculated Field** adds a new measure from existing fields, for example `= profit / sales` for margin. It calculates on the **totals**, not row by row, which is usually right for ratios.
+--- quiz
+You added 200 new rows below your data and refreshed the pivot, but the totals didn't change. Why?
+* Pivot tables can't be refreshed || They can: right-click → Refresh.
+*+ The pivot's source range didn't include the new rows, so use a Table as the source || Right. A Table grows automatically. A fixed range doesn't.
+* The new rows are hidden || Hidden rows are still included in pivots.
+* You need to rebuild the pivot from scratch || Changing the data source or using a Table fixes it.
+--- quiz
+How do you show each region's share of total sales?
+* Add a COUNT || That counts rows, not shares.
+*+ Value Field Settings → Show Values As → % of Grand Total || Right. North shows 50.6%.
+* Sort descending || That changes the order, not the values.
+* Insert a slicer || Slicers filter. They don't calculate shares.
+--- real: Interview question
+Q: "You're given a sales data set. Show me revenue by region and quarter, and the top 3 products."
+I'd convert the data to a **Table** and insert a **pivot table**: region in Rows, date in Columns grouped into **Quarters**, revenue in Values as Sum. I'd add **% of Grand Total** as a second value so the shares are clear. For products, a second pivot with product in Rows, sorted largest to smallest, with **Value Filters → Top 10** set to 3. Then I'd sense-check the grand total against `=SUM` of the revenue column, and mention that pivots need refreshing when the data changes.
+--- flash
+Q: The four areas of a pivot table?
+A: **Rows, Columns, Values, Filters.**
+Q: How do you change Sum to Average in a pivot?
+A: **Value Field Settings → Summarize Values By**
+Q: How do you show percentages of the total?
+A: **Value Field Settings → Show Values As → % of Grand Total**
+Q: How do you group dates into months or quarters?
+A: Right-click a date in the pivot → **Group**
+Q: Do pivot tables update automatically?
+A: **No.** Right-click → **Refresh** (and use a Table so new rows are included).
+Q: What are slicers?
+A: **Clickable filter buttons** for pivot tables and charts.
+Q: Why might a pivot show "Count of sales"?
+A: The column contains **text or blanks**, so Excel defaults to Count.
+
+=== excel-13 | Charts that tell the truth | 8
+--- why: A good chart lands the point
+Stakeholders remember a picture far more easily than a table. A well-chosen chart makes the insight obvious in seconds. A poorly chosen one confuses people or, worse, misleads them. Charts are also how your work gets judged in presentations and portfolio pieces.
+--- learn: Exploratory vs explanatory
+- **Exploratory** charts are for **you**: quick, rough charts to find patterns while you analyse.
+- **Explanatory** charts are for **your audience**: polished, one clear message, with the rest stripped away.
+
+Most charts you make are exploratory. The few you present should be explanatory, with a title that **states the finding**: "North drives half of all sales", not "Sales by region".
+--- learn: Choosing the chart
+| You want to show… | Use |
+|---|---|
+| Compare categories | **Bar** (horizontal) or column |
+| Change over time | **Line** |
+| Parts of a whole (2–3 parts) | Stacked bar (pie only if very few parts) |
+| Relationship between two numbers | **Scatter** |
+| Distribution of one number | **Histogram** or **box plot** |
+| Exact values | A **table** |
+
+In Excel: select the data → **Insert** → choose the chart. **Recommended Charts** is a reasonable starting point.
+--- learn: Design principles
+- **Start bar and column charts at zero**, or the differences look bigger than they are.
+- **Declutter**: remove gridlines, borders, 3D effects and legends you don't need.
+- **Label directly**: put the values or series names on the chart, rather than relying on a legend.
+- **Use colour on purpose**: grey for everything else, one highlight colour for the point you're making.
+- **Sort bars** largest to smallest, unless the categories have a natural order like months.
+--- learn: Preattentive attributes
+Some visual differences are noticed **before** we consciously read anything: **colour**, **size**, **position**, **length**, **bold** and **enclosure**. Use them to pull the eye straight to the message. For example, make one bar purple and the rest grey, and everyone looks at that bar first.
+
+If you highlight everything, nothing stands out. Keep it to one or two highlights.
+--- warn: Charts that mislead
+- A **truncated y-axis** on a bar chart (starting at 90 instead of 0) makes a 2% difference look huge.
+- **3D and pie charts** distort how big each slice looks. People are bad at comparing angles.
+- **Two y-axes** can suggest a relationship that isn't there.
+- **Cherry-picked time ranges** hide the real trend.
+
+Misleading charts damage trust, even when it's accidental.
+--- ex: Histograms and box plots in Excel
+- **Histogram**: select the numbers → **Insert → Statistic chart → Histogram**. Right-click the axis to set the **bin width**.
+- **Box & Whisker**: same menu. It shows the median, quartiles and outlier dots, so it's the IQR rule drawn as a picture.
+
+Use them to check the **shape** of the data (symmetric, skewed, two peaks) before choosing an average.
+--- quiz
+You want to show monthly revenue over two years. Which chart?
+* Pie || Pie charts show parts of a whole, not change over time.
+*+ Line chart || Right. Lines are best for trends over time.
+* Scatter || Scatter shows the relationship between two numeric variables.
+* Histogram || A histogram shows the distribution of one variable.
+--- quiz
+A bar chart's y-axis starts at 95, and one bar looks twice as tall as another. What's the problem?
+*+ A truncated axis exaggerates the difference, so bar charts should start at 0 || Right. Bar length should be proportional to the value.
+* It needs 3D || 3D distorts things further.
+* It needs more colours || Colour won't fix the scale.
+* Nothing, it's fine || It misleads the reader.
+--- real: On the job
+Q: Your manager says "make this chart better" about a cluttered 3D pie with 9 slices. What do you do?
+I'd replace it with a **horizontal bar chart sorted largest to smallest**, because people compare lengths much more accurately than angles, and 9 slices is far too many for a pie. I'd remove the 3D, gridlines and legend, label the bars directly, colour the bar that matters in a highlight colour with the rest in grey, and change the title to the finding, e.g. "Three products make up 70% of revenue".
+--- flash
+Q: Best chart for change over time?
+A: A **line chart**.
+Q: Best chart to compare categories?
+A: A **bar chart** (sorted, starting at zero).
+Q: Exploratory vs explanatory charts?
+A: **Exploratory** = to find patterns yourself. **Explanatory** = polished, with one message for an audience.
+Q: What are preattentive attributes?
+A: Visual cues noticed instantly: **colour, size, position, length, bold, enclosure**.
+Q: Why should bar charts start at zero?
+A: Bar **length** represents value, so a cut-off axis exaggerates differences.
+Q: Chart for the distribution of one variable?
+A: A **histogram** or **box plot**.
+Q: What makes a good chart title?
+A: One that states the **finding**, not just the topic.
+
+=== excel-14 | Excel like a pro | 6
+--- why: Speed signals skill
+In timed interview tasks and busy jobs, keyboard fluency and good structure show immediately. A well-built workbook (clear inputs, consistent formulas, no hard-coded numbers) is also one your colleagues can trust and reuse.
+--- learn: Shortcuts worth learning
+| Action | Windows | Mac |
+|---|---|---|
+| Jump to the edge of the data | Ctrl+Arrow | Cmd+Arrow |
+| Select to the edge | Ctrl+Shift+Arrow | Cmd+Shift+Arrow |
+| Make a Table | Ctrl+T | Ctrl+T |
+| Toggle filters | Ctrl+Shift+L | Cmd+Shift+F |
+| Lock reference ($) | F4 | Cmd+T |
+| AutoSum | Alt+= | Cmd+Shift+T |
+| Paste Special (values) | Ctrl+Alt+V | Ctrl+Cmd+V |
+| Fill down | Ctrl+D | Cmd+D |
+| Flash Fill | Ctrl+E | Data → Flash Fill |
+| Find & Replace | Ctrl+H | Ctrl+H |
+--- learn: Build workbooks people trust
+- **Separate inputs, calculations and outputs**: an Inputs tab (rates, dates, targets), a Data tab, and a Summary tab.
+- **No hard-coded numbers** inside formulas: `=F2*$B$1`, not `=F2*1.2`. Label the input cell "VAT rate".
+- **Consistent formulas** down each column, with no one-off overrides hidden in the middle.
+- **Colour code**: blue text for inputs, black for formulas. That's a common finance convention.
+- Add a **README/notes tab**: source, date, owner, and what each tab does.
+--- ex: Conditional formatting for insight
+**Home → Conditional Formatting**:
+- **Highlight Cell Rules**: greater than, text contains, duplicates
+- **Top/Bottom Rules**: top 10, above average
+- **Data Bars / Color Scales**: an instant visual heatmap in the cells
+- **New Rule → Use a formula**: e.g. `=$F2>1000` highlights the **whole row** for large orders (the `$` locks the column)
+--- ex: What-if tools [beyond]
+- **Goal Seek** (Data → What-If Analysis): "what price gives us £10k profit?" Excel works backwards to the input.
+- **Scenario Manager**: save best, expected and worst-case input sets and compare them.
+- **Data Tables**: see how an output changes across a range of inputs, like price × volume.
+--- learn: Excel vs SQL vs Python
+- **Excel**: quick analysis, small to medium data (under about 1 million rows), sharing with non-technical stakeholders, financial models.
+- **SQL**: pulling and combining data from databases, very large data, repeatable extracts.
+- **Python/R**: automated, repeatable pipelines, advanced statistics and machine learning, large or messy data.
+
+A typical workflow: **SQL** to extract, **Python or Excel** to analyse, and **Excel, Tableau or Power BI** to present. Knowing when to switch tools is a skill interviewers look for.
+--- quiz
+Which is the best practice for a VAT calculation used in 500 formulas?
+* `=F2*1.2` in each cell || If the rate changes, you'd have to edit 500 formulas.
+*+ Put 20% in a labelled input cell and use `=F2*(1+$B$1)` || Right. Change one cell and everything updates.
+* Calculate it by hand || That's slow and error-prone.
+* Use a pivot table || Pivot tables summarise. They don't apply rates.
+--- quiz
+To highlight the whole row when sales (column F) are over 1000, the conditional formatting formula should be…
+* `=F2>1000` || Without the $, the column shifts as the rule applies across the row.
+*+ `=$F2>1000` || Right. Lock the column so every cell in the row checks column F.
+* `=$F$2>1000` || That would check only F2 for every row.
+* `=SUM(F:F)>1000` || That tests the whole column total.
+--- real: Interview question
+Q: "Tell me about a time you made a spreadsheet more reliable or efficient."
+I'd use the STAR structure. **Situation**: a weekly report was rebuilt by hand from an export, which took two hours and caused frequent errors. **Task**: make it faster and reliable. **Action**: I loaded the export through Power Query so the cleaning steps ran automatically, moved the rates and dates to an Inputs tab, replaced hard-coded numbers with references, and used SUMIFS and pivot tables with slicers for the summary. **Result**: the report took 10 minutes, the errors stopped, and a colleague could run it while I was away. (Swap in your own real example from your previous roles.)
+--- flash
+Q: Shortcut to jump to the last row of data?
+A: **Ctrl+Down Arrow** (Mac: Cmd+Down Arrow)
+Q: Why avoid hard-coded numbers in formulas?
+A: Changing an assumption then means editing **every formula**. Put it in one labelled input cell instead.
+Q: What is Goal Seek?
+A: A What-If tool that finds the **input value needed** to reach a target output.
+Q: Conditional formatting formula to highlight whole rows where F > 1000?
+A: `=$F2>1000`
+Q: Three tabs of a well-built workbook?
+A: **Inputs**, **calculations/data**, **outputs/summary** (plus a notes tab).
+Q: When would you choose SQL over Excel?
+A: For **very large data**, data in **databases**, and **repeatable extracts** that combine tables.

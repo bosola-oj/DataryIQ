@@ -10,7 +10,8 @@
   "id": "excel",
   "name": "Excel for Analysis",
   "icon": "grid",
-  "blurb": "Formulas, lookups, pivot tables and statistics in spreadsheets."
+  "blurb": "Formulas, lookups, cleaning, statistics, pivot tables and charts: Excel the way analysts use it.",
+  "file": "data/excel.json"
  },
  {
   "id": "pandas",
