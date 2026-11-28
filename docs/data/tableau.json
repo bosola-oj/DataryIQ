@@ -1,0 +1,1328 @@
+{
+ "id": "tableau",
+ "name": "Tableau & Data Visualisation",
+ "blurb": "Connect, combine and calculate in Tableau, then build charts, interactive dashboards, KPIs and data stories.",
+ "lessons": [
+  {
+   "id": "tab-01",
+   "title": "What Tableau is and how it's laid out",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The analyst's dashboard tool",
+     "b": "Tableau is one of the most widely used business intelligence (BI) tools. You drag fields onto a canvas and it draws the chart, so you can explore data quickly and build **interactive dashboards** that managers can filter themselves. Many data analyst job ads list \"Tableau or Power BI\", and the ideas transfer between the two."
+    },
+    {
+     "t": "learn",
+     "h": "Sheet, dashboard, story",
+     "b": "A Tableau **workbook** (the file) holds three kinds of tab:\n- **Worksheet (sheet)**: one chart or table, called a **view**.\n- **Dashboard**: several sheets arranged on one screen, usually linked so clicking one filters the others.\n- **Story**: a sequence of sheets or dashboards, like slides, that walks an audience through a narrative."
+    },
+    {
+     "t": "learn",
+     "h": "The worksheet interface",
+     "b": "- **Data pane** (left): every field in your data source.\n- **Columns** and **Rows** shelves: drag fields here to build the chart's axes or headers.\n- **Marks card**: controls the chart type and what's encoded with **Colour**, **Size**, **Label**, **Detail** and **Tooltip**.\n- **Filters** shelf: limits what data is shown.\n- **Show Me** (top right): suggests chart types that suit the fields you've selected."
+    },
+    {
+     "t": "learn",
+     "h": "Products and file types",
+     "b": "- **Tableau Desktop**: the authoring tool.\n- **Tableau Public**: free, but everything you save is **public on the web**.\n- **Tableau Cloud / Server**: where organisations publish dashboards for colleagues.\n\nFiles:\n- **.twb** workbook: the charts only; it **points** to the data.\n- **.twbx** packaged workbook: the charts **plus a copy of the data**, so someone else can open it.\n- **.hyper**: a Tableau data extract."
+    },
+    {
+     "t": "warn",
+     "h": "Public means public",
+     "b": "Never save company or customer data to Tableau Public. Anyone can find and download it. Public is great for **portfolio projects** using open data sets, which is a strong thing to show recruiters."
+    },
+    {
+     "t": "quiz",
+     "q": "You email a colleague a .twb file and they can't see any data. Why?",
+     "o": [
+      ".twb files are corrupted by email",
+      "A .twb only points to the data. Send a packaged .twbx instead",
+      "They need Tableau Public",
+      "The data was filtered out"
+     ],
+     "f": [
+      "That's not the issue.",
+      "Right. A .twbx bundles the data with the workbook.",
+      "Any Tableau Desktop can open it if it has the data.",
+      "The data isn't included at all."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What is a Tableau dashboard?",
+     "o": [
+      "A single chart",
+      "Several sheets arranged together on one screen, often interactive",
+      "A sequence of slides",
+      "The data source page"
+     ],
+     "f": [
+      "That's a worksheet (view).",
+      "Right.",
+      "That's a story.",
+      "That's where you connect to data."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Worksheet vs dashboard vs story?",
+     "a": "**Worksheet** = one chart. **Dashboard** = several sheets on one screen. **Story** = a sequence of sheets/dashboards, like slides."
+    },
+    {
+     "t": "recall",
+     "q": ".twb vs .twbx?",
+     "a": "**.twb** points to the data. **.twbx** (packaged) includes a copy of the data."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Worksheet vs dashboard vs story?",
+     "a": "**Worksheet** = one chart. **Dashboard** = several sheets on one screen. **Story** = a sequence of sheets/dashboards, like slides."
+    },
+    {
+     "q": ".twb vs .twbx?",
+     "a": "**.twb** points to the data. **.twbx** (packaged) includes a copy of the data."
+    },
+    {
+     "q": "What does the Marks card control?",
+     "a": "The chart type and the **Colour, Size, Label, Detail and Tooltip** encodings."
+    },
+    {
+     "q": "What does Show Me do?",
+     "a": "Suggests chart types that suit the fields you've selected."
+    },
+    {
+     "q": "The catch with Tableau Public?",
+     "a": "Everything saved there is **public**. Never use confidential data."
+    }
+   ]
+  },
+  {
+   "id": "tab-02",
+   "title": "Connecting to data: live vs extract",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Fast and fresh, pick the right one",
+     "b": "Before you build anything, you connect Tableau to data: an Excel file, a CSV, a SQL database, a cloud service. How you connect decides whether your dashboard shows **today's** numbers and how **fast** it runs."
+    },
+    {
+     "t": "learn",
+     "h": "Live connection",
+     "b": "Tableau sends queries **directly to the original source** every time the view changes.\n- **Pro**: always up to date (real-time or near real-time).\n- **Con**: only as fast as the source. A slow or busy database means a slow dashboard, and it needs a connection to the source."
+    },
+    {
+     "t": "learn",
+     "h": "Extract",
+     "b": "A **snapshot** of the data saved in Tableau's own fast format (.hyper).\n- **Pro**: usually much **faster**, works offline, can be filtered down to only the rows you need.\n- **Con**: it's only as fresh as the last **refresh**. On Tableau Server or Cloud you schedule refreshes (e.g. every night at 6am).\n\nYou choose with the **Live / Extract** option at the top right of the Data Source page."
+    },
+    {
+     "t": "ex",
+     "h": "Choosing in practice",
+     "b": "| Situation | Choose |\n|---|---|\n| Operations screen tracking orders as they arrive | Live |\n| Monthly sales dashboard over 10 million rows | Extract (refresh daily) |\n| Working on a train with no internet | Extract |\n| Data source is a slow shared database | Extract |"
+    },
+    {
+     "t": "quiz",
+     "q": "A dashboard over a huge database is very slow, and the business only needs yesterday's figures. Best fix?",
+     "o": [
+      "Switch to an extract that refreshes overnight",
+      "Keep the live connection",
+      "Add more filters",
+      "Use Tableau Public"
+     ],
+     "f": [
+      "Right. It's faster, and yesterday's data is all that's needed.",
+      "That's what's slow.",
+      "That may add more processing.",
+      "That doesn't help speed and exposes the data."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Live connection: pro and con?",
+     "a": "**Always current**, but only as **fast as the source**."
+    },
+    {
+     "t": "recall",
+     "q": "Extract: pro and con?",
+     "a": "**Faster** and works offline, but only as **fresh as its last refresh**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Live connection: pro and con?",
+     "a": "**Always current**, but only as **fast as the source**."
+    },
+    {
+     "q": "Extract: pro and con?",
+     "a": "**Faster** and works offline, but only as **fresh as its last refresh**."
+    },
+    {
+     "q": "Tableau's extract file format?",
+     "a": "**.hyper**"
+    },
+    {
+     "q": "How do you keep an extract up to date on Tableau Server/Cloud?",
+     "a": "Schedule **extract refreshes**."
+    }
+   ]
+  },
+  {
+   "id": "tab-03",
+   "title": "Combining tables: relationships, joins, unions, blends",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Data lives in more than one table",
+     "b": "Orders in one table, customers in another, targets in a spreadsheet. Tableau gives you four ways to combine them. Picking the wrong one is the most common cause of **duplicated** or **missing** numbers."
+    },
+    {
+     "t": "learn",
+     "h": "Relationships (the default)",
+     "b": "Drag two tables onto the Data Source canvas and Tableau draws a **\"noodle\"** between them, a **relationship**. The tables stay **separate**; Tableau works out the right join automatically for each chart, based on the fields you use.\n\nThis avoids most duplication problems, so it's the **safe starting point**. Use the others when you need more control."
+    },
+    {
+     "t": "learn",
+     "h": "Joins",
+     "b": "Double-click a table to open its physical layer, then join, exactly like SQL:\n- **Inner**: only rows that match in both.\n- **Left**: all rows from the left, matches from the right (nulls where none).\n- **Right**: the opposite.\n- **Full outer**: everything from both.\n\nA join creates **one combined table**. If the key isn't unique on one side, rows **multiply**."
+    },
+    {
+     "t": "learn",
+     "h": "Unions and blends",
+     "b": "- **Union**: **stacks** tables with the **same columns** on top of each other, like January + February + March sales sheets into one table. Tables must come from the **same connection**.\n- **Blend**: combines data from **different connections** (e.g. sales in a SQL database and targets in Excel). Tableau queries each source separately, **aggregates** each, then matches them on a linking field. It works like an aggregated left join, with a primary (blue tick) and secondary (orange tick) source."
+    },
+    {
+     "t": "ex",
+     "h": "Which one?",
+     "b": "| Need | Use |\n|---|---|\n| Orders + Customers, normal analysis | Relationship |\n| You need exact control of matching rows | Join |\n| 12 monthly files with the same layout | Union |\n| SQL sales + Excel targets | Blend (or relationship if both are in one data source) |"
+    },
+    {
+     "t": "warn",
+     "h": "Join red flags",
+     "b": "- **Totals too high**: duplicate keys multiplying rows. Check with `COUNTD` on the key versus the row count.\n- **Unexpected nulls**: keys don't match (spelling, spaces, text vs number) or the wrong join type.\n- **Gigantic row count**: a missing join condition (a Cartesian product)."
+    },
+    {
+     "t": "quiz",
+     "q": "You have 12 monthly sales files with identical columns. How do you combine them?",
+     "o": [
+      "Join",
+      "Union",
+      "Blend",
+      "Relationship"
+     ],
+     "f": [
+      "A join puts tables side by side on a key.",
+      "Right. It stacks tables with the same structure.",
+      "Blends combine aggregated data from different connections.",
+      "Relationships link different tables on a key."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "After joining Orders to a Customers table, total sales doubled. Most likely cause?",
+     "o": [
+      "Tableau's default aggregation is wrong",
+      "Duplicate customer IDs in the Customers table multiplied the order rows",
+      "An extract was used",
+      "A union was needed"
+     ],
+     "f": [
+      "The join is the suspect.",
+      "Right. Check the key is unique.",
+      "That doesn't change totals.",
+      "A union wouldn't double totals here."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between a join and a blend in Tableau?\"",
+     "b": "A **join** combines tables at **row level** into one table before aggregating, and the tables normally come from the **same connection**. A **blend** works across **different data sources**: Tableau queries each one separately, **aggregates** each to the level of the view, then links them on a common field, like a left join from the primary source. Blends are useful for things like comparing database sales with targets in a spreadsheet. Today I'd usually try **relationships** first, because they handle different levels of detail without duplicating data."
+    },
+    {
+     "t": "recall",
+     "q": "Tableau's default way to combine tables?",
+     "a": "**Relationships** (the \"noodle\"). Tables stay separate, and joins are worked out per chart."
+    },
+    {
+     "t": "recall",
+     "q": "What does a union do?",
+     "a": "**Stacks** tables with the same columns (more rows)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Tableau's default way to combine tables?",
+     "a": "**Relationships** (the \"noodle\"). Tables stay separate, and joins are worked out per chart."
+    },
+    {
+     "q": "What does a union do?",
+     "a": "**Stacks** tables with the same columns (more rows)."
+    },
+    {
+     "q": "When do you use a blend?",
+     "a": "To combine data from **different connections**. It aggregates each source, then links them."
+    },
+    {
+     "q": "Symptom of duplicate join keys?",
+     "a": "**Inflated totals** (rows multiplied)."
+    },
+    {
+     "q": "How do you check a key is unique in Tableau?",
+     "a": "Compare `COUNTD([Key])` with the row count."
+    }
+   ]
+  },
+  {
+   "id": "tab-04",
+   "title": "Dimensions, measures, blue and green",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Tableau's core idea",
+     "b": "Every field in Tableau has two labels that decide how it behaves when you drag it into a view. Once you get these, Tableau stops feeling random and starts doing what you expect."
+    },
+    {
+     "t": "learn",
+     "h": "Dimensions vs measures",
+     "b": "- **Dimensions** are **qualitative**: names, categories, regions, dates. They **slice** the data and set how many marks appear.\n- **Measures** are **quantitative** numbers: sales, profit, quantity. Tableau **aggregates** them (SUM by default).\n\nIn the data pane, dimensions are listed above the line and measures below."
+    },
+    {
+     "t": "learn",
+     "h": "Blue and green pills",
+     "b": "- **Blue = discrete**: separate values. Creates **headers** (labels like East, West).\n- **Green = continuous**: an unbroken range. Creates an **axis** (a scale).\n\nMost of the time dimensions are blue and measures are green, but you can switch any field: right-click the pill → Discrete / Continuous."
+    },
+    {
+     "t": "ex",
+     "h": "Dates are the classic case",
+     "b": "Drag Order Date to Columns and Tableau shows `YEAR(Order Date)` as a **blue** pill: one header per year, giving separate bars or points.\n\nRight-click → choose the **green** \"Month\" option (lower in the menu) and you get a **continuous** timeline axis, perfect for a smooth line chart over every month.\n\nUpper set of date options = **date parts** (discrete). Lower set = **date values** (continuous)."
+    },
+    {
+     "t": "learn",
+     "h": "Data types and roles",
+     "b": "Each field also has a **data type**, shown by its icon: Abc (text), # (number), calendar (date), globe (geographic), T|F (Boolean).\n\nFix types on the Data Source page or by right-clicking the field → Change Data Type. Assign a **geographic role** (Country, City, Postcode) so Tableau can map it."
+    },
+    {
+     "t": "quiz",
+     "q": "A green pill on Columns creates…",
+     "o": [
+      "Headers",
+      "An axis",
+      "A filter",
+      "A tooltip"
+     ],
+     "f": [
+      "Blue (discrete) pills create headers.",
+      "Right. Green means continuous, so you get a continuous scale.",
+      "Pills on Columns build the view.",
+      "Tooltips are on the Marks card."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "\"Region\" is a…",
+     "o": [
+      "Dimension, usually discrete (blue)",
+      "Measure, continuous (green)",
+      "Measure, discrete",
+      "Neither"
+     ],
+     "f": [
+      "Right. It's a category that slices the data.",
+      "Region isn't a number.",
+      "It's not a measure.",
+      "It's a classic dimension."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Dimension vs measure?",
+     "a": "**Dimension** = categories that slice data. **Measure** = numbers that get aggregated."
+    },
+    {
+     "t": "recall",
+     "q": "Blue vs green pills?",
+     "a": "**Blue = discrete** (headers). **Green = continuous** (axis)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Dimension vs measure?",
+     "a": "**Dimension** = categories that slice data. **Measure** = numbers that get aggregated."
+    },
+    {
+     "q": "Blue vs green pills?",
+     "a": "**Blue = discrete** (headers). **Green = continuous** (axis)."
+    },
+    {
+     "q": "Default aggregation for a measure?",
+     "a": "**SUM**"
+    },
+    {
+     "q": "How do you make Tableau map a field?",
+     "a": "Assign a **geographic role** (e.g. Country, City, Postcode)."
+    },
+    {
+     "q": "How do you get a continuous monthly timeline?",
+     "a": "Use the **green** (continuous) Month date option, not the blue date part."
+    }
+   ]
+  },
+  {
+   "id": "tab-05",
+   "title": "Aggregation and level of detail",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Why the number changed",
+     "b": "\"I dragged Profit in and it shows 286,000. Then I added Region and it shows four numbers.\" That's **granularity** at work. Understanding it means you'll always know what each mark represents."
+    },
+    {
+     "t": "learn",
+     "h": "Aggregation and granularity",
+     "b": "- **Aggregation**: combining many rows into one value (SUM, AVG, MEDIAN, COUNT, COUNTD, MIN, MAX).\n- **Granularity (level of detail)**: what **one mark** represents.\n\nThe **dimensions in the view** set the granularity. Profit alone = 1 mark (the total). Add Region (4 regions) = 4 marks. Add Category too = 4 × 3 = 12 marks.\n\nMore dimensions → more detail → less aggregation."
+    },
+    {
+     "t": "ex",
+     "h": "The Detail shelf",
+     "b": "Scatterplot: SUM(Sales) on Columns, SUM(Profit) on Rows gives **one dot**, the grand total.\n\nDrag **Customer Name** onto **Detail** on the Marks card: now there's **one dot per customer**. Detail changes the granularity without adding colour, labels or headers."
+    },
+    {
+     "t": "learn",
+     "h": "Changing the aggregation",
+     "b": "Right-click a green measure pill → **Measure** → choose Average, Median, Count, Count (Distinct)…\n\n- **COUNT** counts rows.\n- **COUNTD** counts **distinct** values. \"How many customers ordered?\" is `COUNTD(Customer ID)`, because one customer can have many orders."
+    },
+    {
+     "t": "quiz",
+     "q": "Sales on Rows, Region (4 values) on Columns, Category (3 values) on Colour as stacked segments. How many marks?",
+     "o": [
+      "1",
+      "4",
+      "7",
+      "12"
+     ],
+     "f": [
+      "Each dimension adds detail.",
+      "Category also splits the bars.",
+      "Combinations multiply, not add.",
+      "Right. 4 regions × 3 categories."
+     ],
+     "a": 3
+    },
+    {
+     "t": "quiz",
+     "q": "How do you count the number of different customers who placed orders?",
+     "o": [
+      "SUM(Customer ID)",
+      "COUNT(Customer ID)",
+      "COUNTD(Customer ID)",
+      "AVG(Customer ID)"
+     ],
+     "f": [
+      "Adding up ID numbers is meaningless.",
+      "That counts rows (orders), including repeats.",
+      "Right. Distinct count.",
+      "That's meaningless."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "What is granularity?",
+     "a": "The **level of detail**: what one mark represents."
+    },
+    {
+     "t": "recall",
+     "q": "What sets the granularity of a view?",
+     "a": "The **dimensions** in the view (Rows, Columns, Marks card)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is granularity?",
+     "a": "The **level of detail**: what one mark represents."
+    },
+    {
+     "q": "What sets the granularity of a view?",
+     "a": "The **dimensions** in the view (Rows, Columns, Marks card)."
+    },
+    {
+     "q": "What does the Detail shelf do?",
+     "a": "Adds a dimension to **increase granularity** without changing colour, labels or headers."
+    },
+    {
+     "q": "COUNT vs COUNTD?",
+     "a": "**COUNT** = rows. **COUNTD** = distinct values."
+    }
+   ]
+  },
+  {
+   "id": "tab-06",
+   "title": "Cleaning and reshaping in Tableau",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Fix it before you chart it",
+     "b": "Nulls create gaps in line charts, text-formatted numbers can't be summed, and wide spreadsheets can't be charted properly. Tableau has tools to fix most of these without going back to Excel."
+    },
+    {
+     "t": "ex",
+     "h": "Handling nulls",
+     "b": "```tableau\nIFNULL([Profit], 0)       // replace null with 0\nZN([Quantity])            // same idea: null → zero, for numbers\nISNULL([Postcode])        // TRUE where the value is missing\n```\nOnly replace with 0 when \"missing\" really **means** zero (no sales). A missing temperature isn't 0°C."
+    },
+    {
+     "t": "learn",
+     "h": "Pivot: wide to long",
+     "b": "Sales arriving as columns **Jan | Feb | Mar** can't make one line chart, because the month is spread across three columns.\n\nOn the Data Source page, select the three columns → right-click → **Pivot**. You get two new fields, **Pivot Field Names** (the month) and **Pivot Field Values** (the sales). Rename them Month and Sales. This is the same idea as `melt` in Pandas."
+    },
+    {
+     "t": "ex",
+     "h": "Split",
+     "b": "A field like `Europe-East` holds two facts. Right-click → **Transform → Split** (or Custom Split on \"-\"). Or as a calculated field:\n```tableau\nSPLIT([Region], '-', 1)   // → Europe\nSPLIT([Region], '-', 2)   // → East\n```"
+    },
+    {
+     "t": "learn",
+     "h": "Other quick fixes",
+     "b": "- **Change data type**: click the type icon on the field (e.g. text → number, text → date).\n- **Rename** a field or **alias** its values (show \"NE\" as \"North East\") without changing the data.\n- **Groups**: combine members, e.g. \"UK\", \"U.K.\" and \"United Kingdom\" → one value.\n- **Data Interpreter**: cleans up messy Excel sheets with titles and merged headers.\n- **Tableau Prep** (separate tool): for bigger, repeatable cleaning flows."
+    },
+    {
+     "t": "quiz",
+     "q": "Monthly sales arrive as 12 columns (Jan–Dec). What should you do first?",
+     "o": [
+      "Pivot them into Month and Sales fields",
+      "Union the columns",
+      "Blend them",
+      "Make 12 separate charts"
+     ],
+     "f": [
+      "Right. Long format lets you chart months on one axis.",
+      "Unions stack tables, not columns.",
+      "A blend combines data sources.",
+      "Pivot once instead."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "What does `ZN([Sales])` do?",
+     "o": [
+      "Removes the Sales field",
+      "Returns Sales, or 0 where Sales is null",
+      "Converts Sales to text",
+      "Counts nulls"
+     ],
+     "f": [
+      "It returns the value.",
+      "Right.",
+      "That's STR().",
+      "ISNULL flags nulls."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Replace null with 0 for a number?",
+     "a": "`ZN([Field])` or `IFNULL([Field], 0)`"
+    },
+    {
+     "t": "recall",
+     "q": "Flag missing values?",
+     "a": "`ISNULL([Field])` → TRUE/FALSE"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Replace null with 0 for a number?",
+     "a": "`ZN([Field])` or `IFNULL([Field], 0)`"
+    },
+    {
+     "q": "Flag missing values?",
+     "a": "`ISNULL([Field])` → TRUE/FALSE"
+    },
+    {
+     "q": "Turn monthly columns into rows?",
+     "a": "**Pivot** (on the Data Source page)."
+    },
+    {
+     "q": "Split \"Europe-East\"?",
+     "a": "**Split** / Custom Split, or `SPLIT([Region], '-', 1)`"
+    },
+    {
+     "q": "Combine \"UK\" and \"United Kingdom\" into one value?",
+     "a": "Create a **group**."
+    }
+   ]
+  },
+  {
+   "id": "tab-07",
+   "title": "Calculated fields",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Make the metric you need",
+     "b": "The data rarely has the exact measure the business asks for: profit margin, order size bands, days to ship. **Calculated fields** create them. They're the Tableau skill interviewers test most."
+    },
+    {
+     "t": "ex",
+     "h": "Creating one",
+     "b": "Analysis → **Create Calculated Field** (or right-click in the data pane). Name it, type the formula, click OK. It appears in the data pane like any field.\n```tableau\n[Sales] - [Cost]                          // gross profit per row\nDATEDIFF('day', [Order Date], [Ship Date])   // days to ship\nUPPER(TRIM([City]))                       // tidy text\n```\nFields go in **square brackets**. Comments start with `//`."
+    },
+    {
+     "t": "ex",
+     "h": "IF and CASE for categories",
+     "b": "```tableau\nIF [Sales] >= 1000 THEN 'Large'\nELSEIF [Sales] >= 200 THEN 'Medium'\nELSE 'Small'\nEND\n```\n```tableau\nCASE [Region]\nWHEN 'North' THEN 'Team A'\nWHEN 'South' THEN 'Team A'\nELSE 'Team B'\nEND\n```\n`IF` handles ranges and conditions. `CASE` is neater when matching exact values. Both must finish with **END**."
+    },
+    {
+     "t": "learn",
+     "h": "Useful functions",
+     "b": "- **Text**: `LEFT`, `RIGHT`, `MID`, `CONTAINS`, `REPLACE`, `UPPER`, `TRIM`, `SPLIT`\n- **Date**: `DATEDIFF`, `DATEADD`, `DATETRUNC('month', [Order Date])`, `DATEPART('year', ...)`, `TODAY()`\n- **Number**: `ROUND`, `ABS`\n- **Type**: `STR()`, `INT()`, `FLOAT()`, `DATE()`\n- **Logic**: `IF`, `CASE`, `AND`, `OR`, `IIF(condition, then, else)`"
+    },
+    {
+     "t": "warn",
+     "h": "Row-level vs aggregate: the profit ratio trap",
+     "b": "Two orders: Sales 100, Profit 50 (50%), and Sales 1,000, Profit 100 (10%).\n```tableau\n[Profit] / [Sales]              // row-level: 50% and 10%, then Tableau SUMs them → 60%\nSUM([Profit]) / SUM([Sales])    // aggregate: 150 / 1,100 → 13.6%\n```\nFor **ratios**, aggregate first, then divide. Even AVG of the row ratios gives 30%, which is still wrong. The true margin is **13.6%**."
+    },
+    {
+     "t": "learn",
+     "h": "Can't mix aggregate and non-aggregate",
+     "b": "`IF SUM([Sales]) > 1000 THEN [Region] END` errors: you can't mix an aggregated field with a non-aggregated one in the same calculation. Make both sides aggregate (e.g. `ATTR([Region])` or `MIN([Region])`), or both row-level."
+    },
+    {
+     "t": "quiz",
+     "q": "Which correctly calculates overall profit margin?",
+     "o": [
+      "`[Profit] / [Sales]`",
+      "`SUM([Profit]) / SUM([Sales])`",
+      "`AVG([Profit] / [Sales])`",
+      "`SUM([Profit] / [Sales])`"
+     ],
+     "f": [
+      "That divides per row; then Tableau sums the ratios.",
+      "Right. Aggregate first, then divide.",
+      "An average of ratios ignores order size.",
+      "Summing ratios is meaningless."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What's missing? `IF [Sales] > 500 THEN 'High' ELSE 'Low'`",
+     "o": [
+      "THEN",
+      "END",
+      "ELSEIF",
+      "Brackets around 'High'"
+     ],
+     "f": [
+      "THEN is there.",
+      "Right. Every IF and CASE must close with END.",
+      "ELSEIF is optional.",
+      "Text needs quotes, not brackets."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you calculate profit margin in Tableau, and what's the common mistake?\"",
+     "b": "I'd create a calculated field `SUM([Profit]) / SUM([Sales])` and format it as a percentage. The mistake is writing `[Profit] / [Sales]`, which calculates a ratio on **every row** and then Tableau **sums** those ratios, giving a meaningless figure. With ratios you aggregate the numerator and denominator first, then divide, so large orders carry their proper weight."
+    },
+    {
+     "t": "recall",
+     "q": "How do you reference a field in a calculation?",
+     "a": "Square brackets: `[Sales]`"
+    },
+    {
+     "t": "recall",
+     "q": "IF syntax in Tableau?",
+     "a": "`IF ... THEN ... ELSEIF ... THEN ... ELSE ... END`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you reference a field in a calculation?",
+     "a": "Square brackets: `[Sales]`"
+    },
+    {
+     "q": "IF syntax in Tableau?",
+     "a": "`IF ... THEN ... ELSEIF ... THEN ... ELSE ... END`"
+    },
+    {
+     "q": "Days between two dates?",
+     "a": "`DATEDIFF('day', [Start], [End])`"
+    },
+    {
+     "q": "Correct profit-ratio formula?",
+     "a": "`SUM([Profit]) / SUM([Sales])`"
+    },
+    {
+     "q": "Round a date down to its month?",
+     "a": "`DATETRUNC('month', [Order Date])`"
+    },
+    {
+     "q": "Comment syntax in Tableau calculations?",
+     "a": "`//`"
+    }
+   ]
+  },
+  {
+   "id": "tab-08",
+   "title": "Table calculations and LOD expressions",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Running totals, % of total, rankings",
+     "b": "\"What's our cumulative revenue this year?\" \"What share does each region contribute?\" \"Who are our top 10 customers?\" These need calculations across the **rows of the chart itself**, which is what table calculations do."
+    },
+    {
+     "t": "ex",
+     "h": "Quick table calculations",
+     "b": "Right-click a green measure pill → **Quick Table Calculation**:\n\n| Month | Sales | Running total | % of total |\n|---|---|---|---|\n| Jan | 100 | 100 | 27.0% |\n| Feb | 150 | 250 | 40.5% |\n| Mar | 120 | 370 | 32.4% |\n\nOthers include **Difference**, **Percent Difference** (e.g. month-on-month or year-on-year change), **Rank** and **Moving Average**. A triangle (Δ) appears on the pill."
+    },
+    {
+     "t": "learn",
+     "h": "Compute Using: across or down",
+     "b": "A table calculation runs over the **table in the view**, so you must say which direction. Right-click → **Compute Using → Table (across)**, **Table (down)**, or a specific field.\n\nIf a running total restarts in the wrong place or a \"% of total\" doesn't add to 100% where you expect, Compute Using is almost always the cause."
+    },
+    {
+     "t": "ex",
+     "h": "Writing them yourself",
+     "b": "```tableau\nRUNNING_SUM(SUM([Sales]))               // cumulative total\nSUM([Sales]) / TOTAL(SUM([Sales]))      // share of total\nRANK(SUM([Sales]))                      // 1 = highest\nLOOKUP(SUM([Sales]), -1)                // previous period's value\n```\nTable calculations always wrap an **aggregate** like `SUM([Sales])`."
+    },
+    {
+     "t": "learn",
+     "h": "LOD expressions",
+     "b": "Level of Detail (LOD) expressions calculate at a level you choose, **independent of the view**:\n```tableau\n{ FIXED [Customer ID] : SUM([Sales]) }      // each customer's lifetime sales\n{ FIXED [Customer ID] : MIN([Order Date]) } // each customer's first order date\n```\nUse them for customer-level metrics (lifetime value, first purchase cohort) on charts that show something else, like region. `INCLUDE` and `EXCLUDE` are the related variants.",
+     "x": 1
+    },
+    {
+     "t": "warn",
+     "h": "Filters and table calcs",
+     "b": "Table calculations run **last**, on what's left after filtering. Filter to March only and the \"running total\" becomes just March. A % of total after a filter is a % of the **filtered** total. Check this whenever numbers look odd after filtering."
+    },
+    {
+     "t": "quiz",
+     "q": "Monthly sales Jan 100, Feb 150, Mar 120. Running total for March?",
+     "o": [
+      "120",
+      "270",
+      "370",
+      "123.3"
+     ],
+     "f": [
+      "That's March alone.",
+      "That's Feb + Mar.",
+      "Right. 100 + 150 + 120.",
+      "That's the average."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "Which gives each customer's total sales regardless of what's in the view?",
+     "o": [
+      "`RUNNING_SUM(SUM([Sales]))`",
+      "`{ FIXED [Customer ID] : SUM([Sales]) }`",
+      "`SUM([Sales])`",
+      "`RANK(SUM([Sales]))`"
+     ],
+     "f": [
+      "That's a table calculation across the view.",
+      "Right. A FIXED LOD ignores the view's dimensions.",
+      "That depends on the view's level of detail.",
+      "That ranks rather than totals."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Name four quick table calculations.",
+     "a": "**Running total**, **percent of total**, **difference / percent difference**, **rank** (also moving average)."
+    },
+    {
+     "t": "recall",
+     "q": "What does Compute Using control?",
+     "a": "The **direction/scope** a table calculation runs over (across, down, or a field)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Name four quick table calculations.",
+     "a": "**Running total**, **percent of total**, **difference / percent difference**, **rank** (also moving average)."
+    },
+    {
+     "q": "What does Compute Using control?",
+     "a": "The **direction/scope** a table calculation runs over (across, down, or a field)."
+    },
+    {
+     "q": "Running total formula?",
+     "a": "`RUNNING_SUM(SUM([Sales]))`"
+    },
+    {
+     "q": "Share of total formula?",
+     "a": "`SUM([Sales]) / TOTAL(SUM([Sales]))`"
+    },
+    {
+     "q": "What is a FIXED LOD expression?",
+     "a": "A calculation at a level you specify, **independent of the view**: `{ FIXED [Dim] : AGG([Measure]) }`"
+    },
+    {
+     "q": "When do table calcs run?",
+     "a": "**Last**, after filters, on the data in the view."
+    }
+   ]
+  },
+  {
+   "id": "tab-09",
+   "title": "Building charts in Tableau",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The right chart, built fast",
+     "b": "The chart-choosing rules from Python apply here too. Tableau just builds them by dragging. Knowing the recipe for each common chart makes you quick in a technical test."
+    },
+    {
+     "t": "ex",
+     "h": "Bar and line",
+     "b": "- **Bar**: dimension (Category) on Rows, measure (SUM(Sales)) on Columns → horizontal bars. Sort with the sort icon on the toolbar.\n- **Line**: continuous Order Date (green Month) on Columns, SUM(Sales) on Rows. Add Category to **Colour** for one line per category.\n- **Two measures**: drag a second measure onto the axis to get a **dual axis** (right-click → Synchronise Axis if they share units), or use **Measure Names / Measure Values** for side by side."
+    },
+    {
+     "t": "ex",
+     "h": "Scatter and histogram",
+     "b": "- **Scatterplot**: SUM(Sales) on Columns, SUM(Profit) on Rows, then Customer Name on **Detail** (one dot per customer). Analytics pane → **Trend Line**.\n- **Histogram**: right-click a measure → Create → **Bins** (set the bin size), put the bin field on Columns and COUNT of rows on Rows. Or select one measure and pick histogram in Show Me."
+    },
+    {
+     "t": "learn",
+     "h": "More chart types",
+     "b": "- **Box plot**: Analytics pane → Box Plot on a dot chart. Shows median, quartiles, outliers.\n- **Highlight table**: a table with cells coloured by value (Marks = Square). Great for spotting patterns in a crosstab.\n- **Bullet chart**: actual as a bar, **target** as a reference line. Perfect for \"actual vs target\" KPIs.\n- **Treemap**: nested rectangles sized by a measure. Shows parts of a whole with many categories (use carefully, as sizes are hard to compare).\n- **Text table (crosstab)**: when people genuinely need exact numbers."
+    },
+    {
+     "t": "ex",
+     "h": "Maps",
+     "b": "Give a field a geographic role (Country, State, City, Postcode) and double-click it: Tableau plots it with **generated latitude and longitude**.\n- **Point / symbol map**: circles sized by a measure (e.g. sales by city).\n- **Filled (choropleth) map**: regions shaded by a measure, ideally a **rate** (sales per customer), not a raw total, because big areas dominate otherwise."
+    },
+    {
+     "t": "quiz",
+     "q": "The quickest Tableau chart for \"actual vs target\" per salesperson?",
+     "o": [
+      "Treemap",
+      "Bullet chart",
+      "Histogram",
+      "Pie chart"
+     ],
+     "f": [
+      "A treemap shows parts of a whole.",
+      "Right. Bar for actual, reference line for target.",
+      "That's a distribution.",
+      "Hard to compare against a target."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "On a scatter of Sales vs Profit, how do you get one dot per product?",
+     "o": [
+      "Put Product on Columns",
+      "Put Product on Detail",
+      "Put Product on Filters",
+      "Change SUM to AVG"
+     ],
+     "f": [
+      "That splits into separate panes.",
+      "Right. Detail increases granularity without headers.",
+      "That filters rather than splits.",
+      "That changes the aggregation, not the number of dots."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "How do you build a histogram in Tableau?",
+     "a": "Create **Bins** from a measure, then put the bins on Columns and a **count** on Rows."
+    },
+    {
+     "t": "recall",
+     "q": "Chart for actual vs target?",
+     "a": "**Bullet chart**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you build a histogram in Tableau?",
+     "a": "Create **Bins** from a measure, then put the bins on Columns and a **count** on Rows."
+    },
+    {
+     "q": "Chart for actual vs target?",
+     "a": "**Bullet chart**"
+    },
+    {
+     "q": "Add a trend line?",
+     "a": "**Analytics pane → Trend Line**"
+    },
+    {
+     "q": "Point map vs filled map?",
+     "a": "**Point/symbol** = circles at locations. **Filled (choropleth)** = shaded regions."
+    },
+    {
+     "q": "Two measures on one chart?",
+     "a": "**Dual axis** (or Measure Names / Measure Values)."
+    },
+    {
+     "q": "What is a highlight table?",
+     "a": "A crosstab with **cells coloured by value**."
+    }
+   ]
+  },
+  {
+   "id": "tab-10",
+   "title": "Interactivity: filters, parameters, actions",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Let users answer their own questions",
+     "b": "An interactive dashboard means a regional manager can click \"North\" and see their own numbers, without asking you for a new report. That saves everyone time and is a big part of why companies buy Tableau."
+    },
+    {
+     "t": "learn",
+     "h": "Filters",
+     "b": "Drag a field to **Filters**, then right-click → **Show Filter** to give users a control (dropdown, slider, checkboxes).\n- **Dimension filters**: pick values (Region = North).\n- **Measure filters**: ranges (Sales > 1,000).\n- **Date filters**: ranges or relative dates (\"last 3 months\").\n\nScope:\n- **Regular**: one sheet.\n- **Global**: right-click → Apply to Worksheets → **All Using This Data Source**.\n- **Context**: right-click → **Add to Context** (pill turns **grey**). It filters **first**, so other filters (like Top 10) work on what's left."
+    },
+    {
+     "t": "ex",
+     "h": "Why context filters matter",
+     "b": "\"Top 10 products **in the West**.\" A Top 10 filter and a Region filter normally run at the same time, so you get the overall top 10, then only the ones that happen to be in the West (maybe 3).\n\nAdd Region to **context** and it filters first. Now Top 10 is calculated **within** the West: 10 products."
+    },
+    {
+     "t": "learn",
+     "h": "Parameters",
+     "b": "A **parameter** is a user-controlled value: a number, date, or list. On its own it does nothing; you **use it in a calculation**:\n```tableau\nCASE [Choose Measure]       // a parameter: Sales / Profit / Quantity\nWHEN 'Sales' THEN SUM([Sales])\nWHEN 'Profit' THEN SUM([Profit])\nELSE SUM([Quantity])\nEND\n```\nPut this calculated field on the chart and right-click the parameter → **Show Parameter**. Users can now switch the metric, change a target, or set \"Top N\"."
+    },
+    {
+     "t": "learn",
+     "h": "Actions, hierarchies, groups, sets",
+     "b": "- **Dashboard actions** (Dashboard → Actions): **Filter** (click a bar to filter other charts), **Highlight** (click to highlight related marks), **URL** (click to open a web page or report).\n- **Hierarchy**: drag Sub-Category onto Category to create a drill-down (the + / − icons).\n- **Group**: combine values into a new category (several products → \"Accessories\").\n- **Set**: a custom subset with **In / Out** membership, like \"Top 20 customers by sales\", usable for colour or comparisons."
+    },
+    {
+     "t": "quiz",
+     "q": "\"Top 10 products in the selected region\" shows only 4 products. The fix?",
+     "o": [
+      "Add the Region filter to context",
+      "Delete the Top 10 filter",
+      "Use a blend",
+      "Change to an extract"
+     ],
+     "f": [
+      "Right. Context filters run first, so Top 10 is calculated within the region.",
+      "You still need Top 10.",
+      "The data source isn't the issue.",
+      "That doesn't change filter order."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Filter vs parameter?",
+     "o": [
+      "They're identical",
+      "A filter removes data; a parameter is a user input used in calculations",
+      "A parameter removes data; a filter is a user input",
+      "Parameters only work with dates"
+     ],
+     "f": [
+      "They behave differently.",
+      "Right.",
+      "It's the other way round.",
+      "They can be numbers, text or dates."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "A sales director wants one dashboard where she can switch between sales, profit and units, and click a region to see its products. How?",
+     "b": "I'd create a **parameter** listing the three metrics and a **CASE** calculated field that returns the chosen one, and use that field on the charts so one dashboard serves all three questions. Then I'd add a **filter action** so clicking a region in the map or bar chart filters the product chart. I'd keep filters to the few she actually needs and label the controls clearly."
+    },
+    {
+     "t": "recall",
+     "q": "How do you make a filter apply to every sheet using the same data?",
+     "a": "Right-click → **Apply to Worksheets → All Using This Data Source**."
+    },
+    {
+     "t": "recall",
+     "q": "What does a context filter do?",
+     "a": "Filters **first**, so other filters (e.g. Top N) work within it. Its pill turns **grey**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you make a filter apply to every sheet using the same data?",
+     "a": "Right-click → **Apply to Worksheets → All Using This Data Source**."
+    },
+    {
+     "q": "What does a context filter do?",
+     "a": "Filters **first**, so other filters (e.g. Top N) work within it. Its pill turns **grey**."
+    },
+    {
+     "q": "What is a parameter?",
+     "a": "A **user-controlled value** that does something only when used in a calculation, filter or reference line."
+    },
+    {
+     "q": "Three types of dashboard action?",
+     "a": "**Filter**, **Highlight**, **URL**."
+    },
+    {
+     "q": "Group vs set?",
+     "a": "**Group** = combine values into a new category. **Set** = a subset with **In/Out** membership."
+    },
+    {
+     "q": "How do you make a drill-down?",
+     "a": "Create a **hierarchy** (drag one dimension onto another)."
+    }
+   ]
+  },
+  {
+   "id": "tab-11",
+   "title": "Choosing metrics and KPIs",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Measure what matters",
+     "b": "A dashboard is only as good as the numbers on it. Pick the wrong metrics and people make confident decisions based on things that don't matter. Choosing KPIs well is a judgment skill that interviewers love to probe."
+    },
+    {
+     "t": "learn",
+     "h": "Metric vs KPI",
+     "b": "- A **metric** is any number you track (website visits, orders, returns).\n- A **KPI** (key performance indicator) is a metric tied directly to a **business goal**, with a **target** (e.g. \"Repeat purchase rate ≥ 35% by Q4\").\n\nAll KPIs are metrics, but most metrics aren't KPIs."
+    },
+    {
+     "t": "learn",
+     "h": "Leading vs lagging",
+     "b": "- **Lagging** indicators report outcomes after the fact: revenue, profit, churn rate.\n- **Leading** indicators predict them: pipeline value, trial sign-ups, customer satisfaction, website add-to-baskets.\n\nA good dashboard pairs them: lagging tells you **where you are**, leading tells you **where you're heading**."
+    },
+    {
+     "t": "warn",
+     "h": "Common KPI mistakes",
+     "b": "- **Vanity metrics**: look impressive but don't drive decisions (total social followers, page views). Prefer **actionable** ones (conversion rate, engagement that leads to sales).\n- **Too many KPIs**: 25 numbers means nothing stands out. Aim for a focused handful.\n- **Stale data**: a KPI updated monthly can't support a daily decision. Match refresh frequency to the decision.\n- **No context**: a number without a target, a comparison period or a trend can't be judged."
+    },
+    {
+     "t": "ex",
+     "h": "Good KPIs come with context",
+     "b": "| KPI | This month | Target | vs last month |\n|---|---|---|---|\n| Revenue | £182k | £175k | ▲ 4% |\n| Repeat purchase rate | 31% | 35% | ▼ 2 pts |\n| Avg delivery days | 2.8 | ≤ 3 | ▲ 0.3 |\n\nEach one is tied to a goal, has a target, and shows direction, so the reader knows instantly what needs attention (repeat purchases)."
+    },
+    {
+     "t": "quiz",
+     "q": "Which is most likely a vanity metric for an online shop?",
+     "o": [
+      "Conversion rate",
+      "Average order value",
+      "Total Instagram followers",
+      "Repeat purchase rate"
+     ],
+     "f": [
+      "That links traffic to sales.",
+      "That drives revenue.",
+      "Right. Impressive, but not directly tied to sales or decisions.",
+      "That's a strong retention KPI."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "Which is a leading indicator for next quarter's sales?",
+     "o": [
+      "Last quarter's revenue",
+      "Value of the sales pipeline",
+      "Annual profit",
+      "Last year's churn"
+     ],
+     "f": [
+      "That's lagging.",
+      "Right. It predicts future sales.",
+      "That's lagging.",
+      "That's lagging."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you decide which KPIs to put on a dashboard?\"",
+     "b": "I'd start from the **business goals** and the **decisions** the users need to make, ideally agreeing them with a senior stakeholder. For each goal I'd pick a few metrics that are **actionable**, not vanity, and pair **lagging** outcomes (revenue, churn) with **leading** signals (pipeline, satisfaction). Each KPI gets a clear definition, a **target**, a comparison period and the right refresh frequency. I'd keep it to a focused handful and move everything else to a detail page."
+    },
+    {
+     "t": "recall",
+     "q": "Metric vs KPI?",
+     "a": "A **KPI** is a metric tied to a **business goal** with a **target**."
+    },
+    {
+     "t": "recall",
+     "q": "Leading vs lagging indicators?",
+     "a": "**Lagging** = outcomes after the fact (revenue). **Leading** = predict outcomes (pipeline, sign-ups)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Metric vs KPI?",
+     "a": "A **KPI** is a metric tied to a **business goal** with a **target**."
+    },
+    {
+     "q": "Leading vs lagging indicators?",
+     "a": "**Lagging** = outcomes after the fact (revenue). **Leading** = predict outcomes (pipeline, sign-ups)."
+    },
+    {
+     "q": "What is a vanity metric?",
+     "a": "A number that looks good but **doesn't drive decisions** (e.g. follower count)."
+    },
+    {
+     "q": "Three common KPI mistakes?",
+     "a": "**Vanity metrics**, **too many KPIs**, **stale data** (also: no context)."
+    },
+    {
+     "q": "What context should a KPI have?",
+     "a": "A **target**, a **comparison** (last period) and **direction/trend**."
+    }
+   ]
+  },
+  {
+   "id": "tab-12",
+   "title": "Designing dashboards",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Clear in five seconds",
+     "b": "Busy managers glance at a dashboard for seconds. If they can't find the answer, they'll ask you instead, or worse, misread it. A clear process and a few layout rules make your dashboards genuinely used."
+    },
+    {
+     "t": "learn",
+     "h": "The design process",
+     "b": "1. **Define**: who are the users, what decisions do they make, which metrics answer them? The most important step.\n2. **Prototype**: sketch the layout on paper or a whiteboard (low fidelity), then a rough mock-up. Get feedback **before** building.\n3. **Develop**: build it in Tableau, test values against the source, refine.\n4. **Deploy**: publish, train users, gather feedback and keep improving.\n\nGood dashboards are **accurate**, **clear** and **relevant**."
+    },
+    {
+     "t": "learn",
+     "h": "Layout: where eyes go",
+     "b": "People scan from the **top left**, often in an **F** or **Z** pattern. So:\n- **Top left**: the headline KPIs (big numbers, called BANs).\n- **Middle**: the main trend or comparison chart.\n- **Bottom / right**: detail and breakdowns.\n- Filters together in one consistent place, with clear labels.\n\nThink of it like a news article: headline first, supporting detail after."
+    },
+    {
+     "t": "learn",
+     "h": "Colour with purpose",
+     "b": "- Use **one neutral colour** for most marks and an **accent** for what needs attention.\n- **Red/green** for bad/good only if you also add icons or labels (colour-blindness), or use orange/blue.\n- Keep colours **consistent**: if \"West\" is blue on one chart, it's blue on every chart.\n- Sequential colours for low → high, diverging for above/below a target."
+    },
+    {
+     "t": "ex",
+     "h": "Building it in Tableau",
+     "b": "- **Size**: set a **fixed size** (e.g. 1200 × 800) so the layout doesn't shift between screens.\n- **Containers**: horizontal and vertical containers keep charts aligned.\n- **Device layouts**: Device Preview → add a **Phone** layout and stack the key charts vertically.\n- **Titles and tooltips**: rename sheets with titles that state the finding, and edit tooltips into plain sentences."
+    },
+    {
+     "t": "warn",
+     "h": "Slow dashboards",
+     "b": "Common causes: **live connections** to big sources, **too many marks** (thousands of dots), **many filters** and heavy calculations, and bloated workbooks.\n\nFixes: use **extracts**, show **aggregated** summaries, reduce filters (or make \"Only Relevant Values\" filters fewer), push heavy calculations into the data source, and hide unused fields. Use the **Performance Recorder** (Help → Settings and Performance) to find the slow parts."
+    },
+    {
+     "t": "quiz",
+     "q": "What's the first step in the dashboard design process?",
+     "o": [
+      "Choose colours",
+      "Build charts in Tableau",
+      "Define users, their decisions and the metrics they need",
+      "Publish to the server"
+     ],
+     "f": [
+      "That comes much later.",
+      "That's Develop.",
+      "Right.",
+      "That's Deploy."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "Where should the most important KPI go?",
+     "o": [
+      "Top left",
+      "Bottom right",
+      "Inside a tooltip",
+      "On a second dashboard"
+     ],
+     "f": [
+      "Right. People start scanning from there.",
+      "That's where attention ends.",
+      "Hidden until hover.",
+      "Make it visible straight away."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "A stakeholder says your dashboard is \"too busy\". What do you do?",
+     "b": "I'd go back to the **Define** step: ask which decisions they use it for and which numbers they actually look at. Then I'd cut to the few KPIs that serve those decisions, put them as big numbers **top left**, keep one main chart, move detail to a drill-down page or tooltips, use one accent colour for what needs action, and test the new version with them before replacing the old one."
+    },
+    {
+     "t": "recall",
+     "q": "The four stages of dashboard design?",
+     "a": "**Define → Prototype → Develop → Deploy**"
+    },
+    {
+     "t": "recall",
+     "q": "Three qualities of a good dashboard?",
+     "a": "**Accurate, clear, relevant**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "The four stages of dashboard design?",
+     "a": "**Define → Prototype → Develop → Deploy**"
+    },
+    {
+     "q": "Three qualities of a good dashboard?",
+     "a": "**Accurate, clear, relevant**"
+    },
+    {
+     "q": "Where do people look first?",
+     "a": "**Top left** (then F or Z scanning patterns)."
+    },
+    {
+     "q": "How do you make a phone version in Tableau?",
+     "a": "**Device Preview → add a Phone layout**."
+    },
+    {
+     "q": "Four causes of slow dashboards?",
+     "a": "**Live connections**, **too many marks**, **too many filters/calculations**, **bloated workbooks**."
+    },
+    {
+     "q": "How should colour be used on a dashboard?",
+     "a": "Neutral for most marks, **one accent** for what matters, consistent across charts, colour-blind safe."
+    }
+   ]
+  },
+  {
+   "id": "tab-13",
+   "title": "Stories, tooltips and presenting",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "From dashboard to decision",
+     "b": "A dashboard monitors. A **story** persuades. When you present findings to stakeholders, you guide them through the data to a recommendation, and Tableau has features built for exactly that."
+    },
+    {
+     "t": "learn",
+     "h": "Tableau stories",
+     "b": "A **story** is a sequence of **story points**, each holding a sheet or dashboard plus a caption. Use them to walk through an analysis step by step: the context, the finding, the evidence, the recommendation.\n\nCommon story patterns: **change over time**, **drill down** (from overall to a specific area), **zoom out** (from one case to the bigger picture), **contrast** (compare two groups), **intersection** (when one measure overtakes another) and **outliers** (what's unusual and why)."
+    },
+    {
+     "t": "learn",
+     "h": "Tooltips, annotations, dynamic titles",
+     "b": "- **Custom tooltips** (Marks card → Tooltip): rewrite them as a sentence: \"**West** sold **£42k** in March, **12%** above target.\"\n- **Annotations** (right-click a mark → Annotate): call out the one point that matters, like a spike or dip and its cause.\n- **Dynamic titles**: insert fields or parameters into titles so they update with filters: \"Sales for <Region>, <Year>\"."
+    },
+    {
+     "t": "learn",
+     "h": "Presenting to stakeholders",
+     "b": "- **Know your audience**: executives want the answer and the impact; analysts want the method.\n- **Start with the conclusion**, then show the evidence.\n- **One message per view**, with the title stating it.\n- **Live** presentations: rehearse, have a backup (PDF export), and pause for questions. **Recorded** ones: be concise and add captions, because nobody can interrupt to ask.\n- **Finish with a recommendation** and the next step."
+    },
+    {
+     "t": "learn",
+     "h": "Tableau vs Power BI",
+     "b": "Both are leading BI tools. **Power BI** is common in Microsoft-based organisations, uses DAX for calculations and Power Query for cleaning. **Tableau** is strong for flexible visual exploration. The concepts you've learned (connecting, modelling, aggregations, calculated fields, filters, dashboard design, KPIs) transfer directly, so saying \"I've used Tableau and understand the concepts behind Power BI\" is a fair, honest line for applications.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which story pattern fits \"Online sales overtook in-store sales in 2024\"?",
+     "o": [
+      "Drill down",
+      "Intersection",
+      "Outliers",
+      "Zoom out"
+     ],
+     "f": [
+      "That goes from overall to a specific area.",
+      "Right. One measure crosses another.",
+      "That focuses on unusual points.",
+      "That widens from one case."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What's a dynamic title?",
+     "o": [
+      "A title that animates",
+      "A title that inserts field or parameter values, so it updates with the selection",
+      "A title on a story point only",
+      "A tooltip"
+     ],
+     "f": [
+      "It's about content, not animation.",
+      "Right.",
+      "Any sheet can have one.",
+      "Tooltips appear on hover."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Walk me through a dashboard you built.\"",
+     "b": "Use a clear structure: the **audience and question** (who it was for and what decision it supported), the **data** (sources, how you connected and cleaned it), the **design** (which KPIs and charts and why, layout, interactivity like filters or parameters), the **insight** it revealed, and the **impact or recommendation**. If you can, share a Tableau Public link to a portfolio version built with public data, so they can click through it."
+    },
+    {
+     "t": "recall",
+     "q": "What is a Tableau story?",
+     "a": "A sequence of **story points** (sheets/dashboards with captions) that guide an audience."
+    },
+    {
+     "t": "recall",
+     "q": "Name four story patterns.",
+     "a": "**Change over time**, **drill down**, **zoom out**, **contrast** (also intersection, outliers)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a Tableau story?",
+     "a": "A sequence of **story points** (sheets/dashboards with captions) that guide an audience."
+    },
+    {
+     "q": "Name four story patterns.",
+     "a": "**Change over time**, **drill down**, **zoom out**, **contrast** (also intersection, outliers)."
+    },
+    {
+     "q": "How do you call out one point on a chart?",
+     "a": "Right-click → **Annotate** (mark, point or area)."
+    },
+    {
+     "q": "What makes a good tooltip?",
+     "a": "A **plain-English sentence** with the key numbers, not raw field names."
+    },
+    {
+     "q": "How should a stakeholder presentation start?",
+     "a": "With the **conclusion/answer**, then the evidence."
+    },
+    {
+     "q": "How do you make a title update with filters?",
+     "a": "Insert the field or parameter into the title (**dynamic title**)."
+    }
+   ]
+  }
+ ]
+}

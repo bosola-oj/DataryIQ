@@ -45,7 +45,8 @@
   "id": "tableau",
   "name": "Tableau & Data Visualisation",
   "icon": "chart",
-  "blurb": "Choosing charts, building dashboards and designing for your audience."
+  "blurb": "Connect, combine and calculate in Tableau, then build charts, interactive dashboards, KPIs and data stories.",
+  "file": "data/tableau.json"
  },
  {
   "id": "regression",

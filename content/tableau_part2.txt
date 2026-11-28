@@ -1,0 +1,328 @@
+=== tab-08 | Table calculations and LOD expressions | 9
+--- why: Running totals, % of total, rankings
+"What's our cumulative revenue this year?" "What share does each region contribute?" "Who are our top 10 customers?" These need calculations across the **rows of the chart itself**, which is what table calculations do.
+--- ex: Quick table calculations
+Right-click a green measure pill → **Quick Table Calculation**:
+
+| Month | Sales | Running total | % of total |
+|---|---|---|---|
+| Jan | 100 | 100 | 27.0% |
+| Feb | 150 | 250 | 40.5% |
+| Mar | 120 | 370 | 32.4% |
+
+Others include **Difference**, **Percent Difference** (e.g. month-on-month or year-on-year change), **Rank** and **Moving Average**. A triangle (Δ) appears on the pill.
+--- learn: Compute Using: across or down
+A table calculation runs over the **table in the view**, so you must say which direction. Right-click → **Compute Using → Table (across)**, **Table (down)**, or a specific field.
+
+If a running total restarts in the wrong place or a "% of total" doesn't add to 100% where you expect, Compute Using is almost always the cause.
+--- ex: Writing them yourself
+```tableau
+RUNNING_SUM(SUM([Sales]))               // cumulative total
+SUM([Sales]) / TOTAL(SUM([Sales]))      // share of total
+RANK(SUM([Sales]))                      // 1 = highest
+LOOKUP(SUM([Sales]), -1)                // previous period's value
+```
+Table calculations always wrap an **aggregate** like `SUM([Sales])`.
+--- learn: LOD expressions [beyond]
+Level of Detail (LOD) expressions calculate at a level you choose, **independent of the view**:
+```tableau
+{ FIXED [Customer ID] : SUM([Sales]) }      // each customer's lifetime sales
+{ FIXED [Customer ID] : MIN([Order Date]) } // each customer's first order date
+```
+Use them for customer-level metrics (lifetime value, first purchase cohort) on charts that show something else, like region. `INCLUDE` and `EXCLUDE` are the related variants.
+--- warn: Filters and table calcs
+Table calculations run **last**, on what's left after filtering. Filter to March only and the "running total" becomes just March. A % of total after a filter is a % of the **filtered** total. Check this whenever numbers look odd after filtering.
+--- quiz
+Monthly sales Jan 100, Feb 150, Mar 120. Running total for March?
+* 120 || That's March alone.
+* 270 || That's Feb + Mar.
+*+ 370 || Right. 100 + 150 + 120.
+* 123.3 || That's the average.
+--- quiz
+Which gives each customer's total sales regardless of what's in the view?
+* `RUNNING_SUM(SUM([Sales]))` || That's a table calculation across the view.
+*+ `{ FIXED [Customer ID] : SUM([Sales]) }` || Right. A FIXED LOD ignores the view's dimensions.
+* `SUM([Sales])` || That depends on the view's level of detail.
+* `RANK(SUM([Sales]))` || That ranks rather than totals.
+--- flash
+Q: Name four quick table calculations.
+A: **Running total**, **percent of total**, **difference / percent difference**, **rank** (also moving average).
+Q: What does Compute Using control?
+A: The **direction/scope** a table calculation runs over (across, down, or a field).
+Q: Running total formula?
+A: `RUNNING_SUM(SUM([Sales]))`
+Q: Share of total formula?
+A: `SUM([Sales]) / TOTAL(SUM([Sales]))`
+Q: What is a FIXED LOD expression?
+A: A calculation at a level you specify, **independent of the view**: `{ FIXED [Dim] : AGG([Measure]) }`
+Q: When do table calcs run?
+A: **Last**, after filters, on the data in the view.
+
+=== tab-09 | Building charts in Tableau | 9
+--- why: The right chart, built fast
+The chart-choosing rules from Python apply here too. Tableau just builds them by dragging. Knowing the recipe for each common chart makes you quick in a technical test.
+--- ex: Bar and line
+- **Bar**: dimension (Category) on Rows, measure (SUM(Sales)) on Columns → horizontal bars. Sort with the sort icon on the toolbar.
+- **Line**: continuous Order Date (green Month) on Columns, SUM(Sales) on Rows. Add Category to **Colour** for one line per category.
+- **Two measures**: drag a second measure onto the axis to get a **dual axis** (right-click → Synchronise Axis if they share units), or use **Measure Names / Measure Values** for side by side.
+--- ex: Scatter and histogram
+- **Scatterplot**: SUM(Sales) on Columns, SUM(Profit) on Rows, then Customer Name on **Detail** (one dot per customer). Analytics pane → **Trend Line**.
+- **Histogram**: right-click a measure → Create → **Bins** (set the bin size), put the bin field on Columns and COUNT of rows on Rows. Or select one measure and pick histogram in Show Me.
+--- learn: More chart types
+- **Box plot**: Analytics pane → Box Plot on a dot chart. Shows median, quartiles, outliers.
+- **Highlight table**: a table with cells coloured by value (Marks = Square). Great for spotting patterns in a crosstab.
+- **Bullet chart**: actual as a bar, **target** as a reference line. Perfect for "actual vs target" KPIs.
+- **Treemap**: nested rectangles sized by a measure. Shows parts of a whole with many categories (use carefully, as sizes are hard to compare).
+- **Text table (crosstab)**: when people genuinely need exact numbers.
+--- ex: Maps
+Give a field a geographic role (Country, State, City, Postcode) and double-click it: Tableau plots it with **generated latitude and longitude**.
+- **Point / symbol map**: circles sized by a measure (e.g. sales by city).
+- **Filled (choropleth) map**: regions shaded by a measure, ideally a **rate** (sales per customer), not a raw total, because big areas dominate otherwise.
+--- quiz
+The quickest Tableau chart for "actual vs target" per salesperson?
+* Treemap || A treemap shows parts of a whole.
+*+ Bullet chart || Right. Bar for actual, reference line for target.
+* Histogram || That's a distribution.
+* Pie chart || Hard to compare against a target.
+--- quiz
+On a scatter of Sales vs Profit, how do you get one dot per product?
+* Put Product on Columns || That splits into separate panes.
+*+ Put Product on Detail || Right. Detail increases granularity without headers.
+* Put Product on Filters || That filters rather than splits.
+* Change SUM to AVG || That changes the aggregation, not the number of dots.
+--- flash
+Q: How do you build a histogram in Tableau?
+A: Create **Bins** from a measure, then put the bins on Columns and a **count** on Rows.
+Q: Chart for actual vs target?
+A: **Bullet chart**
+Q: Add a trend line?
+A: **Analytics pane → Trend Line**
+Q: Point map vs filled map?
+A: **Point/symbol** = circles at locations. **Filled (choropleth)** = shaded regions.
+Q: Two measures on one chart?
+A: **Dual axis** (or Measure Names / Measure Values).
+Q: What is a highlight table?
+A: A crosstab with **cells coloured by value**.
+
+=== tab-10 | Interactivity: filters, parameters, actions | 9
+--- why: Let users answer their own questions
+An interactive dashboard means a regional manager can click "North" and see their own numbers, without asking you for a new report. That saves everyone time and is a big part of why companies buy Tableau.
+--- learn: Filters
+Drag a field to **Filters**, then right-click → **Show Filter** to give users a control (dropdown, slider, checkboxes).
+- **Dimension filters**: pick values (Region = North).
+- **Measure filters**: ranges (Sales > 1,000).
+- **Date filters**: ranges or relative dates ("last 3 months").
+
+Scope:
+- **Regular**: one sheet.
+- **Global**: right-click → Apply to Worksheets → **All Using This Data Source**.
+- **Context**: right-click → **Add to Context** (pill turns **grey**). It filters **first**, so other filters (like Top 10) work on what's left.
+--- ex: Why context filters matter
+"Top 10 products **in the West**." A Top 10 filter and a Region filter normally run at the same time, so you get the overall top 10, then only the ones that happen to be in the West (maybe 3).
+
+Add Region to **context** and it filters first. Now Top 10 is calculated **within** the West: 10 products.
+--- learn: Parameters
+A **parameter** is a user-controlled value: a number, date, or list. On its own it does nothing; you **use it in a calculation**:
+```tableau
+CASE [Choose Measure]       // a parameter: Sales / Profit / Quantity
+WHEN 'Sales' THEN SUM([Sales])
+WHEN 'Profit' THEN SUM([Profit])
+ELSE SUM([Quantity])
+END
+```
+Put this calculated field on the chart and right-click the parameter → **Show Parameter**. Users can now switch the metric, change a target, or set "Top N".
+--- learn: Actions, hierarchies, groups, sets
+- **Dashboard actions** (Dashboard → Actions): **Filter** (click a bar to filter other charts), **Highlight** (click to highlight related marks), **URL** (click to open a web page or report).
+- **Hierarchy**: drag Sub-Category onto Category to create a drill-down (the + / − icons).
+- **Group**: combine values into a new category (several products → "Accessories").
+- **Set**: a custom subset with **In / Out** membership, like "Top 20 customers by sales", usable for colour or comparisons.
+--- quiz
+"Top 10 products in the selected region" shows only 4 products. The fix?
+*+ Add the Region filter to context || Right. Context filters run first, so Top 10 is calculated within the region.
+* Delete the Top 10 filter || You still need Top 10.
+* Use a blend || The data source isn't the issue.
+* Change to an extract || That doesn't change filter order.
+--- quiz
+Filter vs parameter?
+* They're identical || They behave differently.
+*+ A filter removes data; a parameter is a user input used in calculations || Right.
+* A parameter removes data; a filter is a user input || It's the other way round.
+* Parameters only work with dates || They can be numbers, text or dates.
+--- real: On the job
+Q: A sales director wants one dashboard where she can switch between sales, profit and units, and click a region to see its products. How?
+I'd create a **parameter** listing the three metrics and a **CASE** calculated field that returns the chosen one, and use that field on the charts so one dashboard serves all three questions. Then I'd add a **filter action** so clicking a region in the map or bar chart filters the product chart. I'd keep filters to the few she actually needs and label the controls clearly.
+--- flash
+Q: How do you make a filter apply to every sheet using the same data?
+A: Right-click → **Apply to Worksheets → All Using This Data Source**.
+Q: What does a context filter do?
+A: Filters **first**, so other filters (e.g. Top N) work within it. Its pill turns **grey**.
+Q: What is a parameter?
+A: A **user-controlled value** that does something only when used in a calculation, filter or reference line.
+Q: Three types of dashboard action?
+A: **Filter**, **Highlight**, **URL**.
+Q: Group vs set?
+A: **Group** = combine values into a new category. **Set** = a subset with **In/Out** membership.
+Q: How do you make a drill-down?
+A: Create a **hierarchy** (drag one dimension onto another).
+
+=== tab-11 | Choosing metrics and KPIs | 7
+--- why: Measure what matters
+A dashboard is only as good as the numbers on it. Pick the wrong metrics and people make confident decisions based on things that don't matter. Choosing KPIs well is a judgment skill that interviewers love to probe.
+--- learn: Metric vs KPI
+- A **metric** is any number you track (website visits, orders, returns).
+- A **KPI** (key performance indicator) is a metric tied directly to a **business goal**, with a **target** (e.g. "Repeat purchase rate ≥ 35% by Q4").
+
+All KPIs are metrics, but most metrics aren't KPIs.
+--- learn: Leading vs lagging
+- **Lagging** indicators report outcomes after the fact: revenue, profit, churn rate.
+- **Leading** indicators predict them: pipeline value, trial sign-ups, customer satisfaction, website add-to-baskets.
+
+A good dashboard pairs them: lagging tells you **where you are**, leading tells you **where you're heading**.
+--- warn: Common KPI mistakes
+- **Vanity metrics**: look impressive but don't drive decisions (total social followers, page views). Prefer **actionable** ones (conversion rate, engagement that leads to sales).
+- **Too many KPIs**: 25 numbers means nothing stands out. Aim for a focused handful.
+- **Stale data**: a KPI updated monthly can't support a daily decision. Match refresh frequency to the decision.
+- **No context**: a number without a target, a comparison period or a trend can't be judged.
+--- ex: Good KPIs come with context
+| KPI | This month | Target | vs last month |
+|---|---|---|---|
+| Revenue | £182k | £175k | ▲ 4% |
+| Repeat purchase rate | 31% | 35% | ▼ 2 pts |
+| Avg delivery days | 2.8 | ≤ 3 | ▲ 0.3 |
+
+Each one is tied to a goal, has a target, and shows direction, so the reader knows instantly what needs attention (repeat purchases).
+--- quiz
+Which is most likely a vanity metric for an online shop?
+* Conversion rate || That links traffic to sales.
+* Average order value || That drives revenue.
+*+ Total Instagram followers || Right. Impressive, but not directly tied to sales or decisions.
+* Repeat purchase rate || That's a strong retention KPI.
+--- quiz
+Which is a leading indicator for next quarter's sales?
+* Last quarter's revenue || That's lagging.
+*+ Value of the sales pipeline || Right. It predicts future sales.
+* Annual profit || That's lagging.
+* Last year's churn || That's lagging.
+--- real: Interview question
+Q: "How would you decide which KPIs to put on a dashboard?"
+I'd start from the **business goals** and the **decisions** the users need to make, ideally agreeing them with a senior stakeholder. For each goal I'd pick a few metrics that are **actionable**, not vanity, and pair **lagging** outcomes (revenue, churn) with **leading** signals (pipeline, satisfaction). Each KPI gets a clear definition, a **target**, a comparison period and the right refresh frequency. I'd keep it to a focused handful and move everything else to a detail page.
+--- flash
+Q: Metric vs KPI?
+A: A **KPI** is a metric tied to a **business goal** with a **target**.
+Q: Leading vs lagging indicators?
+A: **Lagging** = outcomes after the fact (revenue). **Leading** = predict outcomes (pipeline, sign-ups).
+Q: What is a vanity metric?
+A: A number that looks good but **doesn't drive decisions** (e.g. follower count).
+Q: Three common KPI mistakes?
+A: **Vanity metrics**, **too many KPIs**, **stale data** (also: no context).
+Q: What context should a KPI have?
+A: A **target**, a **comparison** (last period) and **direction/trend**.
+
+=== tab-12 | Designing dashboards | 9
+--- why: Clear in five seconds
+Busy managers glance at a dashboard for seconds. If they can't find the answer, they'll ask you instead, or worse, misread it. A clear process and a few layout rules make your dashboards genuinely used.
+--- learn: The design process
+1. **Define**: who are the users, what decisions do they make, which metrics answer them? The most important step.
+2. **Prototype**: sketch the layout on paper or a whiteboard (low fidelity), then a rough mock-up. Get feedback **before** building.
+3. **Develop**: build it in Tableau, test values against the source, refine.
+4. **Deploy**: publish, train users, gather feedback and keep improving.
+
+Good dashboards are **accurate**, **clear** and **relevant**.
+--- learn: Layout: where eyes go
+People scan from the **top left**, often in an **F** or **Z** pattern. So:
+- **Top left**: the headline KPIs (big numbers, called BANs).
+- **Middle**: the main trend or comparison chart.
+- **Bottom / right**: detail and breakdowns.
+- Filters together in one consistent place, with clear labels.
+
+Think of it like a news article: headline first, supporting detail after.
+--- learn: Colour with purpose
+- Use **one neutral colour** for most marks and an **accent** for what needs attention.
+- **Red/green** for bad/good only if you also add icons or labels (colour-blindness), or use orange/blue.
+- Keep colours **consistent**: if "West" is blue on one chart, it's blue on every chart.
+- Sequential colours for low → high, diverging for above/below a target.
+--- ex: Building it in Tableau
+- **Size**: set a **fixed size** (e.g. 1200 × 800) so the layout doesn't shift between screens.
+- **Containers**: horizontal and vertical containers keep charts aligned.
+- **Device layouts**: Device Preview → add a **Phone** layout and stack the key charts vertically.
+- **Titles and tooltips**: rename sheets with titles that state the finding, and edit tooltips into plain sentences.
+--- warn: Slow dashboards
+Common causes: **live connections** to big sources, **too many marks** (thousands of dots), **many filters** and heavy calculations, and bloated workbooks.
+
+Fixes: use **extracts**, show **aggregated** summaries, reduce filters (or make "Only Relevant Values" filters fewer), push heavy calculations into the data source, and hide unused fields. Use the **Performance Recorder** (Help → Settings and Performance) to find the slow parts.
+--- quiz
+What's the first step in the dashboard design process?
+* Choose colours || That comes much later.
+* Build charts in Tableau || That's Develop.
+*+ Define users, their decisions and the metrics they need || Right.
+* Publish to the server || That's Deploy.
+--- quiz
+Where should the most important KPI go?
+*+ Top left || Right. People start scanning from there.
+* Bottom right || That's where attention ends.
+* Inside a tooltip || Hidden until hover.
+* On a second dashboard || Make it visible straight away.
+--- real: On the job
+Q: A stakeholder says your dashboard is "too busy". What do you do?
+I'd go back to the **Define** step: ask which decisions they use it for and which numbers they actually look at. Then I'd cut to the few KPIs that serve those decisions, put them as big numbers **top left**, keep one main chart, move detail to a drill-down page or tooltips, use one accent colour for what needs action, and test the new version with them before replacing the old one.
+--- flash
+Q: The four stages of dashboard design?
+A: **Define → Prototype → Develop → Deploy**
+Q: Three qualities of a good dashboard?
+A: **Accurate, clear, relevant**
+Q: Where do people look first?
+A: **Top left** (then F or Z scanning patterns).
+Q: How do you make a phone version in Tableau?
+A: **Device Preview → add a Phone layout**.
+Q: Four causes of slow dashboards?
+A: **Live connections**, **too many marks**, **too many filters/calculations**, **bloated workbooks**.
+Q: How should colour be used on a dashboard?
+A: Neutral for most marks, **one accent** for what matters, consistent across charts, colour-blind safe.
+
+=== tab-13 | Stories, tooltips and presenting | 8
+--- why: From dashboard to decision
+A dashboard monitors. A **story** persuades. When you present findings to stakeholders, you guide them through the data to a recommendation, and Tableau has features built for exactly that.
+--- learn: Tableau stories
+A **story** is a sequence of **story points**, each holding a sheet or dashboard plus a caption. Use them to walk through an analysis step by step: the context, the finding, the evidence, the recommendation.
+
+Common story patterns: **change over time**, **drill down** (from overall to a specific area), **zoom out** (from one case to the bigger picture), **contrast** (compare two groups), **intersection** (when one measure overtakes another) and **outliers** (what's unusual and why).
+--- learn: Tooltips, annotations, dynamic titles
+- **Custom tooltips** (Marks card → Tooltip): rewrite them as a sentence: "**West** sold **£42k** in March, **12%** above target."
+- **Annotations** (right-click a mark → Annotate): call out the one point that matters, like a spike or dip and its cause.
+- **Dynamic titles**: insert fields or parameters into titles so they update with filters: "Sales for <Region>, <Year>".
+--- learn: Presenting to stakeholders
+- **Know your audience**: executives want the answer and the impact; analysts want the method.
+- **Start with the conclusion**, then show the evidence.
+- **One message per view**, with the title stating it.
+- **Live** presentations: rehearse, have a backup (PDF export), and pause for questions. **Recorded** ones: be concise and add captions, because nobody can interrupt to ask.
+- **Finish with a recommendation** and the next step.
+--- learn: Tableau vs Power BI [beyond]
+Both are leading BI tools. **Power BI** is common in Microsoft-based organisations, uses DAX for calculations and Power Query for cleaning. **Tableau** is strong for flexible visual exploration. The concepts you've learned (connecting, modelling, aggregations, calculated fields, filters, dashboard design, KPIs) transfer directly, so saying "I've used Tableau and understand the concepts behind Power BI" is a fair, honest line for applications.
+--- quiz
+Which story pattern fits "Online sales overtook in-store sales in 2024"?
+* Drill down || That goes from overall to a specific area.
+*+ Intersection || Right. One measure crosses another.
+* Outliers || That focuses on unusual points.
+* Zoom out || That widens from one case.
+--- quiz
+What's a dynamic title?
+* A title that animates || It's about content, not animation.
+*+ A title that inserts field or parameter values, so it updates with the selection || Right.
+* A title on a story point only || Any sheet can have one.
+* A tooltip || Tooltips appear on hover.
+--- real: Interview question
+Q: "Walk me through a dashboard you built."
+Use a clear structure: the **audience and question** (who it was for and what decision it supported), the **data** (sources, how you connected and cleaned it), the **design** (which KPIs and charts and why, layout, interactivity like filters or parameters), the **insight** it revealed, and the **impact or recommendation**. If you can, share a Tableau Public link to a portfolio version built with public data, so they can click through it.
+--- flash
+Q: What is a Tableau story?
+A: A sequence of **story points** (sheets/dashboards with captions) that guide an audience.
+Q: Name four story patterns.
+A: **Change over time**, **drill down**, **zoom out**, **contrast** (also intersection, outliers).
+Q: How do you call out one point on a chart?
+A: Right-click → **Annotate** (mark, point or area).
+Q: What makes a good tooltip?
+A: A **plain-English sentence** with the key numbers, not raw field names.
+Q: How should a stakeholder presentation start?
+A: With the **conclusion/answer**, then the evidence.
+Q: How do you make a title update with filters?
+A: Insert the field or parameter into the title (**dynamic title**).

@@ -1,0 +1,348 @@
+=== tab-01 | What Tableau is and how it's laid out | 7
+--- why: The analyst's dashboard tool
+Tableau is one of the most widely used business intelligence (BI) tools. You drag fields onto a canvas and it draws the chart, so you can explore data quickly and build **interactive dashboards** that managers can filter themselves. Many data analyst job ads list "Tableau or Power BI", and the ideas transfer between the two.
+--- learn: Sheet, dashboard, story
+A Tableau **workbook** (the file) holds three kinds of tab:
+- **Worksheet (sheet)**: one chart or table, called a **view**.
+- **Dashboard**: several sheets arranged on one screen, usually linked so clicking one filters the others.
+- **Story**: a sequence of sheets or dashboards, like slides, that walks an audience through a narrative.
+--- learn: The worksheet interface
+- **Data pane** (left): every field in your data source.
+- **Columns** and **Rows** shelves: drag fields here to build the chart's axes or headers.
+- **Marks card**: controls the chart type and what's encoded with **Colour**, **Size**, **Label**, **Detail** and **Tooltip**.
+- **Filters** shelf: limits what data is shown.
+- **Show Me** (top right): suggests chart types that suit the fields you've selected.
+--- learn: Products and file types
+- **Tableau Desktop**: the authoring tool.
+- **Tableau Public**: free, but everything you save is **public on the web**.
+- **Tableau Cloud / Server**: where organisations publish dashboards for colleagues.
+
+Files:
+- **.twb** workbook: the charts only; it **points** to the data.
+- **.twbx** packaged workbook: the charts **plus a copy of the data**, so someone else can open it.
+- **.hyper**: a Tableau data extract.
+--- warn: Public means public
+Never save company or customer data to Tableau Public. Anyone can find and download it. Public is great for **portfolio projects** using open data sets, which is a strong thing to show recruiters.
+--- quiz
+You email a colleague a .twb file and they can't see any data. Why?
+* .twb files are corrupted by email || That's not the issue.
+*+ A .twb only points to the data. Send a packaged .twbx instead || Right. A .twbx bundles the data with the workbook.
+* They need Tableau Public || Any Tableau Desktop can open it if it has the data.
+* The data was filtered out || The data isn't included at all.
+--- quiz
+What is a Tableau dashboard?
+* A single chart || That's a worksheet (view).
+*+ Several sheets arranged together on one screen, often interactive || Right.
+* A sequence of slides || That's a story.
+* The data source page || That's where you connect to data.
+--- flash
+Q: Worksheet vs dashboard vs story?
+A: **Worksheet** = one chart. **Dashboard** = several sheets on one screen. **Story** = a sequence of sheets/dashboards, like slides.
+Q: .twb vs .twbx?
+A: **.twb** points to the data. **.twbx** (packaged) includes a copy of the data.
+Q: What does the Marks card control?
+A: The chart type and the **Colour, Size, Label, Detail and Tooltip** encodings.
+Q: What does Show Me do?
+A: Suggests chart types that suit the fields you've selected.
+Q: The catch with Tableau Public?
+A: Everything saved there is **public**. Never use confidential data.
+
+=== tab-02 | Connecting to data: live vs extract | 6
+--- why: Fast and fresh, pick the right one
+Before you build anything, you connect Tableau to data: an Excel file, a CSV, a SQL database, a cloud service. How you connect decides whether your dashboard shows **today's** numbers and how **fast** it runs.
+--- learn: Live connection
+Tableau sends queries **directly to the original source** every time the view changes.
+- **Pro**: always up to date (real-time or near real-time).
+- **Con**: only as fast as the source. A slow or busy database means a slow dashboard, and it needs a connection to the source.
+--- learn: Extract
+A **snapshot** of the data saved in Tableau's own fast format (.hyper).
+- **Pro**: usually much **faster**, works offline, can be filtered down to only the rows you need.
+- **Con**: it's only as fresh as the last **refresh**. On Tableau Server or Cloud you schedule refreshes (e.g. every night at 6am).
+
+You choose with the **Live / Extract** option at the top right of the Data Source page.
+--- ex: Choosing in practice
+| Situation | Choose |
+|---|---|
+| Operations screen tracking orders as they arrive | Live |
+| Monthly sales dashboard over 10 million rows | Extract (refresh daily) |
+| Working on a train with no internet | Extract |
+| Data source is a slow shared database | Extract |
+--- quiz
+A dashboard over a huge database is very slow, and the business only needs yesterday's figures. Best fix?
+*+ Switch to an extract that refreshes overnight || Right. It's faster, and yesterday's data is all that's needed.
+* Keep the live connection || That's what's slow.
+* Add more filters || That may add more processing.
+* Use Tableau Public || That doesn't help speed and exposes the data.
+--- flash
+Q: Live connection: pro and con?
+A: **Always current**, but only as **fast as the source**.
+Q: Extract: pro and con?
+A: **Faster** and works offline, but only as **fresh as its last refresh**.
+Q: Tableau's extract file format?
+A: **.hyper**
+Q: How do you keep an extract up to date on Tableau Server/Cloud?
+A: Schedule **extract refreshes**.
+
+=== tab-03 | Combining tables: relationships, joins, unions, blends | 9
+--- why: Data lives in more than one table
+Orders in one table, customers in another, targets in a spreadsheet. Tableau gives you four ways to combine them. Picking the wrong one is the most common cause of **duplicated** or **missing** numbers.
+--- learn: Relationships (the default)
+Drag two tables onto the Data Source canvas and Tableau draws a **"noodle"** between them, a **relationship**. The tables stay **separate**; Tableau works out the right join automatically for each chart, based on the fields you use.
+
+This avoids most duplication problems, so it's the **safe starting point**. Use the others when you need more control.
+--- learn: Joins
+Double-click a table to open its physical layer, then join, exactly like SQL:
+- **Inner**: only rows that match in both.
+- **Left**: all rows from the left, matches from the right (nulls where none).
+- **Right**: the opposite.
+- **Full outer**: everything from both.
+
+A join creates **one combined table**. If the key isn't unique on one side, rows **multiply**.
+--- learn: Unions and blends
+- **Union**: **stacks** tables with the **same columns** on top of each other, like January + February + March sales sheets into one table. Tables must come from the **same connection**.
+- **Blend**: combines data from **different connections** (e.g. sales in a SQL database and targets in Excel). Tableau queries each source separately, **aggregates** each, then matches them on a linking field. It works like an aggregated left join, with a primary (blue tick) and secondary (orange tick) source.
+--- ex: Which one?
+| Need | Use |
+|---|---|
+| Orders + Customers, normal analysis | Relationship |
+| You need exact control of matching rows | Join |
+| 12 monthly files with the same layout | Union |
+| SQL sales + Excel targets | Blend (or relationship if both are in one data source) |
+--- warn: Join red flags
+- **Totals too high**: duplicate keys multiplying rows. Check with `COUNTD` on the key versus the row count.
+- **Unexpected nulls**: keys don't match (spelling, spaces, text vs number) or the wrong join type.
+- **Gigantic row count**: a missing join condition (a Cartesian product).
+--- quiz
+You have 12 monthly sales files with identical columns. How do you combine them?
+* Join || A join puts tables side by side on a key.
+*+ Union || Right. It stacks tables with the same structure.
+* Blend || Blends combine aggregated data from different connections.
+* Relationship || Relationships link different tables on a key.
+--- quiz
+After joining Orders to a Customers table, total sales doubled. Most likely cause?
+* Tableau's default aggregation is wrong || The join is the suspect.
+*+ Duplicate customer IDs in the Customers table multiplied the order rows || Right. Check the key is unique.
+* An extract was used || That doesn't change totals.
+* A union was needed || A union wouldn't double totals here.
+--- real: Interview question
+Q: "What's the difference between a join and a blend in Tableau?"
+A **join** combines tables at **row level** into one table before aggregating, and the tables normally come from the **same connection**. A **blend** works across **different data sources**: Tableau queries each one separately, **aggregates** each to the level of the view, then links them on a common field, like a left join from the primary source. Blends are useful for things like comparing database sales with targets in a spreadsheet. Today I'd usually try **relationships** first, because they handle different levels of detail without duplicating data.
+--- flash
+Q: Tableau's default way to combine tables?
+A: **Relationships** (the "noodle"). Tables stay separate, and joins are worked out per chart.
+Q: What does a union do?
+A: **Stacks** tables with the same columns (more rows).
+Q: When do you use a blend?
+A: To combine data from **different connections**. It aggregates each source, then links them.
+Q: Symptom of duplicate join keys?
+A: **Inflated totals** (rows multiplied).
+Q: How do you check a key is unique in Tableau?
+A: Compare `COUNTD([Key])` with the row count.
+
+=== tab-04 | Dimensions, measures, blue and green | 7
+--- why: Tableau's core idea
+Every field in Tableau has two labels that decide how it behaves when you drag it into a view. Once you get these, Tableau stops feeling random and starts doing what you expect.
+--- learn: Dimensions vs measures
+- **Dimensions** are **qualitative**: names, categories, regions, dates. They **slice** the data and set how many marks appear.
+- **Measures** are **quantitative** numbers: sales, profit, quantity. Tableau **aggregates** them (SUM by default).
+
+In the data pane, dimensions are listed above the line and measures below.
+--- learn: Blue and green pills
+- **Blue = discrete**: separate values. Creates **headers** (labels like East, West).
+- **Green = continuous**: an unbroken range. Creates an **axis** (a scale).
+
+Most of the time dimensions are blue and measures are green, but you can switch any field: right-click the pill → Discrete / Continuous.
+--- ex: Dates are the classic case
+Drag Order Date to Columns and Tableau shows `YEAR(Order Date)` as a **blue** pill: one header per year, giving separate bars or points.
+
+Right-click → choose the **green** "Month" option (lower in the menu) and you get a **continuous** timeline axis, perfect for a smooth line chart over every month.
+
+Upper set of date options = **date parts** (discrete). Lower set = **date values** (continuous).
+--- learn: Data types and roles
+Each field also has a **data type**, shown by its icon: Abc (text), # (number), calendar (date), globe (geographic), T|F (Boolean).
+
+Fix types on the Data Source page or by right-clicking the field → Change Data Type. Assign a **geographic role** (Country, City, Postcode) so Tableau can map it.
+--- quiz
+A green pill on Columns creates…
+* Headers || Blue (discrete) pills create headers.
+*+ An axis || Right. Green means continuous, so you get a continuous scale.
+* A filter || Pills on Columns build the view.
+* A tooltip || Tooltips are on the Marks card.
+--- quiz
+"Region" is a…
+*+ Dimension, usually discrete (blue) || Right. It's a category that slices the data.
+* Measure, continuous (green) || Region isn't a number.
+* Measure, discrete || It's not a measure.
+* Neither || It's a classic dimension.
+--- flash
+Q: Dimension vs measure?
+A: **Dimension** = categories that slice data. **Measure** = numbers that get aggregated.
+Q: Blue vs green pills?
+A: **Blue = discrete** (headers). **Green = continuous** (axis).
+Q: Default aggregation for a measure?
+A: **SUM**
+Q: How do you make Tableau map a field?
+A: Assign a **geographic role** (e.g. Country, City, Postcode).
+Q: How do you get a continuous monthly timeline?
+A: Use the **green** (continuous) Month date option, not the blue date part.
+
+=== tab-05 | Aggregation and level of detail | 7
+--- why: Why the number changed
+"I dragged Profit in and it shows 286,000. Then I added Region and it shows four numbers." That's **granularity** at work. Understanding it means you'll always know what each mark represents.
+--- learn: Aggregation and granularity
+- **Aggregation**: combining many rows into one value (SUM, AVG, MEDIAN, COUNT, COUNTD, MIN, MAX).
+- **Granularity (level of detail)**: what **one mark** represents.
+
+The **dimensions in the view** set the granularity. Profit alone = 1 mark (the total). Add Region (4 regions) = 4 marks. Add Category too = 4 × 3 = 12 marks.
+
+More dimensions → more detail → less aggregation.
+--- ex: The Detail shelf
+Scatterplot: SUM(Sales) on Columns, SUM(Profit) on Rows gives **one dot**, the grand total.
+
+Drag **Customer Name** onto **Detail** on the Marks card: now there's **one dot per customer**. Detail changes the granularity without adding colour, labels or headers.
+--- learn: Changing the aggregation
+Right-click a green measure pill → **Measure** → choose Average, Median, Count, Count (Distinct)…
+
+- **COUNT** counts rows.
+- **COUNTD** counts **distinct** values. "How many customers ordered?" is `COUNTD(Customer ID)`, because one customer can have many orders.
+--- quiz
+Sales on Rows, Region (4 values) on Columns, Category (3 values) on Colour as stacked segments. How many marks?
+* 1 || Each dimension adds detail.
+* 4 || Category also splits the bars.
+* 7 || Combinations multiply, not add.
+*+ 12 || Right. 4 regions × 3 categories.
+--- quiz
+How do you count the number of different customers who placed orders?
+* SUM(Customer ID) || Adding up ID numbers is meaningless.
+* COUNT(Customer ID) || That counts rows (orders), including repeats.
+*+ COUNTD(Customer ID) || Right. Distinct count.
+* AVG(Customer ID) || That's meaningless.
+--- flash
+Q: What is granularity?
+A: The **level of detail**: what one mark represents.
+Q: What sets the granularity of a view?
+A: The **dimensions** in the view (Rows, Columns, Marks card).
+Q: What does the Detail shelf do?
+A: Adds a dimension to **increase granularity** without changing colour, labels or headers.
+Q: COUNT vs COUNTD?
+A: **COUNT** = rows. **COUNTD** = distinct values.
+
+=== tab-06 | Cleaning and reshaping in Tableau | 8
+--- why: Fix it before you chart it
+Nulls create gaps in line charts, text-formatted numbers can't be summed, and wide spreadsheets can't be charted properly. Tableau has tools to fix most of these without going back to Excel.
+--- ex: Handling nulls
+```tableau
+IFNULL([Profit], 0)       // replace null with 0
+ZN([Quantity])            // same idea: null → zero, for numbers
+ISNULL([Postcode])        // TRUE where the value is missing
+```
+Only replace with 0 when "missing" really **means** zero (no sales). A missing temperature isn't 0°C.
+--- learn: Pivot: wide to long
+Sales arriving as columns **Jan | Feb | Mar** can't make one line chart, because the month is spread across three columns.
+
+On the Data Source page, select the three columns → right-click → **Pivot**. You get two new fields, **Pivot Field Names** (the month) and **Pivot Field Values** (the sales). Rename them Month and Sales. This is the same idea as `melt` in Pandas.
+--- ex: Split
+A field like `Europe-East` holds two facts. Right-click → **Transform → Split** (or Custom Split on "-"). Or as a calculated field:
+```tableau
+SPLIT([Region], '-', 1)   // → Europe
+SPLIT([Region], '-', 2)   // → East
+```
+--- learn: Other quick fixes
+- **Change data type**: click the type icon on the field (e.g. text → number, text → date).
+- **Rename** a field or **alias** its values (show "NE" as "North East") without changing the data.
+- **Groups**: combine members, e.g. "UK", "U.K." and "United Kingdom" → one value.
+- **Data Interpreter**: cleans up messy Excel sheets with titles and merged headers.
+- **Tableau Prep** (separate tool): for bigger, repeatable cleaning flows.
+--- quiz
+Monthly sales arrive as 12 columns (Jan–Dec). What should you do first?
+*+ Pivot them into Month and Sales fields || Right. Long format lets you chart months on one axis.
+* Union the columns || Unions stack tables, not columns.
+* Blend them || A blend combines data sources.
+* Make 12 separate charts || Pivot once instead.
+--- quiz
+What does `ZN([Sales])` do?
+* Removes the Sales field || It returns the value.
+*+ Returns Sales, or 0 where Sales is null || Right.
+* Converts Sales to text || That's STR().
+* Counts nulls || ISNULL flags nulls.
+--- flash
+Q: Replace null with 0 for a number?
+A: `ZN([Field])` or `IFNULL([Field], 0)`
+Q: Flag missing values?
+A: `ISNULL([Field])` → TRUE/FALSE
+Q: Turn monthly columns into rows?
+A: **Pivot** (on the Data Source page).
+Q: Split "Europe-East"?
+A: **Split** / Custom Split, or `SPLIT([Region], '-', 1)`
+Q: Combine "UK" and "United Kingdom" into one value?
+A: Create a **group**.
+
+=== tab-07 | Calculated fields | 9
+--- why: Make the metric you need
+The data rarely has the exact measure the business asks for: profit margin, order size bands, days to ship. **Calculated fields** create them. They're the Tableau skill interviewers test most.
+--- ex: Creating one
+Analysis → **Create Calculated Field** (or right-click in the data pane). Name it, type the formula, click OK. It appears in the data pane like any field.
+```tableau
+[Sales] - [Cost]                          // gross profit per row
+DATEDIFF('day', [Order Date], [Ship Date])   // days to ship
+UPPER(TRIM([City]))                       // tidy text
+```
+Fields go in **square brackets**. Comments start with `//`.
+--- ex: IF and CASE for categories
+```tableau
+IF [Sales] >= 1000 THEN 'Large'
+ELSEIF [Sales] >= 200 THEN 'Medium'
+ELSE 'Small'
+END
+```
+```tableau
+CASE [Region]
+WHEN 'North' THEN 'Team A'
+WHEN 'South' THEN 'Team A'
+ELSE 'Team B'
+END
+```
+`IF` handles ranges and conditions. `CASE` is neater when matching exact values. Both must finish with **END**.
+--- learn: Useful functions
+- **Text**: `LEFT`, `RIGHT`, `MID`, `CONTAINS`, `REPLACE`, `UPPER`, `TRIM`, `SPLIT`
+- **Date**: `DATEDIFF`, `DATEADD`, `DATETRUNC('month', [Order Date])`, `DATEPART('year', ...)`, `TODAY()`
+- **Number**: `ROUND`, `ABS`
+- **Type**: `STR()`, `INT()`, `FLOAT()`, `DATE()`
+- **Logic**: `IF`, `CASE`, `AND`, `OR`, `IIF(condition, then, else)`
+--- warn: Row-level vs aggregate: the profit ratio trap
+Two orders: Sales 100, Profit 50 (50%), and Sales 1,000, Profit 100 (10%).
+```tableau
+[Profit] / [Sales]              // row-level: 50% and 10%, then Tableau SUMs them → 60%
+SUM([Profit]) / SUM([Sales])    // aggregate: 150 / 1,100 → 13.6%
+```
+For **ratios**, aggregate first, then divide. Even AVG of the row ratios gives 30%, which is still wrong. The true margin is **13.6%**.
+--- learn: Can't mix aggregate and non-aggregate
+`IF SUM([Sales]) > 1000 THEN [Region] END` errors: you can't mix an aggregated field with a non-aggregated one in the same calculation. Make both sides aggregate (e.g. `ATTR([Region])` or `MIN([Region])`), or both row-level.
+--- quiz
+Which correctly calculates overall profit margin?
+* `[Profit] / [Sales]` || That divides per row; then Tableau sums the ratios.
+*+ `SUM([Profit]) / SUM([Sales])` || Right. Aggregate first, then divide.
+* `AVG([Profit] / [Sales])` || An average of ratios ignores order size.
+* `SUM([Profit] / [Sales])` || Summing ratios is meaningless.
+--- quiz
+What's missing? `IF [Sales] > 500 THEN 'High' ELSE 'Low'`
+* THEN || THEN is there.
+*+ END || Right. Every IF and CASE must close with END.
+* ELSEIF || ELSEIF is optional.
+* Brackets around 'High' || Text needs quotes, not brackets.
+--- real: Interview question
+Q: "How would you calculate profit margin in Tableau, and what's the common mistake?"
+I'd create a calculated field `SUM([Profit]) / SUM([Sales])` and format it as a percentage. The mistake is writing `[Profit] / [Sales]`, which calculates a ratio on **every row** and then Tableau **sums** those ratios, giving a meaningless figure. With ratios you aggregate the numerator and denominator first, then divide, so large orders carry their proper weight.
+--- flash
+Q: How do you reference a field in a calculation?
+A: Square brackets: `[Sales]`
+Q: IF syntax in Tableau?
+A: `IF ... THEN ... ELSEIF ... THEN ... ELSE ... END`
+Q: Days between two dates?
+A: `DATEDIFF('day', [Start], [End])`
+Q: Correct profit-ratio formula?
+A: `SUM([Profit]) / SUM([Sales])`
+Q: Round a date down to its month?
+A: `DATETRUNC('month', [Order Date])`
+Q: Comment syntax in Tableau calculations?
+A: `//`

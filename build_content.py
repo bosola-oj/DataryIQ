@@ -54,6 +54,8 @@ TOPICS = {
                       files='content/wrangling_part*.txt'),
     'python': dict(name='Python Basics', blurb='Variables, data types, strings, lists, dictionaries, loops, functions and debugging, from zero.',
                    files='content/python_part*.txt'),
+    'pyviz': dict(name='Data Visualisation in Python', blurb='Matplotlib and Seaborn charts for counts, distributions, relationships and trends, designed clearly and honestly.', files='content/pyviz_part*.txt'),
+    'tableau': dict(name='Tableau & Data Visualisation', blurb='Connect, combine and calculate in Tableau, then build charts, interactive dashboards, KPIs and data stories.', files='content/tableau_part*.txt'),
 }
 
 for tid, cfg in TOPICS.items():

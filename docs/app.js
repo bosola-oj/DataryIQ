@@ -103,12 +103,12 @@ const inline = (s) => esc(s)
 // split "code   # comment" so the comment can drop onto its own line on phones
 function codeLine(line) {
   // trailing comment: Python "  # ..." or SQL "  -- ..."
-  const m = line.match(/^(.*?\S)(\s{2,}(?:#|--)\s.*)$/);
+  const m = line.match(/^(.*?\S)(\s{2,}(?:#|--|\/\/)\s.*)$/);
   if (m) {
     const [, code, rest] = m, gap = rest.match(/^\s*/)[0];
     return `<span class="ln">${esc(code)}<span class="gap">${gap}</span><span class="cm">${esc(rest.trim())}</span></span>`;
   }
-  if (/^\s*(#|--)/.test(line)) return `<span class="ln"><span class="cm">${esc(line)}</span></span>`;
+  if (/^\s*(#|--|\/\/)/.test(line)) return `<span class="ln"><span class="cm">${esc(line)}</span></span>`;
   return `<span class="ln">${esc(line) || ' '}</span>`;
 }
 function md(src) {
@@ -116,7 +116,7 @@ function md(src) {
   while (i < lines.length) {
     const l = lines[i];
     if (l.startsWith('```')) {
-      const lang = { sql: 'SQL', python: 'Python', r: 'R' }[l.slice(3).trim().toLowerCase()] || 'Code';
+      const lang = { sql: 'SQL', python: 'Python', r: 'R', excel: 'Excel', tableau: 'Tableau' }[l.slice(3).trim().toLowerCase()] || 'Code';
       const buf = []; i++;
       while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
       i++; html += `<div class="codebox" data-raw="${encodeURIComponent(buf.join('\n'))}"><div class="codebar"><span>${lang}</span><button class="copy" type="button">Copy</button></div><pre><code>${buf.map(codeLine).join('')}</code></pre></div>`; continue;
