@@ -1,0 +1,290 @@
+=== viz-07 | Trends over time: line charts | 7
+--- why: Is it going up or down?
+"How have sales moved this year?" "Did sign-ups drop after the price change?" Line charts are the standard way to show change over time, and they're on nearly every business dashboard.
+--- ex: lineplot from daily data
+```python
+import pandas as pd
+
+flights = sns.load_dataset('flights')    # monthly airline passengers, 1949–1960
+sns.lineplot(data=flights, x='year', y='passengers')
+```
+There are 12 rows per year (one per month), so Seaborn **averages** them and draws a shaded **95% confidence band** around the line. Add `errorbar=None` to remove the band.
+--- ex: One line per group
+```python
+sns.lineplot(data=flights, x='year', y='passengers', hue='month')
+```
+`hue` draws a separate line for each month. It's useful with a few groups and unreadable with many. For 12 lines, think about highlighting one or two (see the customising lesson).
+--- ex: Real dates: resample first
+```python
+sales['date'] = pd.to_datetime(sales['date'])        # make sure it's a real date
+monthly = sales.resample('ME', on='date')['revenue'].sum().reset_index()
+
+fig, ax = plt.subplots(figsize=(8, 4))
+sns.lineplot(data=monthly, x='date', y='revenue', marker='o', ax=ax)
+ax.set_title('Monthly revenue')
+```
+Daily data is often too noisy to read. `resample('ME')` groups by **month end** ('W' = week, 'QE' = quarter end), and `.sum()` totals each period. Make sure the column is a true datetime first, or the axis will be wrong.
+--- warn: Lines imply continuity
+Only use a line when the x-axis has a natural **order** (time, age, size). A line joining "London → Leeds → York" suggests a trend between cities that doesn't exist, so use bars for unordered categories.
+--- quiz
+Your data has many sales per day. What does `sns.lineplot(x='date', y='sales')` show for each date?
+*+ The mean sales, with a confidence band || Right. Repeated x values are aggregated (mean by default).
+* Every individual sale || Those are averaged into one point per date.
+* Total sales || The default estimator is the mean.
+* An error || It works and aggregates automatically.
+--- quiz
+Which is the **worst** use of a line chart?
+* Monthly revenue over two years || That's exactly what line charts are for.
+* Website visitors by hour of day || Hours are ordered, so a line is fine.
+*+ Average order value by product category || Right. Categories have no order, so use bars.
+* Temperature across a week || That's time-ordered.
+--- flash
+Q: Seaborn chart for change over time?
+A: `sns.lineplot`
+Q: What's the shaded band on a Seaborn lineplot?
+A: A **95% confidence interval** around the mean (remove it with `errorbar=None`).
+Q: How do you turn daily data into monthly totals?
+A: `df.resample('ME', on='date')['col'].sum()`
+Q: When should you NOT use a line chart?
+A: When the x-axis is **unordered categories**. Use bars.
+Q: What must a date column be before plotting time?
+A: A real **datetime** (`pd.to_datetime`).
+
+=== viz-08 | Several charts at once | 7
+--- why: Compare side by side
+Stakeholders often need two views together: distribution and trend, or this region vs that one. Putting charts side by side with shared axes makes comparisons honest and quick.
+--- ex: Subplots
+```python
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))   # 1 row, 2 charts
+
+sns.histplot(data=tips, x='total_bill', ax=axes[0])
+axes[0].set_title('Bill distribution')
+
+sns.boxplot(data=tips, x='day', y='total_bill', ax=axes[1])
+axes[1].set_title('Bills by day')
+
+fig.tight_layout()     # stops labels overlapping
+plt.show()
+```
+`axes` is a list of charts. `axes[0]` is the first, and `ax=` tells each Seaborn function where to draw. With `plt.subplots(2, 2)`, use `axes[0, 1]` (row, column).
+--- learn: Share the scale
+```python
+fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+```
+`sharey=True` gives both charts the **same y-axis**. Without it, each chart sets its own scale, so a small bar on one can look as big as a large bar on the other, which is a classic way to mislead by accident.
+--- ex: Facets with relplot
+```python
+sns.relplot(data=tips, x='total_bill', y='tip',
+            col='time', hue='smoker', height=4)
+```
+The figure-level `relplot` makes **one panel per value** of `col` (Lunch, Dinner), with shared axes automatically. Use `row=` for a grid. `kind='line'` makes line facets. `catplot` and `displot` do the same for category and distribution charts.
+--- ex: A title for the whole figure
+```python
+fig.suptitle('Restaurant bills, at a glance', fontsize=14)
+```
+`fig.suptitle` sits above all the subplots, and `ax.set_title` labels each one. With figure-level plots, use `g = sns.relplot(...)` then `g.figure.suptitle(...)`.
+--- quiz
+After `fig, axes = plt.subplots(1, 3)`, how do you draw a boxplot in the **middle** chart?
+* `sns.boxplot(..., ax=axes[2])` || Indexing starts at 0, so axes[2] is the third chart.
+*+ `sns.boxplot(..., ax=axes[1])` || Right. 0, 1, 2 are left, middle, right.
+* `sns.boxplot(..., ax=2)` || ax needs an axes object, not a number.
+* `axes.boxplot(...)` || Pick one axes from the array first.
+--- quiz
+Why use `sharey=True` when comparing two regions side by side?
+* It makes the chart smaller || It's about scale, not size.
+*+ Both charts use the same y-scale, so bar heights compare fairly || Right. Different scales can mislead.
+* It joins the two charts into one || They stay separate.
+* It's required for subplots || It's optional, but often wise.
+--- flash
+Q: How do you create 1 row of 2 charts?
+A: `fig, axes = plt.subplots(1, 2, figsize=(10, 4))`
+Q: How do you tell Seaborn which subplot to draw on?
+A: `ax=axes[0]` (or `axes[row, col]` for grids)
+Q: What does `fig.tight_layout()` do?
+A: Adjusts spacing so titles and labels **don't overlap**.
+Q: Why `sharey=True`?
+A: Same **y-scale** across panels, so comparisons are fair.
+Q: Quick small multiples, one panel per category?
+A: Figure-level plots with `col=` / `row=` (e.g. `sns.relplot(..., col='time')`)
+Q: Title above all subplots?
+A: `fig.suptitle('...')`
+
+=== viz-09 | Customising charts | 8
+--- why: From default to presentable
+A default chart answers your own question. A **customised** chart answers your stakeholder's question in five seconds, with a clear title, readable labels, sensible colours and the key point highlighted. This is what separates analysis from communication.
+--- ex: The essentials
+```python
+fig, ax = plt.subplots(figsize=(8, 4))
+sns.barplot(data=tips, x='day', y='total_bill', errorbar=None,
+            order=['Thur', 'Fri', 'Sat', 'Sun'], color='#7c5cc4', ax=ax)
+
+ax.set_title('Sunday has the highest average bill', loc='left')
+ax.set_xlabel('')                         # 'day' adds nothing
+ax.set_ylabel('Average bill ($)')
+sns.despine()                             # remove top and right borders
+plt.show()
+```
+The title **states the finding** rather than "Bar chart of bills". `color=` sets one colour for all bars.
+--- ex: Palettes and style
+```python
+sns.set_theme(style='white', palette='colorblind')   # whole notebook
+
+sns.scatterplot(data=tips, x='total_bill', y='tip',
+                hue='day', palette='Set2')            # just this chart
+```
+- **Categorical** palettes for groups: 'colorblind', 'Set2', 'tab10'
+- **Sequential** for low → high: 'Blues', 'viridis'
+- **Diverging** for below/above a midpoint: 'coolwarm', 'RdBu'
+--- ex: Highlight what matters
+```python
+order = ['Thur', 'Fri', 'Sat', 'Sun']
+colours = ['#7c5cc4' if d == 'Sun' else '#d3d3d3' for d in order]
+
+sns.barplot(data=tips, x='day', y='total_bill', order=order,
+            hue='day', palette=colours, legend=False, errorbar=None)
+```
+Grey out everything except the bar you're talking about. The eye goes straight to the coloured one. This is one of the most effective tricks in data presentation.
+--- ex: Annotations, ticks and limits
+```python
+ax.annotate('Outlier: $50.81', xy=(50.81, 10), xytext=(35, 9),
+            arrowprops=dict(arrowstyle='->'))
+
+ax.tick_params(axis='x', rotation=45)     # tilt long labels
+ax.set_ylim(0, 25)                        # set the y range
+ax.legend(title='Meal', loc='upper left') # tidy the legend
+```
+`annotate` puts text at `xytext` with an arrow pointing to `xy`. Labelling key points directly is clearer than making people decode a legend.
+--- ex: Number formats on axes [beyond]
+```python
+from matplotlib.ticker import StrMethodFormatter
+ax.yaxis.set_major_formatter(StrMethodFormatter('£{x:,.0f}'))   # £1,200
+```
+Formatting axis labels as currency or percentages saves readers from counting zeros.
+--- quiz
+Which chart title is best for a stakeholder?
+* "Bar chart" || That describes the chart type, not the insight.
+* "total_bill by day" || That uses column names, not plain language.
+*+ "Sunday has the highest average bill" || Right. The title states the takeaway.
+* "Figure 1" || That tells the reader nothing.
+--- quiz
+Which palette type suits "customer satisfaction from 1 (low) to 10 (high)"?
+* Categorical || Categorical is for unrelated groups.
+*+ Sequential || Right. It's an ordered low-to-high scale.
+* Diverging || Diverging suits values above and below a meaningful midpoint.
+* Random colours || That would hide the order.
+--- flash
+Q: How do you remove the top and right chart borders?
+A: `sns.despine()`
+Q: How do you rotate x-axis labels?
+A: `ax.tick_params(axis='x', rotation=45)`
+Q: How do you add a labelled arrow?
+A: `ax.annotate('text', xy=(point), xytext=(text position), arrowprops=dict(arrowstyle='->'))`
+Q: Three palette types?
+A: **Categorical** (groups), **sequential** (low → high), **diverging** (around a midpoint).
+Q: Highlighting technique?
+A: Colour the key bar and **grey out** the rest.
+Q: What makes a good chart title?
+A: It **states the finding** in plain language.
+
+=== viz-10 | Design principles and honest charts | 7
+--- why: Clear, fair, persuasive
+A technically correct chart can still confuse, or mislead. Stakeholders make decisions from your charts, and if they later find the axis was stretched or the colours were misleading, they stop trusting your analysis. Good design is about **clarity and honesty**.
+--- learn: Exploratory vs explanatory
+- **Exploratory** charts are for **you**, while you analyse: many quick, rough charts to find patterns.
+- **Explanatory** charts are for **your audience**: few, polished, each making **one** clear point.
+
+Don't put your 20 exploratory charts in front of a director. Pick the two that answer their question and polish them.
+--- learn: Declutter
+Remove anything that doesn't help the message:
+- heavy gridlines, borders and backgrounds
+- 3D effects and shadows
+- legends you can replace with direct labels
+- unnecessary decimals ("£20.44" → "£20")
+- more colours than there are groups to tell apart
+
+Every element should **earn its place**.
+--- warn: Truncated axes exaggerate
+Bars encode values by **length**, so a bar chart's y-axis should **start at zero**. Starting at 95 makes 97 vs 99 look like a doubling. Line charts can zoom in on a range when the change itself matters, but label the axis clearly.
+--- learn: Other honesty checks
+- **Pie charts**: hard to compare slices; use bars unless there are 2–3 parts of a whole.
+- **Dual y-axes**: you can make any two lines look related by choosing the scales; use two charts instead.
+- **Colour**: about 1 in 12 men is red-green colour-blind, so use colour-blind-friendly palettes and don't rely on colour alone.
+- **Context**: show sample sizes, and say if numbers are averages or totals.
+- **Cherry-picking**: don't crop the time range to hide an unhelpful trend.
+--- quiz
+A bar chart of conversion rates uses a y-axis starting at 4.8%. Two bars show 5.0% and 5.2%. What's the problem?
+*+ The truncated axis makes a small difference look huge || Right. Bars should start at zero.
+* The bars should be pie slices || A pie chart wouldn't help.
+* Percentages can't be charted || They can.
+* Nothing, that's best practice || It's misleading for bars.
+--- quiz
+What's an explanatory chart?
+* A rough chart you make while exploring || That's exploratory.
+*+ A polished chart for an audience that makes one clear point || Right.
+* A chart with a long explanation underneath || It should explain itself.
+* Any chart with a legend || A legend doesn't make it explanatory.
+--- real: Interview question
+Q: "How would you present your findings to a non-technical stakeholder?"
+I'd start with the **question they asked** and the **answer**, then show one or two **explanatory** charts that support it, not every chart from my analysis. Each chart gets a title that states the finding, plain axis labels, the key point highlighted, and clutter removed. I'd keep axes honest (bars from zero), use colour-blind-friendly colours, state any caveats such as small samples, and end with the recommendation and next steps.
+--- flash
+Q: Exploratory vs explanatory charts?
+A: **Exploratory** = quick charts for you to find patterns. **Explanatory** = polished charts for an audience, one point each.
+Q: Where should a bar chart's y-axis start?
+A: At **zero**, because bars encode value by length.
+Q: Why avoid dual y-axes?
+A: The scales can be chosen to make **any two lines look related**.
+Q: Why avoid relying on colour alone?
+A: Colour-blindness (≈1 in 12 men); use colour-blind palettes, labels and shapes.
+Q: What is decluttering?
+A: Removing elements that don't support the message (heavy gridlines, 3D, extra colours, excess decimals).
+
+=== viz-11 | Saving, sharing and the workflow | 6
+--- why: Get it out of the notebook
+A chart only creates value when someone sees it, in a slide deck, a report or a dashboard. Saving at the right size and quality, and following a repeatable workflow, makes your charts look professional every time.
+--- ex: Save a figure
+```python
+fig.savefig('bills_by_day.png', dpi=300, bbox_inches='tight')
+```
+- `dpi=300` gives sharp print and slide quality.
+- `bbox_inches='tight'` trims empty space so labels aren't cut off.
+- `.svg` or `.pdf` give **vector** files that stay sharp at any size.
+
+Call `savefig` **before** `plt.show()`, because show can clear the figure.
+--- learn: The visualisation workflow
+1. **Question**: what decision does this chart support, and for whom?
+2. **Data**: clean it and aggregate to the right level (per day? per customer?).
+3. **Chart type**: choose by question and variable types (lesson 1).
+4. **Draft**: make it quickly and check it's correct.
+5. **Refine**: title with the finding, labels, colour, highlight, declutter.
+6. **Check**: honest axes? Would someone understand it in five seconds?
+7. **Share**: save at the right quality and add context and caveats.
+--- learn: Interactive charts [beyond]
+Matplotlib and Seaborn make **static** images. For hover tooltips and zooming, analysts use **Plotly** (`import plotly.express as px; px.scatter(tips, x='total_bill', y='tip', color='day')`). For regularly updated dashboards for many users, **Tableau** or **Power BI** are standard, which is covered in the Tableau topic.
+--- quiz
+Labels are cut off in your saved PNG. What fixes it?
+* `dpi=300` || That's resolution, not cropping.
+*+ `bbox_inches='tight'` || Right. It fits the saved area around everything.
+* Saving as .csv || A chart can't be saved as CSV.
+* `plt.show()` first || That can actually leave you saving a blank figure.
+--- quiz
+What's the first step of the visualisation workflow?
+* Pick a colour palette || Colour comes much later.
+*+ Clarify the question and audience || Right. Everything else follows from it.
+* Make a pairplot || That's exploration, after you know the question.
+* Save the chart || Saving is last.
+--- real: Interview question
+Q: "Tell me about a visualisation you made that changed a decision."
+Use STAR: the **Situation** (what the business needed), the **Task** (your role), the **Action** (the data you used, how you chose the chart, how you designed it, for example highlighting the one region falling behind), and the **Result** (what was decided, with a number if possible). For a course project, explain which chart made the key pattern obvious and what you recommended.
+--- flash
+Q: How do you save a chart at high quality?
+A: `fig.savefig('name.png', dpi=300, bbox_inches='tight')`
+Q: What does `bbox_inches='tight'` do?
+A: Trims whitespace so **labels aren't cut off**.
+Q: Raster vs vector formats?
+A: **PNG** = pixels (raster). **SVG/PDF** = vector, sharp at any size.
+Q: Call savefig before or after plt.show()?
+A: **Before**, because show can clear the figure.
+Q: The 7-step visualisation workflow?
+A: **Question → data → chart type → draft → refine → check → share.**
+Q: Python library for interactive charts?
+A: **Plotly** (`plotly.express`)

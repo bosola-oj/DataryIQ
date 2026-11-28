@@ -1,0 +1,354 @@
+=== viz-01 | Why visualise, and which chart? | 6
+--- why: See what tables hide
+A table of 244 restaurant bills tells you almost nothing at a glance. A chart shows straight away that weekend bills are higher, that most bills sit between $10 and $25, and that one bill of $50.81 stands out. Visualisation is how you **find** patterns during analysis and how you **convince** stakeholders afterwards.
+--- learn: What charts help you spot
+- **Gaps** and missing values
+- **Outliers**: points far from the rest
+- **Distributions**: skewed, symmetric, two peaks
+- **Trends** over time
+- **Differences** between categories
+- **Relationships** between variables
+
+A chart can also **mislead** if it uses the wrong chart type, scale, colour or aggregation. The last two lessons cover that.
+--- learn: Start with the question
+| Question | Variables | Seaborn chart |
+|---|---|---|
+| How many in each category? | 1 categorical | `countplot` |
+| Compare a number across categories | categorical + numeric | `barplot`, `boxplot`, `pointplot` |
+| How is one number spread out? | 1 numeric | `histplot`, `boxplot` |
+| Are two numbers related? | 2 numeric | `scatterplot`, `regplot` |
+| How does it change over time? | date + numeric | `lineplot` |
+| All relationships at once | many numeric | `pairplot`, heatmap |
+
+**Categorical** = groups or labels (day, region). **Numeric** = measurable amounts (bill, tip).
+--- ex: The practice data
+```python
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+tips = sns.load_dataset('tips')    # built-in example data (needs internet)
+tips.head()
+```
+| total_bill | tip | sex | smoker | day | time | size |
+|---|---|---|---|---|---|---|
+| 16.99 | 1.01 | Female | No | Sun | Dinner | 2 |
+| 10.34 | 1.66 | Male | No | Sun | Dinner | 3 |
+
+244 restaurant bills. This data set is used throughout this topic.
+--- quiz
+"Do bigger bills get bigger tips?" Which chart?
+* countplot || That counts categories.
+* histplot || That shows one variable's distribution.
+*+ scatterplot || Right. Two numeric variables, so you're looking for a relationship.
+* lineplot || There's no time element here.
+--- quiz
+"How many bills were recorded on each day?" Which chart?
+*+ countplot || Right. It counts the rows in each category.
+* scatterplot || That needs two numeric variables.
+* lineplot || Days of the week aren't a continuous time series here.
+* histplot || A histogram is for a numeric variable.
+--- flash
+Q: Chart to count rows per category?
+A: `sns.countplot`
+Q: Chart for the distribution of one number?
+A: `sns.histplot` (or `boxplot`)
+Q: Chart for the relationship between two numbers?
+A: `sns.scatterplot` (or `regplot` with a trend line)
+Q: Chart for change over time?
+A: `sns.lineplot`
+Q: Categorical vs numeric variable?
+A: **Categorical** = groups/labels (day, region). **Numeric** = measurable amounts (bill, tip).
+
+=== viz-02 | Matplotlib foundations | 7
+--- why: The engine under every chart
+Seaborn, Pandas' `.plot()` and many other tools are built on **Matplotlib**. You'll often make a chart with Seaborn and then use Matplotlib commands to fix the title, labels, size and layout. Understanding the figure/axes idea makes all of that make sense.
+--- learn: Figure and axes
+- The **figure** (`fig`) is the whole canvas, like the sheet of paper.
+- An **axes** (`ax`) is one chart **inside** the figure, with its own x-axis, y-axis and title. A figure can hold several.
+
+```python
+fig, ax = plt.subplots(figsize=(8, 4))   # one chart, 8×4 inches
+```
+This line appears at the top of most well-made plots.
+--- ex: A basic Matplotlib chart
+```python
+months = ['Jan', 'Feb', 'Mar', 'Apr']
+sales = [120, 150, 130, 170]
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(months, sales, marker='o')      # line with dots
+ax.set_title('Monthly sales')
+ax.set_xlabel('Month')
+ax.set_ylabel('Sales (£k)')
+plt.show()
+```
+Other chart methods include `ax.bar()`, `ax.barh()`, `ax.hist()` and `ax.scatter()`.
+--- learn: Two styles of Matplotlib
+- **pyplot style**: `plt.plot(...)`, `plt.title(...)`. It's quick, but works on "the current chart", which gets confusing with several charts.
+- **Object-oriented style**: `fig, ax = plt.subplots()` then `ax.plot(...)`, `ax.set_title(...)`. It's explicit and reliable.
+
+Use the **object-oriented** style. Notice the names differ: `plt.title()` vs `ax.set_title()`, and `plt.xlabel()` vs `ax.set_xlabel()`.
+--- ex: Pandas can plot too
+```python
+tips.groupby('day', observed=True)['total_bill'].mean().plot(kind='bar')
+```
+Pandas' `.plot()` uses Matplotlib behind the scenes. It's ideal for a quick look after a `groupby`. `observed=True` keeps only the categories that actually appear in the data.
+--- warn: Charts overwriting each other
+If you make two plots in one cell without creating new axes, Seaborn draws the second one **on top of** the first. Start each chart with its own `fig, ax = plt.subplots()`, or put them in separate cells. The course examples used `ax.clear()` to wipe an axes before reusing it.
+--- quiz
+What's the difference between `fig` and `ax`?
+*+ fig is the whole canvas, and ax is one chart inside it || Right. A figure can contain several axes.
+* They're the same thing || They're different objects.
+* ax is the whole canvas, and fig is one chart || It's the other way round.
+* fig holds the data and ax holds the styling || Neither holds the data.
+--- quiz
+In the object-oriented style, how do you set the title?
+* `ax.title('Sales')` || The axes method is set_title.
+*+ `ax.set_title('Sales')` || Right. The pyplot equivalent is plt.title().
+* `fig.title('Sales')` || A figure-level title uses fig.suptitle().
+* `plt.set_title('Sales')` || That mixes the two styles.
+--- flash
+Q: What does `fig, ax = plt.subplots()` create?
+A: A **figure** (the canvas) and an **axes** (one chart) to draw on.
+Q: How do you set the chart size?
+A: `plt.subplots(figsize=(width, height))` in inches
+Q: How do you add a title and axis labels (OO style)?
+A: `ax.set_title()`, `ax.set_xlabel()`, `ax.set_ylabel()`
+Q: Which style of Matplotlib is recommended?
+A: **Object-oriented** (`fig, ax`), because it's explicit and works well with several charts.
+Q: Quick chart straight from a Pandas result?
+A: `.plot(kind='bar')` (also 'line', 'hist', 'scatter')
+
+=== viz-03 | Seaborn basics | 6
+--- why: Better charts, less code
+Seaborn makes attractive statistical charts in one line, straight from a DataFrame, and handles grouping, colours and legends for you. That's why the course used it for most of the module.
+--- ex: The Seaborn pattern
+```python
+sns.set_theme(style='whitegrid')       # clean default look
+
+fig, ax = plt.subplots(figsize=(7, 4))
+sns.barplot(data=tips, x='day', y='total_bill', ax=ax)
+ax.set_title('Average bill by day')
+plt.show()
+```
+Nearly every Seaborn function follows the same shape: `sns.chart(data=df, x='col', y='col', hue='col', ax=ax)`. You pass the **column names** as text, and Seaborn finds the data.
+--- learn: hue: split by a third variable
+```python
+sns.barplot(data=tips, x='day', y='total_bill', hue='time')
+```
+`hue` colours the bars by another **categorical** column (Lunch vs Dinner) and adds a legend automatically. Most Seaborn charts also accept `style=` and `size=`, which use marker shape and size for extra variables.
+--- learn: Axes-level vs figure-level
+- **Axes-level** functions (`barplot`, `scatterplot`, `histplot`, `boxplot`, `lineplot`…) draw on one `ax`. They work with `plt.subplots`.
+- **Figure-level** functions (`relplot`, `displot`, `catplot`, `pairplot`) create their **own figure**, often with several panels. You use `height=` and `aspect=` rather than `figsize`, and they don't take `ax=`.
+--- quiz
+What does `hue='smoker'` do in a Seaborn chart?
+* Filters to smokers only || It doesn't filter. It splits the data.
+*+ Colours the data by smoker / non-smoker and adds a legend || Right. It's a third variable shown with colour.
+* Sorts by smoker || It doesn't sort anything.
+* Changes the chart type || It's the same chart, split by colour.
+--- quiz
+Which is a figure-level function (it makes its own figure, so no `ax=`)?
+* sns.barplot || That's axes-level.
+* sns.scatterplot || That's axes-level.
+*+ sns.relplot || Right. It's a figure-level function that can create several panels.
+* sns.histplot || That's axes-level. Its figure-level partner is displot.
+--- flash
+Q: The general Seaborn function pattern?
+A: `sns.chart(data=df, x='col', y='col', hue='col', ax=ax)`
+Q: What does `hue` do?
+A: **Colours** the data by a third (categorical) variable, with a legend.
+Q: How do you set Seaborn's overall style?
+A: `sns.set_theme(style='whitegrid')` (others: 'white', 'darkgrid', 'ticks')
+Q: Axes-level vs figure-level functions?
+A: Axes-level draws on one **ax** (barplot, scatterplot…). Figure-level makes its **own figure** (relplot, displot, catplot, pairplot).
+Q: How do you load Seaborn's example tips data?
+A: `sns.load_dataset('tips')`
+
+=== viz-04 | Comparing categories | 8
+--- why: Which group is biggest?
+"Which day is busiest?" "Which region has the highest average order?" Comparing categories is probably the most common business chart. Seaborn gives you three ways, and they **don't all show the same thing**.
+--- ex: countplot: how many rows?
+```python
+sns.countplot(data=tips, x='day', order=['Thur', 'Fri', 'Sat', 'Sun'])
+```
+Bar heights: Thur 62, Fri 19, **Sat 87**, Sun 76. `countplot` simply **counts rows** in each category, so there's no y column. Use `order=` to set a meaningful sequence, or sort by size with `order=tips['day'].value_counts().index`.
+--- ex: barplot: average by default
+```python
+sns.barplot(data=tips, x='day', y='total_bill')
+```
+Each bar is the **mean** bill: Thur 17.68, Fri 17.15, Sat 20.44, **Sun 21.41**. The thin black lines are **error bars** showing a 95% confidence interval: the plausible range for the true average. Fri's error bar is wide because it has only 19 bills.
+--- warn: barplot isn't a total
+`sns.barplot` shows the **average** unless you tell it otherwise. If a stakeholder asks for **total** revenue by day:
+```python
+sns.barplot(data=tips, x='day', y='total_bill',
+            estimator='sum', errorbar=None)
+```
+`estimator='sum'` gives totals, and `errorbar=None` removes the error bars, which look odd on totals. Always say in the title whether bars are averages or totals.
+--- ex: pointplot: compare averages and changes
+```python
+sns.pointplot(data=tips, x='day', y='tip', hue='sex')
+```
+It shows each average as a **dot**, with lines joining the categories. That makes it easy to compare how **two groups change** across categories, for example whether men's and women's average tips follow the same pattern through the week.
+--- ex: Horizontal bars for long labels
+```python
+sns.barplot(data=df, y='product', x='revenue', orient='h')
+```
+Put the category on the **y-axis** for horizontal bars. Long names stay readable, and sorted horizontal bars are the easiest charts to read.
+--- quiz
+`sns.barplot(data=tips, x='day', y='tip')` shows what for each day?
+* Total tips || The default estimator is the mean.
+*+ The average tip, with confidence-interval error bars || Right. Use estimator='sum' for totals.
+* The number of bills || That's countplot.
+* The median tip || The default is the mean, not the median.
+--- quiz
+Why is Friday's error bar much wider than Saturday's?
+* Friday tips are higher || Error bar width isn't about height.
+*+ There are far fewer Friday bills (19 vs 87), so the average is less certain || Right. Smaller samples give wider confidence intervals.
+* It's a plotting error || It's expected.
+* Fridays have no outliers || Width reflects uncertainty, not outliers.
+--- real: On the job
+Q: Your manager sees a bar chart of "average sales by store" and asks which store sells the most in total. What's the risk?
+**Average** and **total** answer different questions. A small store with a few big orders can top the average chart while selling the least in total. I'd confirm which one the decision needs, redraw with `estimator='sum'` if it's total, say "Average…" or "Total…" in the title, and think about showing both, or the number of orders, so nobody misreads it.
+--- flash
+Q: What does countplot show?
+A: The **number of rows** in each category.
+Q: What does sns.barplot show by default?
+A: The **mean** of y for each category, with **95% confidence-interval** error bars.
+Q: How do you make barplot show totals?
+A: `estimator='sum'` (and `errorbar=None`)
+Q: How do you control the category order?
+A: `order=[...]`
+Q: When would you use a pointplot?
+A: To compare **averages across categories**, especially how **groups (hue) change** across them.
+Q: Why use horizontal bars?
+A: **Long category labels** stay readable, and sorted bars are easy to compare.
+
+=== viz-05 | Distributions: histograms and boxplots | 8
+--- why: What does "typical" look like?
+Before you report an average, you need to know the **shape** of the data. Are the values clustered, skewed, or split into two groups? Are there outliers? Histograms and boxplots answer these at a glance, and they're how you catch problems before they distort your analysis.
+--- ex: histplot
+```python
+sns.histplot(data=tips, x='total_bill', bins=20, kde=True)
+```
+- Each bar counts how many bills fall in a **range** (a bin).
+- `bins=` sets how many bars. Too few hides the detail, and too many looks noisy.
+- `kde=True` adds a smooth **density curve** on top.
+
+Tip bills are **right-skewed**: most fall between about $10 and $25, with a long tail of large bills.
+--- ex: Compare distributions with hue
+```python
+sns.histplot(data=tips, x='total_bill', hue='time',
+             element='step', stat='density', common_norm=False)
+```
+`stat='density'` with `common_norm=False` scales each group separately, so Lunch (68 bills) and Dinner (176 bills) can be compared **fairly** despite their different sizes.
+--- learn: Reading a boxplot
+```python
+sns.boxplot(data=tips, x='day', y='total_bill')
+```
+- The **line** inside the box is the **median**.
+- The **box** spans **Q1 to Q3**, the middle 50% (the IQR).
+- The **whiskers** reach the furthest points within **1.5×IQR** of the box.
+- **Dots** beyond the whiskers are **outliers**.
+
+It's the IQR rule you learned in Pandas and Excel, drawn as a picture, and it's ideal for comparing several groups side by side.
+--- ex: Outlier hunting with boxplots
+```python
+fig, ax = plt.subplots(figsize=(6, 3))
+sns.boxplot(data=tips, x='total_bill', ax=ax)
+ax.set_title('Bills above ~$40 are flagged as outliers')
+```
+A boxplot is a quick screen for data-entry errors and unusual cases. Then **investigate** those rows (`tips[tips['total_bill'] > 40]`) rather than deleting them automatically.
+--- ex: Violin plots [beyond]
+```python
+sns.violinplot(data=tips, x='day', y='total_bill')
+```
+A boxplot combined with a density curve. It shows the **shape** too, for example two peaks that a boxplot would hide.
+--- quiz
+What does the line inside a boxplot's box show?
+* The mean || Boxplots show the median, not the mean.
+*+ The median || Right. Half the values are above it and half below.
+* The mode || The mode isn't shown.
+* Q3 || Q3 is the top edge of the box.
+--- quiz
+A histogram has a long tail on the right. What does that tell you?
+*+ The data is right-skewed, so the mean will be above the median || Right. A few big values pull the mean up.
+* The data is symmetric || A long tail on one side means it's skewed.
+* There are no outliers || The tail often contains outliers.
+* The bins are wrong || The bins affect detail, not skew.
+--- real: Interview question
+Q: "How would you check for outliers in a numeric column?"
+I'd **visualise** it first with a boxplot and a histogram. The boxplot flags points beyond 1.5×IQR, and the histogram shows the overall shape and skew. Then I'd **calculate** the fences (Q1 − 1.5×IQR and Q3 + 1.5×IQR) and filter those rows to look at them. Whether to keep, fix or exclude them depends on the cause: a typo gets corrected, while a genuine large order stays in, maybe with a separate note, because it can be the most important finding.
+--- flash
+Q: What does a histogram show?
+A: How many values fall into each **range (bin)**, which shows the distribution's shape.
+Q: What does `kde=True` add?
+A: A smooth **density curve** over the histogram.
+Q: Parts of a boxplot?
+A: **Median** line, **box = Q1–Q3 (IQR)**, **whiskers** to 1.5×IQR, **dots** = outliers.
+Q: How do you compare histograms of groups that are different sizes?
+A: `stat='density', common_norm=False`
+Q: Right-skewed means…?
+A: A long tail to the **right**, with the mean **above** the median.
+
+=== viz-06 | Relationships: scatterplots and correlation | 8
+--- why: Does one thing move with another?
+"Do bigger bills get bigger tips?" "Does ad spend drive sales?" Scatterplots reveal relationships, clusters and outliers between two numbers. They're also where you need to be most careful about claiming **cause and effect**.
+--- ex: scatterplot
+```python
+sns.scatterplot(data=tips, x='total_bill', y='tip',
+                hue='time', size='size')
+```
+Each dot is one bill. The upward drift shows that **bigger bills tend to get bigger tips**. `hue` and `size` add two more variables (meal time and party size) to the same chart.
+--- ex: Add a trend line
+```python
+sns.regplot(data=tips, x='total_bill', y='tip')
+```
+`regplot` draws the scatter **plus a best-fit line** with a confidence band. The figure-level `sns.lmplot(..., hue='smoker')` fits a separate line per group.
+--- learn: Correlation in one number
+```python
+tips['total_bill'].corr(tips['tip'])     # 0.68
+```
+The **correlation coefficient (r)** runs from **−1 to +1**:
+- **+1**: perfect positive (both rise together)
+- **0**: no straight-line relationship
+- **−1**: perfect negative (one rises as the other falls)
+
+Rough guide: above 0.7 strong, 0.4–0.7 moderate, below 0.3 weak. At **0.68**, bills and tips have a moderately strong positive relationship.
+--- warn: Correlation is not causation
+Ice-cream sales and drowning incidents are correlated, because both rise in hot weather. A third factor (a **confounder**) can drive both. Before claiming "X causes Y", consider confounders, reverse causation and coincidence. In business, a properly designed **A/B test** is the usual way to test cause and effect.
+--- ex: pairplot and heatmap: everything at once
+```python
+sns.pairplot(tips, hue='time')        # scatter for every pair, histograms on the diagonal
+
+corr = tips.select_dtypes('number').corr()
+sns.heatmap(corr, annot=True, cmap='coolwarm', vmin=-1, vmax=1)
+```
+A **pairplot** is a fast first look at a new data set: relationships, clusters and outliers, all at once. A **correlation heatmap** sums the numeric relationships up in one coloured grid.
+--- quiz
+r = −0.8 between price and units sold. What does that mean?
+* Weak relationship || 0.8 is strong. The sign only shows direction.
+*+ A strong negative relationship: as price rises, units sold tend to fall || Right.
+* Price causes lower sales || Correlation alone doesn't prove cause.
+* No relationship || It's far from 0.
+--- quiz
+Which chart shows scatterplots for **every pair** of numeric columns?
+* heatmap || A heatmap shows correlation numbers, not scatters.
+*+ pairplot || Right. It's a grid of scatterplots, with distributions on the diagonal.
+* countplot || That counts categories.
+* lineplot || That shows trends over time.
+--- real: Interview question
+Q: "You find a strong correlation between marketing emails sent and sales. Can you say the emails caused the sales?"
+Not from correlation alone. Other factors could drive both: for example, more emails might go out during seasonal peaks when sales would rise anyway, which is a **confounder**. Causation could also run the other way, if busy periods trigger more emails. To test cause and effect I'd suggest an **A/B test**, sending emails to a random half of similar customers and comparing their sales with the half who didn't get them, or at least controlling for season in the analysis.
+--- flash
+Q: Range of a correlation coefficient?
+A: **−1 to +1** (0 = no straight-line relationship).
+Q: How do you calculate correlation in Pandas?
+A: `df['a'].corr(df['b'])` or `df.corr()` for every pair
+Q: Scatter with a best-fit line?
+A: `sns.regplot` (or `sns.lmplot` for groups)
+Q: What is a confounder?
+A: A **third variable** that drives both, creating a correlation without direct cause.
+Q: How do you test cause and effect in business?
+A: A randomised **A/B test** (controlled experiment).
+Q: Quick chart of all pairwise relationships?
+A: `sns.pairplot(df)`

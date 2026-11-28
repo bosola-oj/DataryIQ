@@ -1,0 +1,1148 @@
+{
+ "id": "pyviz",
+ "name": "Data Visualisation in Python",
+ "blurb": "Matplotlib and Seaborn charts for counts, distributions, relationships and trends, designed clearly and honestly.",
+ "lessons": [
+  {
+   "id": "viz-01",
+   "title": "Why visualise, and which chart?",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "See what tables hide",
+     "b": "A table of 244 restaurant bills tells you almost nothing at a glance. A chart shows straight away that weekend bills are higher, that most bills sit between $10 and $25, and that one bill of $50.81 stands out. Visualisation is how you **find** patterns during analysis and how you **convince** stakeholders afterwards."
+    },
+    {
+     "t": "learn",
+     "h": "What charts help you spot",
+     "b": "- **Gaps** and missing values\n- **Outliers**: points far from the rest\n- **Distributions**: skewed, symmetric, two peaks\n- **Trends** over time\n- **Differences** between categories\n- **Relationships** between variables\n\nA chart can also **mislead** if it uses the wrong chart type, scale, colour or aggregation. The last two lessons cover that."
+    },
+    {
+     "t": "learn",
+     "h": "Start with the question",
+     "b": "| Question | Variables | Seaborn chart |\n|---|---|---|\n| How many in each category? | 1 categorical | `countplot` |\n| Compare a number across categories | categorical + numeric | `barplot`, `boxplot`, `pointplot` |\n| How is one number spread out? | 1 numeric | `histplot`, `boxplot` |\n| Are two numbers related? | 2 numeric | `scatterplot`, `regplot` |\n| How does it change over time? | date + numeric | `lineplot` |\n| All relationships at once | many numeric | `pairplot`, heatmap |\n\n**Categorical** = groups or labels (day, region). **Numeric** = measurable amounts (bill, tip)."
+    },
+    {
+     "t": "ex",
+     "h": "The practice data",
+     "b": "```python\nimport seaborn as sns\nimport matplotlib.pyplot as plt\n\ntips = sns.load_dataset('tips')    # built-in example data (needs internet)\ntips.head()\n```\n| total_bill | tip | sex | smoker | day | time | size |\n|---|---|---|---|---|---|---|\n| 16.99 | 1.01 | Female | No | Sun | Dinner | 2 |\n| 10.34 | 1.66 | Male | No | Sun | Dinner | 3 |\n\n244 restaurant bills. This data set is used throughout this topic."
+    },
+    {
+     "t": "quiz",
+     "q": "\"Do bigger bills get bigger tips?\" Which chart?",
+     "o": [
+      "countplot",
+      "histplot",
+      "scatterplot",
+      "lineplot"
+     ],
+     "f": [
+      "That counts categories.",
+      "That shows one variable's distribution.",
+      "Right. Two numeric variables, so you're looking for a relationship.",
+      "There's no time element here."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "\"How many bills were recorded on each day?\" Which chart?",
+     "o": [
+      "countplot",
+      "scatterplot",
+      "lineplot",
+      "histplot"
+     ],
+     "f": [
+      "Right. It counts the rows in each category.",
+      "That needs two numeric variables.",
+      "Days of the week aren't a continuous time series here.",
+      "A histogram is for a numeric variable."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Chart to count rows per category?",
+     "a": "`sns.countplot`"
+    },
+    {
+     "t": "recall",
+     "q": "Chart for the distribution of one number?",
+     "a": "`sns.histplot` (or `boxplot`)"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Chart to count rows per category?",
+     "a": "`sns.countplot`"
+    },
+    {
+     "q": "Chart for the distribution of one number?",
+     "a": "`sns.histplot` (or `boxplot`)"
+    },
+    {
+     "q": "Chart for the relationship between two numbers?",
+     "a": "`sns.scatterplot` (or `regplot` with a trend line)"
+    },
+    {
+     "q": "Chart for change over time?",
+     "a": "`sns.lineplot`"
+    },
+    {
+     "q": "Categorical vs numeric variable?",
+     "a": "**Categorical** = groups/labels (day, region). **Numeric** = measurable amounts (bill, tip)."
+    }
+   ]
+  },
+  {
+   "id": "viz-02",
+   "title": "Matplotlib foundations",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The engine under every chart",
+     "b": "Seaborn, Pandas' `.plot()` and many other tools are built on **Matplotlib**. You'll often make a chart with Seaborn and then use Matplotlib commands to fix the title, labels, size and layout. Understanding the figure/axes idea makes all of that make sense."
+    },
+    {
+     "t": "learn",
+     "h": "Figure and axes",
+     "b": "- The **figure** (`fig`) is the whole canvas, like the sheet of paper.\n- An **axes** (`ax`) is one chart **inside** the figure, with its own x-axis, y-axis and title. A figure can hold several.\n\n```python\nfig, ax = plt.subplots(figsize=(8, 4))   # one chart, 8×4 inches\n```\nThis line appears at the top of most well-made plots."
+    },
+    {
+     "t": "ex",
+     "h": "A basic Matplotlib chart",
+     "b": "```python\nmonths = ['Jan', 'Feb', 'Mar', 'Apr']\nsales = [120, 150, 130, 170]\n\nfig, ax = plt.subplots(figsize=(6, 4))\nax.plot(months, sales, marker='o')      # line with dots\nax.set_title('Monthly sales')\nax.set_xlabel('Month')\nax.set_ylabel('Sales (£k)')\nplt.show()\n```\nOther chart methods include `ax.bar()`, `ax.barh()`, `ax.hist()` and `ax.scatter()`."
+    },
+    {
+     "t": "learn",
+     "h": "Two styles of Matplotlib",
+     "b": "- **pyplot style**: `plt.plot(...)`, `plt.title(...)`. It's quick, but works on \"the current chart\", which gets confusing with several charts.\n- **Object-oriented style**: `fig, ax = plt.subplots()` then `ax.plot(...)`, `ax.set_title(...)`. It's explicit and reliable.\n\nUse the **object-oriented** style. Notice the names differ: `plt.title()` vs `ax.set_title()`, and `plt.xlabel()` vs `ax.set_xlabel()`."
+    },
+    {
+     "t": "ex",
+     "h": "Pandas can plot too",
+     "b": "```python\ntips.groupby('day', observed=True)['total_bill'].mean().plot(kind='bar')\n```\nPandas' `.plot()` uses Matplotlib behind the scenes. It's ideal for a quick look after a `groupby`. `observed=True` keeps only the categories that actually appear in the data."
+    },
+    {
+     "t": "warn",
+     "h": "Charts overwriting each other",
+     "b": "If you make two plots in one cell without creating new axes, Seaborn draws the second one **on top of** the first. Start each chart with its own `fig, ax = plt.subplots()`, or put them in separate cells. The course examples used `ax.clear()` to wipe an axes before reusing it."
+    },
+    {
+     "t": "quiz",
+     "q": "What's the difference between `fig` and `ax`?",
+     "o": [
+      "fig is the whole canvas, and ax is one chart inside it",
+      "They're the same thing",
+      "ax is the whole canvas, and fig is one chart",
+      "fig holds the data and ax holds the styling"
+     ],
+     "f": [
+      "Right. A figure can contain several axes.",
+      "They're different objects.",
+      "It's the other way round.",
+      "Neither holds the data."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "In the object-oriented style, how do you set the title?",
+     "o": [
+      "`ax.title('Sales')`",
+      "`ax.set_title('Sales')`",
+      "`fig.title('Sales')`",
+      "`plt.set_title('Sales')`"
+     ],
+     "f": [
+      "The axes method is set_title.",
+      "Right. The pyplot equivalent is plt.title().",
+      "A figure-level title uses fig.suptitle().",
+      "That mixes the two styles."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What does `fig, ax = plt.subplots()` create?",
+     "a": "A **figure** (the canvas) and an **axes** (one chart) to draw on."
+    },
+    {
+     "t": "recall",
+     "q": "How do you set the chart size?",
+     "a": "`plt.subplots(figsize=(width, height))` in inches"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does `fig, ax = plt.subplots()` create?",
+     "a": "A **figure** (the canvas) and an **axes** (one chart) to draw on."
+    },
+    {
+     "q": "How do you set the chart size?",
+     "a": "`plt.subplots(figsize=(width, height))` in inches"
+    },
+    {
+     "q": "How do you add a title and axis labels (OO style)?",
+     "a": "`ax.set_title()`, `ax.set_xlabel()`, `ax.set_ylabel()`"
+    },
+    {
+     "q": "Which style of Matplotlib is recommended?",
+     "a": "**Object-oriented** (`fig, ax`), because it's explicit and works well with several charts."
+    },
+    {
+     "q": "Quick chart straight from a Pandas result?",
+     "a": "`.plot(kind='bar')` (also 'line', 'hist', 'scatter')"
+    }
+   ]
+  },
+  {
+   "id": "viz-03",
+   "title": "Seaborn basics",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Better charts, less code",
+     "b": "Seaborn makes attractive statistical charts in one line, straight from a DataFrame, and handles grouping, colours and legends for you. That's why the course used it for most of the module."
+    },
+    {
+     "t": "ex",
+     "h": "The Seaborn pattern",
+     "b": "```python\nsns.set_theme(style='whitegrid')       # clean default look\n\nfig, ax = plt.subplots(figsize=(7, 4))\nsns.barplot(data=tips, x='day', y='total_bill', ax=ax)\nax.set_title('Average bill by day')\nplt.show()\n```\nNearly every Seaborn function follows the same shape: `sns.chart(data=df, x='col', y='col', hue='col', ax=ax)`. You pass the **column names** as text, and Seaborn finds the data."
+    },
+    {
+     "t": "learn",
+     "h": "hue: split by a third variable",
+     "b": "```python\nsns.barplot(data=tips, x='day', y='total_bill', hue='time')\n```\n`hue` colours the bars by another **categorical** column (Lunch vs Dinner) and adds a legend automatically. Most Seaborn charts also accept `style=` and `size=`, which use marker shape and size for extra variables."
+    },
+    {
+     "t": "learn",
+     "h": "Axes-level vs figure-level",
+     "b": "- **Axes-level** functions (`barplot`, `scatterplot`, `histplot`, `boxplot`, `lineplot`…) draw on one `ax`. They work with `plt.subplots`.\n- **Figure-level** functions (`relplot`, `displot`, `catplot`, `pairplot`) create their **own figure**, often with several panels. You use `height=` and `aspect=` rather than `figsize`, and they don't take `ax=`."
+    },
+    {
+     "t": "quiz",
+     "q": "What does `hue='smoker'` do in a Seaborn chart?",
+     "o": [
+      "Filters to smokers only",
+      "Colours the data by smoker / non-smoker and adds a legend",
+      "Sorts by smoker",
+      "Changes the chart type"
+     ],
+     "f": [
+      "It doesn't filter. It splits the data.",
+      "Right. It's a third variable shown with colour.",
+      "It doesn't sort anything.",
+      "It's the same chart, split by colour."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which is a figure-level function (it makes its own figure, so no `ax=`)?",
+     "o": [
+      "sns.barplot",
+      "sns.scatterplot",
+      "sns.relplot",
+      "sns.histplot"
+     ],
+     "f": [
+      "That's axes-level.",
+      "That's axes-level.",
+      "Right. It's a figure-level function that can create several panels.",
+      "That's axes-level. Its figure-level partner is displot."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "The general Seaborn function pattern?",
+     "a": "`sns.chart(data=df, x='col', y='col', hue='col', ax=ax)`"
+    },
+    {
+     "t": "recall",
+     "q": "What does `hue` do?",
+     "a": "**Colours** the data by a third (categorical) variable, with a legend."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The general Seaborn function pattern?",
+     "a": "`sns.chart(data=df, x='col', y='col', hue='col', ax=ax)`"
+    },
+    {
+     "q": "What does `hue` do?",
+     "a": "**Colours** the data by a third (categorical) variable, with a legend."
+    },
+    {
+     "q": "How do you set Seaborn's overall style?",
+     "a": "`sns.set_theme(style='whitegrid')` (others: 'white', 'darkgrid', 'ticks')"
+    },
+    {
+     "q": "Axes-level vs figure-level functions?",
+     "a": "Axes-level draws on one **ax** (barplot, scatterplot…). Figure-level makes its **own figure** (relplot, displot, catplot, pairplot)."
+    },
+    {
+     "q": "How do you load Seaborn's example tips data?",
+     "a": "`sns.load_dataset('tips')`"
+    }
+   ]
+  },
+  {
+   "id": "viz-04",
+   "title": "Comparing categories",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Which group is biggest?",
+     "b": "\"Which day is busiest?\" \"Which region has the highest average order?\" Comparing categories is probably the most common business chart. Seaborn gives you three ways, and they **don't all show the same thing**."
+    },
+    {
+     "t": "ex",
+     "h": "countplot: how many rows?",
+     "b": "```python\nsns.countplot(data=tips, x='day', order=['Thur', 'Fri', 'Sat', 'Sun'])\n```\nBar heights: Thur 62, Fri 19, **Sat 87**, Sun 76. `countplot` simply **counts rows** in each category, so there's no y column. Use `order=` to set a meaningful sequence, or sort by size with `order=tips['day'].value_counts().index`."
+    },
+    {
+     "t": "ex",
+     "h": "barplot: average by default",
+     "b": "```python\nsns.barplot(data=tips, x='day', y='total_bill')\n```\nEach bar is the **mean** bill: Thur 17.68, Fri 17.15, Sat 20.44, **Sun 21.41**. The thin black lines are **error bars** showing a 95% confidence interval: the plausible range for the true average. Fri's error bar is wide because it has only 19 bills."
+    },
+    {
+     "t": "warn",
+     "h": "barplot isn't a total",
+     "b": "`sns.barplot` shows the **average** unless you tell it otherwise. If a stakeholder asks for **total** revenue by day:\n```python\nsns.barplot(data=tips, x='day', y='total_bill',\n            estimator='sum', errorbar=None)\n```\n`estimator='sum'` gives totals, and `errorbar=None` removes the error bars, which look odd on totals. Always say in the title whether bars are averages or totals."
+    },
+    {
+     "t": "ex",
+     "h": "pointplot: compare averages and changes",
+     "b": "```python\nsns.pointplot(data=tips, x='day', y='tip', hue='sex')\n```\nIt shows each average as a **dot**, with lines joining the categories. That makes it easy to compare how **two groups change** across categories, for example whether men's and women's average tips follow the same pattern through the week."
+    },
+    {
+     "t": "ex",
+     "h": "Horizontal bars for long labels",
+     "b": "```python\nsns.barplot(data=df, y='product', x='revenue', orient='h')\n```\nPut the category on the **y-axis** for horizontal bars. Long names stay readable, and sorted horizontal bars are the easiest charts to read."
+    },
+    {
+     "t": "quiz",
+     "q": "`sns.barplot(data=tips, x='day', y='tip')` shows what for each day?",
+     "o": [
+      "Total tips",
+      "The average tip, with confidence-interval error bars",
+      "The number of bills",
+      "The median tip"
+     ],
+     "f": [
+      "The default estimator is the mean.",
+      "Right. Use estimator='sum' for totals.",
+      "That's countplot.",
+      "The default is the mean, not the median."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why is Friday's error bar much wider than Saturday's?",
+     "o": [
+      "Friday tips are higher",
+      "There are far fewer Friday bills (19 vs 87), so the average is less certain",
+      "It's a plotting error",
+      "Fridays have no outliers"
+     ],
+     "f": [
+      "Error bar width isn't about height.",
+      "Right. Smaller samples give wider confidence intervals.",
+      "It's expected.",
+      "Width reflects uncertainty, not outliers."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "Your manager sees a bar chart of \"average sales by store\" and asks which store sells the most in total. What's the risk?",
+     "b": "**Average** and **total** answer different questions. A small store with a few big orders can top the average chart while selling the least in total. I'd confirm which one the decision needs, redraw with `estimator='sum'` if it's total, say \"Average…\" or \"Total…\" in the title, and think about showing both, or the number of orders, so nobody misreads it."
+    },
+    {
+     "t": "recall",
+     "q": "What does countplot show?",
+     "a": "The **number of rows** in each category."
+    },
+    {
+     "t": "recall",
+     "q": "What does sns.barplot show by default?",
+     "a": "The **mean** of y for each category, with **95% confidence-interval** error bars."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does countplot show?",
+     "a": "The **number of rows** in each category."
+    },
+    {
+     "q": "What does sns.barplot show by default?",
+     "a": "The **mean** of y for each category, with **95% confidence-interval** error bars."
+    },
+    {
+     "q": "How do you make barplot show totals?",
+     "a": "`estimator='sum'` (and `errorbar=None`)"
+    },
+    {
+     "q": "How do you control the category order?",
+     "a": "`order=[...]`"
+    },
+    {
+     "q": "When would you use a pointplot?",
+     "a": "To compare **averages across categories**, especially how **groups (hue) change** across them."
+    },
+    {
+     "q": "Why use horizontal bars?",
+     "a": "**Long category labels** stay readable, and sorted bars are easy to compare."
+    }
+   ]
+  },
+  {
+   "id": "viz-05",
+   "title": "Distributions: histograms and boxplots",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "What does \"typical\" look like?",
+     "b": "Before you report an average, you need to know the **shape** of the data. Are the values clustered, skewed, or split into two groups? Are there outliers? Histograms and boxplots answer these at a glance, and they're how you catch problems before they distort your analysis."
+    },
+    {
+     "t": "ex",
+     "h": "histplot",
+     "b": "```python\nsns.histplot(data=tips, x='total_bill', bins=20, kde=True)\n```\n- Each bar counts how many bills fall in a **range** (a bin).\n- `bins=` sets how many bars. Too few hides the detail, and too many looks noisy.\n- `kde=True` adds a smooth **density curve** on top.\n\nTip bills are **right-skewed**: most fall between about $10 and $25, with a long tail of large bills."
+    },
+    {
+     "t": "ex",
+     "h": "Compare distributions with hue",
+     "b": "```python\nsns.histplot(data=tips, x='total_bill', hue='time',\n             element='step', stat='density', common_norm=False)\n```\n`stat='density'` with `common_norm=False` scales each group separately, so Lunch (68 bills) and Dinner (176 bills) can be compared **fairly** despite their different sizes."
+    },
+    {
+     "t": "learn",
+     "h": "Reading a boxplot",
+     "b": "```python\nsns.boxplot(data=tips, x='day', y='total_bill')\n```\n- The **line** inside the box is the **median**.\n- The **box** spans **Q1 to Q3**, the middle 50% (the IQR).\n- The **whiskers** reach the furthest points within **1.5×IQR** of the box.\n- **Dots** beyond the whiskers are **outliers**.\n\nIt's the IQR rule you learned in Pandas and Excel, drawn as a picture, and it's ideal for comparing several groups side by side."
+    },
+    {
+     "t": "ex",
+     "h": "Outlier hunting with boxplots",
+     "b": "```python\nfig, ax = plt.subplots(figsize=(6, 3))\nsns.boxplot(data=tips, x='total_bill', ax=ax)\nax.set_title('Bills above ~$40 are flagged as outliers')\n```\nA boxplot is a quick screen for data-entry errors and unusual cases. Then **investigate** those rows (`tips[tips['total_bill'] > 40]`) rather than deleting them automatically."
+    },
+    {
+     "t": "ex",
+     "h": "Violin plots",
+     "b": "```python\nsns.violinplot(data=tips, x='day', y='total_bill')\n```\nA boxplot combined with a density curve. It shows the **shape** too, for example two peaks that a boxplot would hide.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does the line inside a boxplot's box show?",
+     "o": [
+      "The mean",
+      "The median",
+      "The mode",
+      "Q3"
+     ],
+     "f": [
+      "Boxplots show the median, not the mean.",
+      "Right. Half the values are above it and half below.",
+      "The mode isn't shown.",
+      "Q3 is the top edge of the box."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A histogram has a long tail on the right. What does that tell you?",
+     "o": [
+      "The data is right-skewed, so the mean will be above the median",
+      "The data is symmetric",
+      "There are no outliers",
+      "The bins are wrong"
+     ],
+     "f": [
+      "Right. A few big values pull the mean up.",
+      "A long tail on one side means it's skewed.",
+      "The tail often contains outliers.",
+      "The bins affect detail, not skew."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you check for outliers in a numeric column?\"",
+     "b": "I'd **visualise** it first with a boxplot and a histogram. The boxplot flags points beyond 1.5×IQR, and the histogram shows the overall shape and skew. Then I'd **calculate** the fences (Q1 − 1.5×IQR and Q3 + 1.5×IQR) and filter those rows to look at them. Whether to keep, fix or exclude them depends on the cause: a typo gets corrected, while a genuine large order stays in, maybe with a separate note, because it can be the most important finding."
+    },
+    {
+     "t": "recall",
+     "q": "What does a histogram show?",
+     "a": "How many values fall into each **range (bin)**, which shows the distribution's shape."
+    },
+    {
+     "t": "recall",
+     "q": "What does `kde=True` add?",
+     "a": "A smooth **density curve** over the histogram."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does a histogram show?",
+     "a": "How many values fall into each **range (bin)**, which shows the distribution's shape."
+    },
+    {
+     "q": "What does `kde=True` add?",
+     "a": "A smooth **density curve** over the histogram."
+    },
+    {
+     "q": "Parts of a boxplot?",
+     "a": "**Median** line, **box = Q1–Q3 (IQR)**, **whiskers** to 1.5×IQR, **dots** = outliers."
+    },
+    {
+     "q": "How do you compare histograms of groups that are different sizes?",
+     "a": "`stat='density', common_norm=False`"
+    },
+    {
+     "q": "Right-skewed means…?",
+     "a": "A long tail to the **right**, with the mean **above** the median."
+    }
+   ]
+  },
+  {
+   "id": "viz-06",
+   "title": "Relationships: scatterplots and correlation",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Does one thing move with another?",
+     "b": "\"Do bigger bills get bigger tips?\" \"Does ad spend drive sales?\" Scatterplots reveal relationships, clusters and outliers between two numbers. They're also where you need to be most careful about claiming **cause and effect**."
+    },
+    {
+     "t": "ex",
+     "h": "scatterplot",
+     "b": "```python\nsns.scatterplot(data=tips, x='total_bill', y='tip',\n                hue='time', size='size')\n```\nEach dot is one bill. The upward drift shows that **bigger bills tend to get bigger tips**. `hue` and `size` add two more variables (meal time and party size) to the same chart."
+    },
+    {
+     "t": "ex",
+     "h": "Add a trend line",
+     "b": "```python\nsns.regplot(data=tips, x='total_bill', y='tip')\n```\n`regplot` draws the scatter **plus a best-fit line** with a confidence band. The figure-level `sns.lmplot(..., hue='smoker')` fits a separate line per group."
+    },
+    {
+     "t": "learn",
+     "h": "Correlation in one number",
+     "b": "```python\ntips['total_bill'].corr(tips['tip'])     # 0.68\n```\nThe **correlation coefficient (r)** runs from **−1 to +1**:\n- **+1**: perfect positive (both rise together)\n- **0**: no straight-line relationship\n- **−1**: perfect negative (one rises as the other falls)\n\nRough guide: above 0.7 strong, 0.4–0.7 moderate, below 0.3 weak. At **0.68**, bills and tips have a moderately strong positive relationship."
+    },
+    {
+     "t": "warn",
+     "h": "Correlation is not causation",
+     "b": "Ice-cream sales and drowning incidents are correlated, because both rise in hot weather. A third factor (a **confounder**) can drive both. Before claiming \"X causes Y\", consider confounders, reverse causation and coincidence. In business, a properly designed **A/B test** is the usual way to test cause and effect."
+    },
+    {
+     "t": "ex",
+     "h": "pairplot and heatmap: everything at once",
+     "b": "```python\nsns.pairplot(tips, hue='time')        # scatter for every pair, histograms on the diagonal\n\ncorr = tips.select_dtypes('number').corr()\nsns.heatmap(corr, annot=True, cmap='coolwarm', vmin=-1, vmax=1)\n```\nA **pairplot** is a fast first look at a new data set: relationships, clusters and outliers, all at once. A **correlation heatmap** sums the numeric relationships up in one coloured grid."
+    },
+    {
+     "t": "quiz",
+     "q": "r = −0.8 between price and units sold. What does that mean?",
+     "o": [
+      "Weak relationship",
+      "A strong negative relationship: as price rises, units sold tend to fall",
+      "Price causes lower sales",
+      "No relationship"
+     ],
+     "f": [
+      "0.8 is strong. The sign only shows direction.",
+      "Right.",
+      "Correlation alone doesn't prove cause.",
+      "It's far from 0."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which chart shows scatterplots for **every pair** of numeric columns?",
+     "o": [
+      "heatmap",
+      "pairplot",
+      "countplot",
+      "lineplot"
+     ],
+     "f": [
+      "A heatmap shows correlation numbers, not scatters.",
+      "Right. It's a grid of scatterplots, with distributions on the diagonal.",
+      "That counts categories.",
+      "That shows trends over time."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"You find a strong correlation between marketing emails sent and sales. Can you say the emails caused the sales?\"",
+     "b": "Not from correlation alone. Other factors could drive both: for example, more emails might go out during seasonal peaks when sales would rise anyway, which is a **confounder**. Causation could also run the other way, if busy periods trigger more emails. To test cause and effect I'd suggest an **A/B test**, sending emails to a random half of similar customers and comparing their sales with the half who didn't get them, or at least controlling for season in the analysis."
+    },
+    {
+     "t": "recall",
+     "q": "Range of a correlation coefficient?",
+     "a": "**−1 to +1** (0 = no straight-line relationship)."
+    },
+    {
+     "t": "recall",
+     "q": "How do you calculate correlation in Pandas?",
+     "a": "`df['a'].corr(df['b'])` or `df.corr()` for every pair"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Range of a correlation coefficient?",
+     "a": "**−1 to +1** (0 = no straight-line relationship)."
+    },
+    {
+     "q": "How do you calculate correlation in Pandas?",
+     "a": "`df['a'].corr(df['b'])` or `df.corr()` for every pair"
+    },
+    {
+     "q": "Scatter with a best-fit line?",
+     "a": "`sns.regplot` (or `sns.lmplot` for groups)"
+    },
+    {
+     "q": "What is a confounder?",
+     "a": "A **third variable** that drives both, creating a correlation without direct cause."
+    },
+    {
+     "q": "How do you test cause and effect in business?",
+     "a": "A randomised **A/B test** (controlled experiment)."
+    },
+    {
+     "q": "Quick chart of all pairwise relationships?",
+     "a": "`sns.pairplot(df)`"
+    }
+   ]
+  },
+  {
+   "id": "viz-07",
+   "title": "Trends over time: line charts",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Is it going up or down?",
+     "b": "\"How have sales moved this year?\" \"Did sign-ups drop after the price change?\" Line charts are the standard way to show change over time, and they're on nearly every business dashboard."
+    },
+    {
+     "t": "ex",
+     "h": "lineplot from daily data",
+     "b": "```python\nimport pandas as pd\n\nflights = sns.load_dataset('flights')    # monthly airline passengers, 1949–1960\nsns.lineplot(data=flights, x='year', y='passengers')\n```\nThere are 12 rows per year (one per month), so Seaborn **averages** them and draws a shaded **95% confidence band** around the line. Add `errorbar=None` to remove the band."
+    },
+    {
+     "t": "ex",
+     "h": "One line per group",
+     "b": "```python\nsns.lineplot(data=flights, x='year', y='passengers', hue='month')\n```\n`hue` draws a separate line for each month. It's useful with a few groups and unreadable with many. For 12 lines, think about highlighting one or two (see the customising lesson)."
+    },
+    {
+     "t": "ex",
+     "h": "Real dates: resample first",
+     "b": "```python\nsales['date'] = pd.to_datetime(sales['date'])        # make sure it's a real date\nmonthly = sales.resample('ME', on='date')['revenue'].sum().reset_index()\n\nfig, ax = plt.subplots(figsize=(8, 4))\nsns.lineplot(data=monthly, x='date', y='revenue', marker='o', ax=ax)\nax.set_title('Monthly revenue')\n```\nDaily data is often too noisy to read. `resample('ME')` groups by **month end** ('W' = week, 'QE' = quarter end), and `.sum()` totals each period. Make sure the column is a true datetime first, or the axis will be wrong."
+    },
+    {
+     "t": "warn",
+     "h": "Lines imply continuity",
+     "b": "Only use a line when the x-axis has a natural **order** (time, age, size). A line joining \"London → Leeds → York\" suggests a trend between cities that doesn't exist, so use bars for unordered categories."
+    },
+    {
+     "t": "quiz",
+     "q": "Your data has many sales per day. What does `sns.lineplot(x='date', y='sales')` show for each date?",
+     "o": [
+      "The mean sales, with a confidence band",
+      "Every individual sale",
+      "Total sales",
+      "An error"
+     ],
+     "f": [
+      "Right. Repeated x values are aggregated (mean by default).",
+      "Those are averaged into one point per date.",
+      "The default estimator is the mean.",
+      "It works and aggregates automatically."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Which is the **worst** use of a line chart?",
+     "o": [
+      "Monthly revenue over two years",
+      "Website visitors by hour of day",
+      "Average order value by product category",
+      "Temperature across a week"
+     ],
+     "f": [
+      "That's exactly what line charts are for.",
+      "Hours are ordered, so a line is fine.",
+      "Right. Categories have no order, so use bars.",
+      "That's time-ordered."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "Seaborn chart for change over time?",
+     "a": "`sns.lineplot`"
+    },
+    {
+     "t": "recall",
+     "q": "What's the shaded band on a Seaborn lineplot?",
+     "a": "A **95% confidence interval** around the mean (remove it with `errorbar=None`)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Seaborn chart for change over time?",
+     "a": "`sns.lineplot`"
+    },
+    {
+     "q": "What's the shaded band on a Seaborn lineplot?",
+     "a": "A **95% confidence interval** around the mean (remove it with `errorbar=None`)."
+    },
+    {
+     "q": "How do you turn daily data into monthly totals?",
+     "a": "`df.resample('ME', on='date')['col'].sum()`"
+    },
+    {
+     "q": "When should you NOT use a line chart?",
+     "a": "When the x-axis is **unordered categories**. Use bars."
+    },
+    {
+     "q": "What must a date column be before plotting time?",
+     "a": "A real **datetime** (`pd.to_datetime`)."
+    }
+   ]
+  },
+  {
+   "id": "viz-08",
+   "title": "Several charts at once",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Compare side by side",
+     "b": "Stakeholders often need two views together: distribution and trend, or this region vs that one. Putting charts side by side with shared axes makes comparisons honest and quick."
+    },
+    {
+     "t": "ex",
+     "h": "Subplots",
+     "b": "```python\nfig, axes = plt.subplots(1, 2, figsize=(10, 4))   # 1 row, 2 charts\n\nsns.histplot(data=tips, x='total_bill', ax=axes[0])\naxes[0].set_title('Bill distribution')\n\nsns.boxplot(data=tips, x='day', y='total_bill', ax=axes[1])\naxes[1].set_title('Bills by day')\n\nfig.tight_layout()     # stops labels overlapping\nplt.show()\n```\n`axes` is a list of charts. `axes[0]` is the first, and `ax=` tells each Seaborn function where to draw. With `plt.subplots(2, 2)`, use `axes[0, 1]` (row, column)."
+    },
+    {
+     "t": "learn",
+     "h": "Share the scale",
+     "b": "```python\nfig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)\n```\n`sharey=True` gives both charts the **same y-axis**. Without it, each chart sets its own scale, so a small bar on one can look as big as a large bar on the other, which is a classic way to mislead by accident."
+    },
+    {
+     "t": "ex",
+     "h": "Facets with relplot",
+     "b": "```python\nsns.relplot(data=tips, x='total_bill', y='tip',\n            col='time', hue='smoker', height=4)\n```\nThe figure-level `relplot` makes **one panel per value** of `col` (Lunch, Dinner), with shared axes automatically. Use `row=` for a grid. `kind='line'` makes line facets. `catplot` and `displot` do the same for category and distribution charts."
+    },
+    {
+     "t": "ex",
+     "h": "A title for the whole figure",
+     "b": "```python\nfig.suptitle('Restaurant bills, at a glance', fontsize=14)\n```\n`fig.suptitle` sits above all the subplots, and `ax.set_title` labels each one. With figure-level plots, use `g = sns.relplot(...)` then `g.figure.suptitle(...)`."
+    },
+    {
+     "t": "quiz",
+     "q": "After `fig, axes = plt.subplots(1, 3)`, how do you draw a boxplot in the **middle** chart?",
+     "o": [
+      "`sns.boxplot(..., ax=axes[2])`",
+      "`sns.boxplot(..., ax=axes[1])`",
+      "`sns.boxplot(..., ax=2)`",
+      "`axes.boxplot(...)`"
+     ],
+     "f": [
+      "Indexing starts at 0, so axes[2] is the third chart.",
+      "Right. 0, 1, 2 are left, middle, right.",
+      "ax needs an axes object, not a number.",
+      "Pick one axes from the array first."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why use `sharey=True` when comparing two regions side by side?",
+     "o": [
+      "It makes the chart smaller",
+      "Both charts use the same y-scale, so bar heights compare fairly",
+      "It joins the two charts into one",
+      "It's required for subplots"
+     ],
+     "f": [
+      "It's about scale, not size.",
+      "Right. Different scales can mislead.",
+      "They stay separate.",
+      "It's optional, but often wise."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "How do you create 1 row of 2 charts?",
+     "a": "`fig, axes = plt.subplots(1, 2, figsize=(10, 4))`"
+    },
+    {
+     "t": "recall",
+     "q": "How do you tell Seaborn which subplot to draw on?",
+     "a": "`ax=axes[0]` (or `axes[row, col]` for grids)"
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you create 1 row of 2 charts?",
+     "a": "`fig, axes = plt.subplots(1, 2, figsize=(10, 4))`"
+    },
+    {
+     "q": "How do you tell Seaborn which subplot to draw on?",
+     "a": "`ax=axes[0]` (or `axes[row, col]` for grids)"
+    },
+    {
+     "q": "What does `fig.tight_layout()` do?",
+     "a": "Adjusts spacing so titles and labels **don't overlap**."
+    },
+    {
+     "q": "Why `sharey=True`?",
+     "a": "Same **y-scale** across panels, so comparisons are fair."
+    },
+    {
+     "q": "Quick small multiples, one panel per category?",
+     "a": "Figure-level plots with `col=` / `row=` (e.g. `sns.relplot(..., col='time')`)"
+    },
+    {
+     "q": "Title above all subplots?",
+     "a": "`fig.suptitle('...')`"
+    }
+   ]
+  },
+  {
+   "id": "viz-09",
+   "title": "Customising charts",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "From default to presentable",
+     "b": "A default chart answers your own question. A **customised** chart answers your stakeholder's question in five seconds, with a clear title, readable labels, sensible colours and the key point highlighted. This is what separates analysis from communication."
+    },
+    {
+     "t": "ex",
+     "h": "The essentials",
+     "b": "```python\nfig, ax = plt.subplots(figsize=(8, 4))\nsns.barplot(data=tips, x='day', y='total_bill', errorbar=None,\n            order=['Thur', 'Fri', 'Sat', 'Sun'], color='#7c5cc4', ax=ax)\n\nax.set_title('Sunday has the highest average bill', loc='left')\nax.set_xlabel('')                         # 'day' adds nothing\nax.set_ylabel('Average bill ($)')\nsns.despine()                             # remove top and right borders\nplt.show()\n```\nThe title **states the finding** rather than \"Bar chart of bills\". `color=` sets one colour for all bars."
+    },
+    {
+     "t": "ex",
+     "h": "Palettes and style",
+     "b": "```python\nsns.set_theme(style='white', palette='colorblind')   # whole notebook\n\nsns.scatterplot(data=tips, x='total_bill', y='tip',\n                hue='day', palette='Set2')            # just this chart\n```\n- **Categorical** palettes for groups: 'colorblind', 'Set2', 'tab10'\n- **Sequential** for low → high: 'Blues', 'viridis'\n- **Diverging** for below/above a midpoint: 'coolwarm', 'RdBu'"
+    },
+    {
+     "t": "ex",
+     "h": "Highlight what matters",
+     "b": "```python\norder = ['Thur', 'Fri', 'Sat', 'Sun']\ncolours = ['#7c5cc4' if d == 'Sun' else '#d3d3d3' for d in order]\n\nsns.barplot(data=tips, x='day', y='total_bill', order=order,\n            hue='day', palette=colours, legend=False, errorbar=None)\n```\nGrey out everything except the bar you're talking about. The eye goes straight to the coloured one. This is one of the most effective tricks in data presentation."
+    },
+    {
+     "t": "ex",
+     "h": "Annotations, ticks and limits",
+     "b": "```python\nax.annotate('Outlier: $50.81', xy=(50.81, 10), xytext=(35, 9),\n            arrowprops=dict(arrowstyle='->'))\n\nax.tick_params(axis='x', rotation=45)     # tilt long labels\nax.set_ylim(0, 25)                        # set the y range\nax.legend(title='Meal', loc='upper left') # tidy the legend\n```\n`annotate` puts text at `xytext` with an arrow pointing to `xy`. Labelling key points directly is clearer than making people decode a legend."
+    },
+    {
+     "t": "ex",
+     "h": "Number formats on axes",
+     "b": "```python\nfrom matplotlib.ticker import StrMethodFormatter\nax.yaxis.set_major_formatter(StrMethodFormatter('£{x:,.0f}'))   # £1,200\n```\nFormatting axis labels as currency or percentages saves readers from counting zeros.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which chart title is best for a stakeholder?",
+     "o": [
+      "\"Bar chart\"",
+      "\"total_bill by day\"",
+      "\"Sunday has the highest average bill\"",
+      "\"Figure 1\""
+     ],
+     "f": [
+      "That describes the chart type, not the insight.",
+      "That uses column names, not plain language.",
+      "Right. The title states the takeaway.",
+      "That tells the reader nothing."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "Which palette type suits \"customer satisfaction from 1 (low) to 10 (high)\"?",
+     "o": [
+      "Categorical",
+      "Sequential",
+      "Diverging",
+      "Random colours"
+     ],
+     "f": [
+      "Categorical is for unrelated groups.",
+      "Right. It's an ordered low-to-high scale.",
+      "Diverging suits values above and below a meaningful midpoint.",
+      "That would hide the order."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "How do you remove the top and right chart borders?",
+     "a": "`sns.despine()`"
+    },
+    {
+     "t": "recall",
+     "q": "How do you rotate x-axis labels?",
+     "a": "`ax.tick_params(axis='x', rotation=45)`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you remove the top and right chart borders?",
+     "a": "`sns.despine()`"
+    },
+    {
+     "q": "How do you rotate x-axis labels?",
+     "a": "`ax.tick_params(axis='x', rotation=45)`"
+    },
+    {
+     "q": "How do you add a labelled arrow?",
+     "a": "`ax.annotate('text', xy=(point), xytext=(text position), arrowprops=dict(arrowstyle='->'))`"
+    },
+    {
+     "q": "Three palette types?",
+     "a": "**Categorical** (groups), **sequential** (low → high), **diverging** (around a midpoint)."
+    },
+    {
+     "q": "Highlighting technique?",
+     "a": "Colour the key bar and **grey out** the rest."
+    },
+    {
+     "q": "What makes a good chart title?",
+     "a": "It **states the finding** in plain language."
+    }
+   ]
+  },
+  {
+   "id": "viz-10",
+   "title": "Design principles and honest charts",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Clear, fair, persuasive",
+     "b": "A technically correct chart can still confuse, or mislead. Stakeholders make decisions from your charts, and if they later find the axis was stretched or the colours were misleading, they stop trusting your analysis. Good design is about **clarity and honesty**."
+    },
+    {
+     "t": "learn",
+     "h": "Exploratory vs explanatory",
+     "b": "- **Exploratory** charts are for **you**, while you analyse: many quick, rough charts to find patterns.\n- **Explanatory** charts are for **your audience**: few, polished, each making **one** clear point.\n\nDon't put your 20 exploratory charts in front of a director. Pick the two that answer their question and polish them."
+    },
+    {
+     "t": "learn",
+     "h": "Declutter",
+     "b": "Remove anything that doesn't help the message:\n- heavy gridlines, borders and backgrounds\n- 3D effects and shadows\n- legends you can replace with direct labels\n- unnecessary decimals (\"£20.44\" → \"£20\")\n- more colours than there are groups to tell apart\n\nEvery element should **earn its place**."
+    },
+    {
+     "t": "warn",
+     "h": "Truncated axes exaggerate",
+     "b": "Bars encode values by **length**, so a bar chart's y-axis should **start at zero**. Starting at 95 makes 97 vs 99 look like a doubling. Line charts can zoom in on a range when the change itself matters, but label the axis clearly."
+    },
+    {
+     "t": "learn",
+     "h": "Other honesty checks",
+     "b": "- **Pie charts**: hard to compare slices; use bars unless there are 2–3 parts of a whole.\n- **Dual y-axes**: you can make any two lines look related by choosing the scales; use two charts instead.\n- **Colour**: about 1 in 12 men is red-green colour-blind, so use colour-blind-friendly palettes and don't rely on colour alone.\n- **Context**: show sample sizes, and say if numbers are averages or totals.\n- **Cherry-picking**: don't crop the time range to hide an unhelpful trend."
+    },
+    {
+     "t": "quiz",
+     "q": "A bar chart of conversion rates uses a y-axis starting at 4.8%. Two bars show 5.0% and 5.2%. What's the problem?",
+     "o": [
+      "The truncated axis makes a small difference look huge",
+      "The bars should be pie slices",
+      "Percentages can't be charted",
+      "Nothing, that's best practice"
+     ],
+     "f": [
+      "Right. Bars should start at zero.",
+      "A pie chart wouldn't help.",
+      "They can.",
+      "It's misleading for bars."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "What's an explanatory chart?",
+     "o": [
+      "A rough chart you make while exploring",
+      "A polished chart for an audience that makes one clear point",
+      "A chart with a long explanation underneath",
+      "Any chart with a legend"
+     ],
+     "f": [
+      "That's exploratory.",
+      "Right.",
+      "It should explain itself.",
+      "A legend doesn't make it explanatory."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you present your findings to a non-technical stakeholder?\"",
+     "b": "I'd start with the **question they asked** and the **answer**, then show one or two **explanatory** charts that support it, not every chart from my analysis. Each chart gets a title that states the finding, plain axis labels, the key point highlighted, and clutter removed. I'd keep axes honest (bars from zero), use colour-blind-friendly colours, state any caveats such as small samples, and end with the recommendation and next steps."
+    },
+    {
+     "t": "recall",
+     "q": "Exploratory vs explanatory charts?",
+     "a": "**Exploratory** = quick charts for you to find patterns. **Explanatory** = polished charts for an audience, one point each."
+    },
+    {
+     "t": "recall",
+     "q": "Where should a bar chart's y-axis start?",
+     "a": "At **zero**, because bars encode value by length."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Exploratory vs explanatory charts?",
+     "a": "**Exploratory** = quick charts for you to find patterns. **Explanatory** = polished charts for an audience, one point each."
+    },
+    {
+     "q": "Where should a bar chart's y-axis start?",
+     "a": "At **zero**, because bars encode value by length."
+    },
+    {
+     "q": "Why avoid dual y-axes?",
+     "a": "The scales can be chosen to make **any two lines look related**."
+    },
+    {
+     "q": "Why avoid relying on colour alone?",
+     "a": "Colour-blindness (≈1 in 12 men); use colour-blind palettes, labels and shapes."
+    },
+    {
+     "q": "What is decluttering?",
+     "a": "Removing elements that don't support the message (heavy gridlines, 3D, extra colours, excess decimals)."
+    }
+   ]
+  },
+  {
+   "id": "viz-11",
+   "title": "Saving, sharing and the workflow",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Get it out of the notebook",
+     "b": "A chart only creates value when someone sees it, in a slide deck, a report or a dashboard. Saving at the right size and quality, and following a repeatable workflow, makes your charts look professional every time."
+    },
+    {
+     "t": "ex",
+     "h": "Save a figure",
+     "b": "```python\nfig.savefig('bills_by_day.png', dpi=300, bbox_inches='tight')\n```\n- `dpi=300` gives sharp print and slide quality.\n- `bbox_inches='tight'` trims empty space so labels aren't cut off.\n- `.svg` or `.pdf` give **vector** files that stay sharp at any size.\n\nCall `savefig` **before** `plt.show()`, because show can clear the figure."
+    },
+    {
+     "t": "learn",
+     "h": "The visualisation workflow",
+     "b": "1. **Question**: what decision does this chart support, and for whom?\n2. **Data**: clean it and aggregate to the right level (per day? per customer?).\n3. **Chart type**: choose by question and variable types (lesson 1).\n4. **Draft**: make it quickly and check it's correct.\n5. **Refine**: title with the finding, labels, colour, highlight, declutter.\n6. **Check**: honest axes? Would someone understand it in five seconds?\n7. **Share**: save at the right quality and add context and caveats."
+    },
+    {
+     "t": "learn",
+     "h": "Interactive charts",
+     "b": "Matplotlib and Seaborn make **static** images. For hover tooltips and zooming, analysts use **Plotly** (`import plotly.express as px; px.scatter(tips, x='total_bill', y='tip', color='day')`). For regularly updated dashboards for many users, **Tableau** or **Power BI** are standard, which is covered in the Tableau topic.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Labels are cut off in your saved PNG. What fixes it?",
+     "o": [
+      "`dpi=300`",
+      "`bbox_inches='tight'`",
+      "Saving as .csv",
+      "`plt.show()` first"
+     ],
+     "f": [
+      "That's resolution, not cropping.",
+      "Right. It fits the saved area around everything.",
+      "A chart can't be saved as CSV.",
+      "That can actually leave you saving a blank figure."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What's the first step of the visualisation workflow?",
+     "o": [
+      "Pick a colour palette",
+      "Clarify the question and audience",
+      "Make a pairplot",
+      "Save the chart"
+     ],
+     "f": [
+      "Colour comes much later.",
+      "Right. Everything else follows from it.",
+      "That's exploration, after you know the question.",
+      "Saving is last."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Tell me about a visualisation you made that changed a decision.\"",
+     "b": "Use STAR: the **Situation** (what the business needed), the **Task** (your role), the **Action** (the data you used, how you chose the chart, how you designed it, for example highlighting the one region falling behind), and the **Result** (what was decided, with a number if possible). For a course project, explain which chart made the key pattern obvious and what you recommended."
+    },
+    {
+     "t": "recall",
+     "q": "How do you save a chart at high quality?",
+     "a": "`fig.savefig('name.png', dpi=300, bbox_inches='tight')`"
+    },
+    {
+     "t": "recall",
+     "q": "What does `bbox_inches='tight'` do?",
+     "a": "Trims whitespace so **labels aren't cut off**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you save a chart at high quality?",
+     "a": "`fig.savefig('name.png', dpi=300, bbox_inches='tight')`"
+    },
+    {
+     "q": "What does `bbox_inches='tight'` do?",
+     "a": "Trims whitespace so **labels aren't cut off**."
+    },
+    {
+     "q": "Raster vs vector formats?",
+     "a": "**PNG** = pixels (raster). **SVG/PDF** = vector, sharp at any size."
+    },
+    {
+     "q": "Call savefig before or after plt.show()?",
+     "a": "**Before**, because show can clear the figure."
+    },
+    {
+     "q": "The 7-step visualisation workflow?",
+     "a": "**Question → data → chart type → draft → refine → check → share.**"
+    },
+    {
+     "q": "Python library for interactive charts?",
+     "a": "**Plotly** (`plotly.express`)"
+    }
+   ]
+  }
+ ]
+}

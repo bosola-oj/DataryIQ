@@ -38,7 +38,8 @@
   "id": "pyviz",
   "name": "Data Visualisation in Python",
   "icon": "chart",
-  "blurb": "Matplotlib and Seaborn charts that answer business questions."
+  "blurb": "Matplotlib and Seaborn charts that answer business questions.",
+  "file": "data/pyviz.json"
  },
  {
   "id": "tableau",
