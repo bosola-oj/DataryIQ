@@ -50,6 +50,8 @@ TOPICS = {
                 files='content/sql_part*.txt'),
     'excel': dict(name='Excel for Analysis', blurb='Formulas, lookups, cleaning, statistics, pivot tables and charts: Excel the way analysts use it.',
                   files='content/excel_part*.txt'),
+    'wrangling': dict(name='Data Cleaning & Wrangling', blurb='Combine, reshape, group and clean messy data with Pandas: merge, groupby, pivot, apply and more.',
+                      files='content/wrangling_part*.txt'),
 }
 
 for tid, cfg in TOPICS.items():

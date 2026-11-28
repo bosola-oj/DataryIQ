@@ -1,0 +1,377 @@
+=== wr-01 | What is data wrangling? | 5
+--- why: Raw data is never analysis-ready
+Sales are in one file, customers in another, and each month arrives as a separate export. Product names are spelled three ways and dates are stored as text. **Data wrangling** is turning that mess into one clean, well-shaped table you can analyse. It's where analysts spend a large share of their time, and employers value it highly, especially in smaller teams where you're the only data person.
+--- learn: The wrangling workflow
+1. **Ingest**: load the raw files or tables.
+2. **Clean**: fix types, text, missing values and duplicates.
+3. **Combine**: stack files (`concat`) and join related tables (`merge`).
+4. **Transform**: add columns and apply business rules (`map`, `apply`, functions).
+5. **Summarise**: totals and averages by group (`groupby`, `agg`).
+6. **Reshape**: switch between wide and long layouts (`melt`, `pivot`).
+7. **Validate**: check the shape, totals, NULLs and duplicates after every step.
+
+The steps loop back on themselves. A merge often reveals new cleaning problems.
+--- learn: Picking the right tool
+| You need to… | Use |
+|---|---|
+| Stack files with the same columns | `pd.concat()` |
+| Join related tables on a shared key | `pd.merge()` |
+| Totals, averages or counts by group | `groupby()` + `agg()` |
+| Change the shape (wide ↔ long) | `melt()`, `pivot()`, `pivot_table()` |
+| Fix or standardise values | `.str` methods, `replace()`, `map()` |
+| Custom logic on every value | `apply()` or your own function |
+--- ex: Practice data for this topic
+```python
+import pandas as pd
+import numpy as np
+
+customers = pd.DataFrame({
+    'customer_id': [1, 2, 3, 4],
+    'name':   ['Ana', 'Ben', 'Chi', 'Dee'],
+    'region': ['North', 'South', 'North', 'East']})
+
+orders = pd.DataFrame({
+    'order_id':    [101, 102, 103, 104, 105],
+    'customer_id': [1, 1, 2, 3, 9],      # customer 9 doesn't exist
+    'product': ['Tea', 'Cake', 'Tea', 'Coffee', 'Tea'],
+    'amount':  [4.5, 6.0, 4.5, 3.0, 4.5]})
+```
+Dee has no orders, and order 105 points to a customer who doesn't exist. Real data always has gaps like these.
+--- quiz
+You have 12 monthly CSVs with identical columns and need one table for the year. Which tool?
+* merge() || merge joins tables side by side on a key. These need stacking.
+*+ concat() || Right. It stacks DataFrames on top of each other.
+* groupby() || groupby summarises a table that already exists.
+* melt() || melt reshapes one table from wide to long.
+--- quiz
+Which step should come after **every** wrangling operation?
+* Visualise || Charts come later.
+*+ Validate: check the shape, totals, NULLs and duplicates || Right. Small mistakes compound if they go unchecked.
+* Export to Excel || That isn't needed after each step.
+* Restart the notebook || Not necessary, as long as cells run in order.
+--- real: Interview question
+Q: "What does data wrangling mean to you, and why does it matter?"
+It's the work of turning raw data from different sources into a single, clean, well-structured data set that's ready for analysis: fixing types and inconsistent values, handling missing data and duplicates, combining files and tables, creating the fields the analysis needs, and reshaping it. It matters because every chart, model and recommendation inherits any errors left in the data. I validate after each step (row counts, totals, keys) and keep the steps in code so the process can be repeated and audited.
+--- flash
+Q: What is data wrangling?
+A: Turning raw, messy data from different sources into a **clean, structured** data set ready for analysis.
+Q: concat vs merge?
+A: `concat` **stacks** DataFrames. `merge` **joins** them on a shared **key**.
+Q: The seven wrangling steps?
+A: Ingest → clean → combine → transform → summarise → reshape → **validate**.
+Q: Tool for wide ↔ long reshaping?
+A: `melt()` (wide→long) and `pivot()` / `pivot_table()` (long→wide).
+
+=== wr-02 | Stacking data with concat() | 6
+--- why: One table from many files
+Systems often export one file per month, per store or per region. Before you can analyse the year, you need them stacked into a single table, and you need to be able to tell which file each row came from.
+--- ex: Stack rows
+```python
+jan = pd.DataFrame({'order_id': [101, 102], 'amount': [4.5, 6.0]})
+feb = pd.DataFrame({'order_id': [103, 104], 'amount': [4.5, 3.0]})
+
+sales = pd.concat([jan, feb], ignore_index=True)   # Feb goes under Jan
+```
+| | order_id | amount |
+|---|---|---|
+| 0 | 101 | 4.5 |
+| 1 | 102 | 6.0 |
+| 2 | 103 | 4.5 |
+| 3 | 104 | 3.0 |
+
+Without `ignore_index=True`, the index would read 0, 1, 0, 1, with repeated labels that cause confusion later.
+--- ex: Keep track of the source
+```python
+jan['month'] = 'Jan'                  # label each file before stacking
+feb['month'] = 'Feb'
+sales = pd.concat([jan, feb], ignore_index=True)
+```
+Add a source column **before** combining, so every row can be traced back to its file. You'll want it for checking and for grouping by month.
+--- learn: The concat() parameters
+| Parameter | What it does |
+|---|---|
+| `objs` | the list of DataFrames: `[df1, df2, df3]` |
+| `axis=0` | stack **rows** (the default) |
+| `axis=1` | put side by side as **columns**, matched on the index |
+| `ignore_index=True` | renumber the index 0, 1, 2… |
+| `join='outer'` | keep all columns, filling gaps with NaN (the default) |
+| `join='inner'` | keep only the columns **every** DataFrame has |
+--- warn: Mismatched columns
+If March has an extra `channel` column, `concat` keeps it and fills **NaN** for January and February. If a column is **named differently** in one file (`Amount` vs `amount`), you get **two half-empty columns**. Always check `df.columns` for each file before stacking, and standardise the names first:
+```python
+df.columns = df.columns.str.strip().str.lower()   # tidy every header
+```
+--- ex: Stack every file in a folder [beyond]
+```python
+from pathlib import Path
+
+files = sorted(Path('data').glob('sales_*.csv'))        # find the files
+sales = pd.concat(
+    [pd.read_csv(f).assign(source=f.name) for f in files],  # load + label
+    ignore_index=True)
+print(len(files), sales.shape)                          # check
+```
+This works the same whether there are 3 files or 300.
+--- quiz
+`pd.concat([jan, feb])` gives an index of 0, 1, 0, 1. How do you renumber it?
+* `axis=1` || That would place the DataFrames side by side.
+*+ `ignore_index=True` || Right. It renumbers the stacked rows 0, 1, 2, 3.
+* `join='inner'` || That controls which columns are kept.
+* `sort=True` || That sorts the columns, not the index.
+--- quiz
+`jan` has 145 rows and `feb` has 126. After `pd.concat([jan, feb])`, how many rows?
+* 145 || concat keeps the rows from both.
+* 126 || concat keeps the rows from both.
+*+ 271 || Right. 145 + 126. Use this kind of arithmetic to check every concat.
+* It depends on matching IDs || concat doesn't match anything. It just stacks.
+--- real: On the job
+Q: You stack 12 monthly files and the total revenue is 8% higher than finance's figure. What do you check?
+I'd check whether any month was loaded **twice**, using the source column and `value_counts()`. Then I'd look for **overlapping exports**, where the same orders appear in two files, with `duplicated(subset='order_id').sum()`. I'd also check for **summary rows** like "Total" inside a file, and for any file whose column names differ, which can create a duplicate column. Finally I'd reconcile one month at a time against finance.
+--- flash
+Q: What does `pd.concat([a, b])` do by default?
+A: **Stacks rows** of `b` under `a` (axis=0), keeping all columns.
+Q: What does `ignore_index=True` do?
+A: **Renumbers** the combined index 0, 1, 2…
+Q: What does `join='inner'` do in concat?
+A: Keeps only the **columns that every DataFrame has**.
+Q: Why add a source column before concat?
+A: So every row can be **traced** back to its file (and grouped by it).
+Q: What happens if one file names a column differently?
+A: You get **two half-empty columns**, so standardise the headers first.
+
+=== wr-03 | Joining tables with merge() | 9
+--- why: Bringing related data together
+Orders don't contain customer names, and payroll doesn't contain job titles. `merge()` joins tables on a shared key, the Pandas version of SQL's JOIN and Excel's XLOOKUP. Getting the join type and keys right is what keeps your counts and totals honest.
+--- ex: Inner merge
+```python
+df = pd.merge(orders, customers, on='customer_id')   # how='inner' by default
+df.shape      # (4, 6)
+```
+| order_id | customer_id | product | amount | name | region |
+|---|---|---|---|---|---|
+| 101 | 1 | Tea | 4.5 | Ana | North |
+| 102 | 1 | Cake | 6.0 | Ana | North |
+| 103 | 2 | Tea | 4.5 | Ben | South |
+| 104 | 3 | Coffee | 3.0 | Chi | North |
+
+Only rows that match in **both** tables are kept. Order 105 (customer 9) and Dee (no orders) both drop out **without any warning**.
+--- learn: The four join types
+`how=` works exactly like SQL joins:
+- `'inner'`: matches only (the default)
+- `'left'`: **every row of the left table**, with NaN where there's no match. This is the most common choice.
+- `'right'`: every row of the right table
+- `'outer'`: every row from both
+
+```python
+pd.merge(orders, customers, on='customer_id', how='left')
+# 5 rows: order 105 kept, with name and region = NaN
+```
+--- ex: See where each row came from
+```python
+check = pd.merge(orders, customers, on='customer_id',
+                 how='outer', indicator=True)
+check['_merge'].value_counts()
+```
+| _merge | meaning | rows |
+|---|---|---|
+| both | matched | 4 |
+| left_only | order with no customer (105) | 1 |
+| right_only | customer with no orders (Dee) | 1 |
+
+`indicator=True` is the quickest way to audit a join and find orphan records.
+--- ex: Different key names
+```python
+pd.merge(orders, staff, left_on='customer_id', right_on='cust_id')
+```
+Use `left_on` and `right_on` when the key has a different name in each table. Overlapping column names get `_x` and `_y` added. Set your own suffixes with `suffixes=('_order', '_cust')`.
+--- warn: Merges that multiply rows
+If the key isn't unique on the side you expect, rows **multiply**, just like SQL join fan-out. Tell Pandas what relationship you expect and it will **raise an error** if the data disagrees:
+```python
+pd.merge(orders, customers, on='customer_id',
+         validate='many_to_one')   # many orders → one customer
+```
+Options are `'one_to_one'`, `'one_to_many'`, `'many_to_one'` and `'many_to_many'`. Always compare the row count before and after a merge.
+--- ex: The standard merge check
+```python
+before = len(orders)
+df = pd.merge(orders, customers, on='customer_id', how='left',
+              validate='many_to_one')
+print(before, len(df))                 # should be equal for a left lookup
+print(df['name'].isna().sum())         # orders that didn't match → 1
+```
+A left merge to add lookup details should **never change the row count**. If it does, the lookup table has duplicate keys.
+--- quiz
+Which merge keeps **all orders**, even those with no matching customer?
+* `how='inner'` || Inner drops order 105.
+*+ `pd.merge(orders, customers, how='left')` || Right. Orders is the left table, so every order stays.
+* `how='right'` || That keeps every customer instead, including Dee.
+* `concat()` || concat stacks. It doesn't match keys.
+--- quiz
+After a left merge, your 10,000-row orders table has 10,450 rows. What happened?
+* The merge failed || It ran, but it multiplied rows.
+*+ The right table has duplicate keys, so some orders matched more than once || Right. Check with `customers['customer_id'].duplicated().sum()` and use `validate=`.
+* NaNs were added as rows || NaNs fill columns. They don't add rows.
+* Pandas sorted the data || Sorting doesn't change the row count.
+--- quiz
+What does `indicator=True` add?
+*+ A `_merge` column showing both, left_only or right_only || Right. It's ideal for auditing joins.
+* An index column || It adds the `_merge` column.
+* A count of matches || It labels each row. You count them with value_counts().
+* Row numbers from each table || It shows where each row came from, not its position.
+--- real: Interview question
+Q: "How do you make sure a merge in Pandas hasn't gone wrong?"
+I decide the join type from the question: usually **left** to enrich a main table. I check that the key **types match** (an int64 ID won't match a text ID), use `validate='many_to_one'` so Pandas errors if the lookup table has duplicate keys, compare **row counts** before and after, and use `indicator=True` or count the NaNs to see what didn't match. Unmatched rows often point to data quality issues, like orphan orders, that are worth reporting.
+--- flash
+Q: Default join type of `pd.merge()`?
+A: **Inner**: only rows that match in both tables.
+Q: Merge that keeps every row of the left table?
+A: `how='left'`
+Q: When do you use `left_on` / `right_on`?
+A: When the key column has a **different name** in each table.
+Q: What does `validate='many_to_one'` do?
+A: **Raises an error** if the right-hand keys aren't unique, which prevents accidental row multiplication.
+Q: Quick way to audit which rows matched?
+A: `indicator=True`, then `df['_merge'].value_counts()`
+Q: A left lookup merge changed the row count. Why?
+A: **Duplicate keys** in the right-hand table.
+
+=== wr-04 | groupby(): split, apply, combine | 7
+--- why: Answers by category
+"Revenue by product." "Orders per region." "Average spend per customer." These are the backbone of reports and dashboards. `groupby` is the Pandas version of SQL's GROUP BY and Excel's pivot tables, and you'll use it in almost every analysis.
+--- learn: Split, apply, combine
+1. **Split** the rows into groups (e.g. one group per product).
+2. **Apply** a calculation to each group (sum, mean, count…).
+3. **Combine** the results into a new table.
+
+```python
+orders.groupby('product')['amount'].sum()
+```
+Read it as: "group the orders **by product**, take the **amount** column, and **sum** it."
+--- ex: Your first groupby
+```python
+orders.groupby('product')['amount'].sum()
+```
+| product | amount |
+|---|---|
+| Cake | 6.0 |
+| Coffee | 3.0 |
+| Tea | 13.5 |
+
+The group names become the **index**. To keep them as a normal column, which is handy for charts and merges:
+```python
+orders.groupby('product', as_index=False)['amount'].sum()
+# or: .sum().reset_index()
+```
+--- ex: Several keys
+```python
+df = pd.merge(orders, customers, on='customer_id')       # add region
+df.groupby(['region', 'product'])['amount'].sum()
+```
+Each combination becomes a group: North/Cake, North/Coffee, North/Tea, South/Tea. Add `.unstack()` to spread the second key across the columns, giving a quick pivot.
+--- learn: size() vs count()
+- `.size()` counts **rows** in each group, including NaNs.
+- `.count()` counts **non-missing values** in the chosen column.
+
+If an `amount` is missing, `size()` still counts that order, but `count()` doesn't. It's the same idea as `COUNT(*)` vs `COUNT(column)` in SQL.
+--- warn: Sorting and dropped groups
+- `groupby` sorts the groups **alphabetically** by default. Use `.sort_values()` afterwards to rank them by value.
+- **Rows with NaN in the group key are dropped** by default. If region is missing for some rows, they silently disappear from your totals. Fill them first (`fillna('Unknown')`) or use `groupby('region', dropna=False)`.
+--- quiz
+What does `orders.groupby('product')['amount'].mean()` give for Tea?
+* 13.5 || That's the sum (4.5 × 3).
+*+ 4.5 || Right. All three Tea orders are 4.5, so the mean is 4.5.
+* 3 || That's the count.
+* 6.0 || That's Cake.
+--- quiz
+Some rows have a missing region. What happens to them in `groupby('region')`?
+* They're grouped as "NaN" || Not by default.
+*+ They're dropped from the result unless you use `dropna=False` or fill them || Right. That's why totals can quietly shrink.
+* Pandas raises an error || It runs without any warning.
+* They're added to the first group || They're excluded.
+--- real: On the job
+Q: "Which region generated the most revenue?" Your data has orders and customers in separate tables.
+```python
+revenue = (pd.merge(orders, customers, on='customer_id', how='left')
+             .fillna({'region': 'Unknown'})
+             .groupby('region', as_index=False)['amount'].sum()
+             .sort_values('amount', ascending=False))
+```
+This gives North £13.50, then South and Unknown at £4.50 each. I'd point out the "Unknown" bucket, which is orders with no valid customer, rather than quietly dropping it, because it might hide a data problem.
+--- flash
+Q: What are the three steps of groupby?
+A: **Split** into groups → **apply** a function → **combine** the results.
+Q: How do you keep group names as a column instead of the index?
+A: `groupby(..., as_index=False)` or `.reset_index()`
+Q: `size()` vs `count()`?
+A: `size()` = **all rows** in each group. `count()` = **non-missing** values.
+Q: What happens to NaN group keys by default?
+A: They're **dropped**. Use `dropna=False` or fill them first.
+Q: How do you rank groups by their totals?
+A: Add `.sort_values(ascending=False)` after the aggregation.
+Q: How do you group by two columns?
+A: `df.groupby(['col1', 'col2'])`
+
+=== wr-05 | agg(), transform() and filter() | 8
+--- why: Richer summaries in one step
+Real summaries need several numbers at once: count, total and average per product. Sometimes you need a group's total back on every row, for example "what % of its product's sales is this order?". `agg` and `transform` handle both cleanly.
+--- ex: Several statistics at once
+```python
+orders.groupby('product')['amount'].agg(['count', 'sum', 'mean'])
+```
+| product | count | sum | mean |
+|---|---|---|---|
+| Cake | 1 | 6.0 | 6.0 |
+| Coffee | 1 | 3.0 | 3.0 |
+| Tea | 3 | 13.5 | 4.5 |
+
+`agg` is short for `aggregate`. Both names work the same way.
+--- ex: Named aggregation: clear column names
+```python
+summary = orders.groupby('product').agg(
+    orders_n=('order_id', 'count'),     # new_name=(column, function)
+    revenue=('amount', 'sum'),
+    avg_order=('amount', 'mean'))
+```
+You choose the output names and can use **different columns** for each statistic. This is the cleanest way to build a report table, so use it by default.
+--- learn: agg vs transform
+- `agg` returns **one row per group**: a summary.
+- `transform` returns a value for **every original row**: the group's result, copied back to each of its rows.
+
+```python
+orders['product_total'] = orders.groupby('product')['amount'].transform('sum')
+orders['share'] = (orders['amount'] / orders['product_total']).round(2)
+```
+Each Tea order now shows `product_total` 13.5 and `share` 0.33. You've just seen `transform('median')` used to fill missing values by group in Pandas Essentials.
+--- ex: Keep only some groups with filter()
+```python
+orders.groupby('product').filter(lambda g: len(g) > 1)
+```
+This keeps the **original rows** of products with more than one order (all three Tea orders). It's like SQL's HAVING, except it returns the detail rows rather than a summary.
+--- warn: Means of means
+Averaging group averages gives the wrong overall figure when groups are different sizes. Average spend **per customer** (5.25, 4.5, 3.0 and 4.5) averaged again = **4.31**. The true average order = 22.5 / 5 orders = **4.50**. Customer 1's two orders only count once in the first version. Calculate overall figures from the **raw rows**, or weight the averages by group size.
+--- quiz
+You want each order to show what % of its region's revenue it represents. Which method?
+* `agg` || agg collapses the data to one row per region, so you lose the orders.
+*+ `transform('sum')`, then divide || Right. transform puts the region total on every order row.
+* `filter` || filter keeps or drops groups. It doesn't calculate.
+* `size` || size counts rows.
+--- quiz
+What does `('amount', 'sum')` mean inside `agg(revenue=('amount', 'sum'))`?
+*+ Take the amount column and sum it, naming the result "revenue" || Right. That's named aggregation: new_name=(column, function).
+* Sum two columns called amount and sum || 'sum' is the function, not a column.
+* Rename amount to sum || It creates a new column called revenue.
+* Filter amount by sum || No filtering happens here.
+--- real: Interview question
+Q: "What's the difference between agg and transform in Pandas?"
+Both apply a function per group. **agg** collapses each group to **one row**, giving a summary table such as total revenue per product. **transform** returns a result **the same length as the original data**, so each row gets its group's value. That's useful for adding a group total or average as a new column, calculating shares of group, or filling missing values with the group median. Choose based on whether you want a summary table or new columns on your detail rows.
+--- flash
+Q: How do you get count, sum and mean per group at once?
+A: `.agg(['count', 'sum', 'mean'])`
+Q: What is named aggregation?
+A: `agg(new_name=('column', 'function'), …)`: you choose the output names.
+Q: agg vs transform?
+A: agg = **one row per group**. transform = **same length as the original**, with the group value on every row.
+Q: What does `groupby().filter(func)` return?
+A: The **original rows** of groups where func is True (like HAVING, but you get the detail rows).
+Q: Is an average of group averages the overall average?
+A: **Not in general**, only when groups are equal size. Use the raw rows or weight by size.

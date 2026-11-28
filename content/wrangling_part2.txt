@@ -1,0 +1,439 @@
+=== wr-06 | Reshaping: melt, pivot and pivot_table | 9
+--- why: The right shape for the job
+Finance sends a sheet with one column per month. Your chart tool wants one row per store per month. A report needs the opposite. **Reshaping** switches between these layouts without retyping anything. It's one of the most useful and least taught wrangling skills.
+--- learn: Wide vs long
+**Wide**: one row per item, with a column for each period. Easy for people to read.
+
+| store | Jan | Feb | Mar |
+|---|---|---|---|
+| Leeds | 120 | 150 | 130 |
+| York | 90 | 80 | 110 |
+
+**Long** (tidy): one row per observation. Easy for code to work with.
+
+| store | month | sales |
+|---|---|---|
+| Leeds | Jan | 120 |
+| York | Jan | 90 |
+| … | … | … |
+
+Pandas, Seaborn, Tableau and SQL all prefer **long** data. People prefer **wide** for reading.
+--- ex: melt(): wide → long
+```python
+long = wide.melt(id_vars='store',        # column(s) to keep as-is
+                 var_name='month',       # name for the old headers
+                 value_name='sales')     # name for the values
+```
+The 2 rows × 3 months become **6 rows**. Now you can `groupby('month')`, filter by month, or plot a line chart easily.
+--- ex: pivot(): long → wide
+```python
+long.pivot(index='store', columns='month', values='sales')
+```
+| store | Feb | Jan | Mar |
+|---|---|---|---|
+| Leeds | 150 | 120 | 130 |
+| York | 80 | 90 | 110 |
+
+Notice the months come out **alphabetically**. Put them back in order with `[['Jan', 'Feb', 'Mar']]`, or make month an ordered category.
+--- warn: pivot() can't handle duplicates
+If there are two rows for Leeds/Jan, `pivot` fails with **"Index contains duplicate entries, cannot reshape"**, because it doesn't know which value to use. Use `pivot_table`, which **aggregates** the duplicates:
+```python
+long.pivot_table(index='store', columns='month',
+                 values='sales', aggfunc='sum')
+```
+--- ex: pivot_table(): Excel pivots in code
+```python
+df.pivot_table(index='region', columns='product',
+               values='amount', aggfunc='sum',
+               fill_value=0, margins=True)
+```
+| region | Cake | Coffee | Tea | All |
+|---|---|---|---|---|
+| North | 6.0 | 3.0 | 4.5 | 13.5 |
+| South | 0.0 | 0.0 | 4.5 | 4.5 |
+| All | 6.0 | 3.0 | 9.0 | 18.0 |
+
+- `aggfunc`: sum, mean, count…
+- `fill_value=0`: replaces empty combinations
+- `margins=True`: adds an "All" total row and column
+--- ex: crosstab: quick counts [beyond]
+```python
+pd.crosstab(df['region'], df['product'])
+```
+Counts how often each combination occurs, which is perfect for categorical data. Add `normalize='index'` to show row percentages instead.
+--- learn: stack() and unstack()
+- `unstack()` moves the innermost **index level into columns**, making the table wider. It's very handy after a two-key groupby.
+- `stack()` does the opposite, moving **columns into the index** and making the table longer.
+
+```python
+df.groupby(['region', 'product'])['amount'].sum().unstack(fill_value=0)
+```
+This gives the same table as the pivot_table above, without the totals.
+--- quiz
+A sheet has stores in rows and one column per month. You need one row per store per month. Which method?
+*+ `melt()` || Right. It turns wide into long.
+* `pivot()` || pivot goes the other way: long to wide.
+* `concat()` || concat stacks separate DataFrames.
+* `groupby()` || groupby summarises. It doesn't reshape like this.
+--- quiz
+`pivot()` raises "Index contains duplicate entries". What's the fix?
+* Use `melt()` || That reshapes the other way.
+*+ Use `pivot_table()` with an aggfunc || Right. It combines the duplicate combinations, e.g. by summing.
+* Delete the index || The duplicates are in the data, not the index.
+* Sort the data first || Sorting doesn't remove duplicates.
+--- real: On the job
+Q: Finance gives you a budget sheet with a column for each month, and you need to compare it with actual sales, which are stored one row per month. How?
+I'd `melt` the budget into long format (store, month, budget) so it has the same shape as the actuals, make sure both month columns are the same type (real dates, not "Jan" in one and "2024-01" in the other), then **merge** on store and month with a left join and calculate `variance = actual - budget`. For the final report I'd `pivot` it back to wide, because that's easier for finance to read.
+--- flash
+Q: Wide vs long data?
+A: **Wide**: one column per period or category. **Long**: one row per observation (the tidy format).
+Q: Which function turns wide into long?
+A: `melt(id_vars=..., var_name=..., value_name=...)`
+Q: Which function turns long into wide?
+A: `pivot(index=..., columns=..., values=...)`
+Q: pivot vs pivot_table?
+A: `pivot_table` can **aggregate duplicates** (aggfunc) and add totals (margins). `pivot` fails on duplicates.
+Q: What does `margins=True` add?
+A: **"All" totals** for rows and columns.
+Q: What does `unstack()` do?
+A: Moves an index level **into the columns** (long → wide).
+
+=== wr-07 | Cleaning text columns | 7
+--- why: The same thing, written ten ways
+"North", " north", "NORTH" and "N" might all mean the same region, but `groupby` treats them as four groups. Text cleaning is one of the most common wrangling jobs, and Pandas' `.str` methods clean a whole column in one line.
+--- ex: The .str toolkit
+```python
+s = df['region']
+s.str.strip()            # remove spaces at the ends
+s.str.lower()            # 'NORTH' → 'north'
+s.str.title()            # 'north east' → 'North East'
+s.str.replace('-', ' ')  # swap characters
+s.str.len()              # length of each value
+```
+Chain them: `df['region'] = df['region'].str.strip().str.title()`. That turns `'  north '`, `'NORTH'` and `'North'` into a single **North** group.
+--- ex: Standardise categories with a dictionary
+```python
+fix = {'N': 'North', 'S': 'South', 'north': 'North'}
+df['region'] = df['region'].replace(fix)
+```
+`replace` changes **only** the values in your dictionary and leaves the rest alone. Check the result with `df['region'].value_counts()` and repeat until only the valid categories remain.
+--- ex: Search, split and extract
+```python
+df['product'].str.contains('tea', case=False, na=False)   # True/False
+df[['surname', 'first']] = df['name'].str.split(', ', expand=True)
+df['year'] = df['invoice'].str.extract(r'INV-(\d{4})')     # pattern match
+```
+- `contains` gives a True/False mask for filtering. Use `na=False` so missing values count as "no".
+- `split(expand=True)` breaks a column into several.
+- `extract` uses a **regular expression** to pull out a pattern. `\d{4}` means four digits.
+--- warn: Clean before you compare
+`'Tea' == 'tea '` is **False**. Before you group, merge or filter on text, normalise both sides with `.str.strip().str.lower()`. Many "missing" merge matches are really just case or spacing differences in the key.
+--- quiz
+`df['city'].value_counts()` shows London 40, london 12, "London " 5. What fixes it in one line?
+* `df['city'].unique()` || That lists the problem but doesn't fix it.
+*+ `df['city'] = df['city'].str.strip().str.title()` || Right. Remove the spaces and fix the capitals, and you get one London group of 57.
+* `df.drop_duplicates()` || These are different rows, not duplicates.
+* `df['city'].fillna('London')` || These values aren't missing.
+--- quiz
+Why add `na=False` to `str.contains()`?
+*+ So missing values return False instead of NaN, which would break the filter || Right. A mask containing NaN can raise an error when you use it.
+* To make it case-insensitive || That's `case=False`.
+* To drop NaN rows from the DataFrame || It doesn't drop anything.
+* To speed it up || It's about correctness, not speed.
+--- real: Interview question
+Q: "Count how many product descriptions contain 'candle', whatever the capitalisation."
+```python
+df['description'].str.contains('candle', case=False, na=False).sum()
+```
+`contains` returns True/False for each row. `case=False` ignores capitals, `na=False` treats missing descriptions as no match, and `.sum()` counts the Trues, because True counts as 1. To match whole words only, so "candleholder" doesn't count, I'd use a regular expression: `r'\bcandle\b'`.
+--- flash
+Q: How do you remove leading and trailing spaces from a column?
+A: `df['col'].str.strip()`
+Q: How do you make text title case?
+A: `.str.title()`
+Q: How do you count rows containing a word, ignoring case?
+A: `.str.contains('word', case=False, na=False).sum()`
+Q: How do you split "Silva, Ana" into two columns?
+A: `.str.split(', ', expand=True)`
+Q: How do you fix specific category spellings?
+A: `.replace({'N': 'North', 'S': 'South'})`
+Q: What does `.str.extract(r'(\d{4})')` do?
+A: Pulls out the **first four-digit number** using a regular expression.
+
+=== wr-08 | Fixing types and dates | 7
+--- why: Right type, right maths
+Revenue read as text can't be summed. Dates read as text can't be grouped by month or sorted properly. Fixing data types is usually the first cleaning job after loading. Get it wrong and every calculation after it is suspect.
+--- ex: Converting types
+```python
+df['qty'] = df['qty'].astype(int)                 # text → whole number
+df['store_id'] = df['store_id'].astype(str)       # number → text (IDs!)
+df['region'] = df['region'].astype('category')    # saves memory
+
+price = df['price'].str.replace('[£,]', '', regex=True)   # '£1,200' → '1200'
+df['price'] = pd.to_numeric(price, errors='coerce')        # → 1200
+```
+`errors='coerce'` turns anything that can't be converted into **NaN** instead of crashing. Then you can **count and inspect** the failures with `df['price'].isna().sum()`.
+--- ex: Converting dates
+```python
+df['date'] = pd.to_datetime(df['date'], dayfirst=True)   # UK: 05/01 = 5 Jan
+df['date'] = pd.to_datetime(df['date'], format='%d/%m/%Y')  # exact format
+pd.to_datetime(['2024-01-05', 'not a date'], errors='coerce')  # → NaT
+```
+`NaT` ("not a time") is the date version of NaN. Giving an exact `format` is faster and avoids day/month mix-ups.
+--- ex: The .dt accessor
+Once a column is a real datetime:
+```python
+df['date'].dt.year           # 2024
+df['date'].dt.month          # 1
+df['date'].dt.day_name()     # 'Friday'
+df['date'].dt.to_period('M') # 2024-01, great for monthly groupby
+(df['end'] - df['start']).dt.days   # days between two dates
+```
+Monthly revenue: `df.groupby(df['date'].dt.to_period('M'))['amount'].sum()`
+--- warn: IDs aren't numbers
+Store numbers, phone numbers, postcodes and account IDs **look** numeric, but you'd never add them up. Reading them as numbers **drops leading zeros** (`007` → `7`) and can break merges with tables that store them as text. Read them as text:
+```python
+pd.read_csv('stores.csv', dtype={'store_id': str})
+```
+--- quiz
+`pd.to_numeric(df['price'], errors='coerce')` meets the value "TBC". What happens?
+* The whole command crashes || That's what happens without errors='coerce'.
+*+ "TBC" becomes NaN, so you can find and handle it || Right. Then use `isna().sum()` to count how many failed.
+* It becomes 0 || coerce gives NaN, not 0.
+* It stays as "TBC" || The column becomes numeric, so it can't keep text.
+--- quiz
+Why read `store_id` with `dtype={'store_id': str}`?
+* So you can sum it || You never sum IDs.
+*+ To keep leading zeros and match text IDs in other tables || Right. IDs are labels, not quantities.
+* It makes the file load faster || That isn't the reason.
+* Pandas needs IDs to be text || Pandas doesn't require it. It's good practice.
+--- real: On the job
+Q: Monthly revenue in your chart jumps around oddly, and January shows almost nothing. What might be wrong with the dates?
+I'd check whether the dates were parsed **month-first instead of day-first**. A UK file read with the US default turns 05/01 into 1 May, and dates after the 12th might fail or stay as text. I'd check the dtype is datetime, look at `df['date'].min()`, `max()` and a few random rows against the source, then re-parse with `dayfirst=True` or an explicit `format`. I'd also count any NaT values, because those rows would quietly drop out of a monthly groupby.
+--- flash
+Q: How do you convert text to numbers safely?
+A: `pd.to_numeric(col, errors='coerce')`: anything that fails becomes **NaN**.
+Q: How do you parse UK dates correctly?
+A: `pd.to_datetime(col, dayfirst=True)` or with an exact `format='%d/%m/%Y'`
+Q: What is NaT?
+A: "**Not a Time**": a missing or invalid datetime.
+Q: How do you get the month name from a date column?
+A: `df['date'].dt.month_name()` (or `.dt.month` for the number)
+Q: How do you group dates by month?
+A: `df['date'].dt.to_period('M')`
+Q: Why store IDs as text?
+A: To **keep leading zeros** and match other tables. IDs are labels, not quantities.
+
+=== wr-09 | map(), apply() and lambda | 8
+--- why: Custom rules for every row
+Business logic rarely fits a built-in function: "group products into categories", "label orders as large or small", "build a reference code from two columns". `map` and `apply` let you apply your own rules across a whole column or table.
+--- ex: map(): lookup with a dictionary
+```python
+category = {'Tea': 'Hot drink', 'Coffee': 'Hot drink', 'Cake': 'Food'}
+orders['category'] = orders['product'].map(category)
+```
+Each product is swapped for its category. Remember from Pandas Essentials that **anything not in the dictionary becomes NaN**, so check with `.isna().sum()`.
+--- learn: lambda: a tiny one-line function
+```python
+lambda x: x * 1.2
+```
+A `lambda` is a function with no name, written inline: "take x and return x × 1.2". It's useful for short rules passed to `apply`, `filter` or `assign`. For anything longer than one line, write a proper function.
+--- ex: apply() on a column
+```python
+orders['size'] = orders['amount'].apply(
+    lambda x: 'High' if x >= 4.5 else 'Low')
+```
+`apply` runs your function **on each value** in turn. Here that gives High, High, High, Low, High.
+--- ex: apply() across a row
+```python
+orders['ref'] = orders.apply(
+    lambda row: f"{row['product']}-{row['order_id']}", axis=1)
+```
+`axis=1` passes **each row** to the function, so you can use several columns: 'Tea-101', 'Cake-102'… The `f"..."` is an **f-string**, which drops values into text.
+--- warn: apply is slow, so vectorise when you can
+`apply` runs Python code row by row. On a million rows that can take minutes. Built-in **vectorised** operations work on the whole column at once and are often 100× faster:
+```python
+# instead of apply for two outcomes:
+orders['size'] = np.where(orders['amount'] >= 4.5, 'High', 'Low')
+
+# several outcomes:
+conditions = [orders['amount'] >= 6, orders['amount'] >= 4.5]
+orders['band'] = np.select(conditions, ['Large', 'Medium'], default='Small')
+
+# joining text columns:
+orders['ref'] = orders['product'] + '-' + orders['order_id'].astype(str)
+```
+Use `apply` for genuinely custom logic. For simple conditions, maths or text joins, use the vectorised versions.
+--- quiz
+What does `axis=1` do in `df.apply(func, axis=1)`?
+* Applies func to each column || That's axis=0, the default.
+*+ Applies func to each row, so it can use several columns || Right. Each row is passed in as a Series.
+* Applies func once to the whole DataFrame || It runs once per row.
+* Sorts the result || It doesn't sort anything.
+--- quiz
+Fastest way to label 2 million orders as "High" or "Low" at a 50 threshold?
+* `apply` with a lambda || It works, but it's slow row by row.
+*+ `np.where(df['amount'] >= 50, 'High', 'Low')` || Right. It's vectorised: the whole column at once.
+* A for loop || That's the slowest option.
+* `map` with a dictionary || A dictionary can't express a threshold.
+--- real: Interview question
+Q: "When would you use map, apply or a vectorised operation?"
+I'd use **map** with a dictionary to swap values from a lookup, like product to category. I'd use **apply** when each value or row needs custom logic that built-ins can't express, for example a function combining several fields with conditions. But I default to **vectorised** operations wherever possible: arithmetic on columns, `np.where`/`np.select` for conditions, and `.str` and `.dt` methods. They're far faster on large data and usually easier to read.
+--- flash
+Q: What does `Series.map(dict)` do?
+A: Replaces each value with its **dictionary lookup** (anything not found becomes NaN).
+Q: What is a lambda?
+A: A **one-line, unnamed function**: `lambda x: x * 2`
+Q: What does `apply(func, axis=1)` do?
+A: Runs func on **each row**, so it can use several columns.
+Q: Vectorised alternative to apply for an if/else label?
+A: `np.where(condition, 'yes', 'no')`
+Q: Vectorised option for several conditions?
+A: `np.select([cond1, cond2], [label1, label2], default=...)`
+Q: Why avoid apply on big data?
+A: It runs **row by row** in Python, so it's slow. Vectorised operations work on whole columns at once.
+
+=== wr-10 | Writing your own functions | 7
+--- why: Write it once, use it everywhere
+You'll clean the same kind of column (names, prices, dates) over and over: in this project, next month's file, and the next job. A **user-defined function** packages those steps so they run identically every time, and the course's peer review assessed exactly this.
+--- ex: Anatomy of a function
+```python
+def clean_text(series):
+    """Strip spaces and title-case a text column."""
+    return series.str.strip().str.title()
+
+customers['name'] = clean_text(customers['name'])
+```
+- `def` starts it. Then comes the **name**, and the **parameters** in brackets.
+- The indented lines are the **body**.
+- `"""docstring"""` explains what it does. Write one every time.
+- `return` sends the result back.
+--- ex: Parameters with defaults
+```python
+def add_vat(amount, rate=0.2):
+    """Return the amount including VAT (default 20%)."""
+    return amount * (1 + rate)
+
+add_vat(100)          # 120.0
+add_vat(100, 0.05)    # 105.0
+```
+Default values make the common case short and the unusual case possible.
+--- ex: A reusable cleaning function
+```python
+def clean_orders(df):
+    """Standard cleaning for raw order exports."""
+    df = df.copy()                                         # never touch the original
+    df.columns = df.columns.str.strip().str.lower()
+    df['product'] = df['product'].str.strip().str.title()
+    df['amount'] = pd.to_numeric(df['amount'], errors='coerce')
+    df = df.drop_duplicates(subset='order_id')
+    return df
+
+jan = clean_orders(pd.read_csv('orders_jan.csv'))
+feb = clean_orders(pd.read_csv('orders_feb.csv'))
+```
+Every file gets **exactly the same** treatment, and if a rule changes you update it in one place.
+--- warn: Don't change the input by accident
+Inside a function, `df['x'] = ...` can modify the **caller's** DataFrame too. Start with `df = df.copy()` so the original raw data stays intact, and **return** the cleaned version.
+--- learn: Good function habits
+- **One job per function**, with a name that says what it does: `clean_text`, `add_vat`.
+- **Docstring** on the first line.
+- **No hard-coded file names** inside. Pass them in as parameters.
+- **Return** results rather than printing them.
+- Test it on a tiny example where you know the answer: `clean_text(pd.Series([' ana ']))` should give `'Ana'`.
+--- quiz
+What does `return` do in a function?
+*+ Sends the result back to wherever the function was called || Right. Without it, the function returns None.
+* Prints the result || Printing is different, and you can't reuse printed output.
+* Restarts the function || It ends the function.
+* Saves the result to a file || Only if you write code to do that.
+--- quiz
+`def add_vat(amount, rate=0.2)`: what does `add_vat(50)` return?
+* 50 || VAT is added.
+*+ 60.0 || Right. The default rate of 0.2 is used: 50 × 1.2.
+* 10 || That's just the VAT amount.
+* An error || `rate` has a default, so it's optional.
+--- real: On the job
+Q: Your team cleans the same weekly export by copying and pasting notebook cells. How could you improve it?
+I'd move the cleaning steps into a single documented **function** (`clean_weekly_export(df)`) in a shared `.py` file, with parameters for anything that varies, like the file path or the reporting week. Each notebook would then call the same function, so the rules are identical, a fix only has to happen once, and new team members can see the logic in the docstring. I'd add a few quick checks inside it, such as the expected columns and no duplicate IDs, so a bad file fails loudly instead of quietly.
+--- flash
+Q: Keyword that defines a function?
+A: `def`
+Q: What is a docstring?
+A: A `"""text"""` line at the start of a function **explaining what it does**.
+Q: What happens if a function has no return?
+A: It returns **None**.
+Q: Why use `df = df.copy()` inside a cleaning function?
+A: So the **original** DataFrame isn't modified by accident.
+Q: What is a default parameter?
+A: A value used when the argument isn't given, e.g. `rate=0.2`.
+Q: Why write cleaning steps as a function?
+A: The **same rules every time**, one place to fix them, and they can be reused across files and projects.
+
+=== wr-11 | Pythonic, reproducible wrangling | 6
+--- why: Code others can trust
+Your notebook will be rerun next month, reviewed by a colleague, or shown in an interview. Clear, ordered, Pythonic code makes your results trustworthy and your work easy to hand over. That's exactly what the peer review on Pythonic code was assessing.
+--- ex: Method chaining
+```python
+revenue = (
+    orders
+    .merge(customers, on='customer_id', how='left')
+    .assign(region=lambda d: d['region'].fillna('Unknown'))
+    .groupby('region', as_index=False)['amount'].sum()
+    .sort_values('amount', ascending=False)
+)
+```
+Each line is **one step**, read top to bottom like a recipe, with no clutter of temporary variables (`df2`, `df3`, `df_final_v2`). `assign` adds or changes a column within the chain.
+--- learn: Pythonic habits
+- **Clear names**: `monthly_revenue`, not `df3` or `x`.
+- **Comments explain why**: `# exclude test accounts (ID 999)`, not `# filter`.
+- **Vectorise** rather than looping.
+- **Don't repeat yourself**: if you've copied code three times, make it a function.
+- **Imports at the top**, file paths in one settings cell.
+- Follow **PEP 8** (Python's style guide): lower_snake_case names, 4-space indents, spaces around `=` in assignments.
+--- ex: Validate as you go
+```python
+assert orders['order_id'].is_unique, 'Duplicate order IDs!'
+assert df.shape[0] == len(orders), 'Merge changed the row count!'
+assert df['amount'].ge(0).all(), 'Negative amounts found!'
+```
+`assert` stops the notebook with your message if a condition is False. A few of these turn silent data problems into loud, obvious ones.
+--- warn: Notebooks run out of order
+Jupyter lets you run cells in any order, so a notebook can "work" on your machine and fail for everyone else. Before you share it, use **Kernel → Restart & Run All**. If it runs cleanly from the top, the results can be reproduced.
+--- learn: An interview-ready wrangling walkthrough
+When you're given messy data in a take-home task:
+1. **Inspect**: shape, info(), head/tail, value_counts on key columns.
+2. **Clean**: types, text, missing values, duplicates, with each decision commented.
+3. **Combine**: concat and merge, with row-count checks and `validate=`.
+4. **Transform**: new fields, vectorised wherever possible.
+5. **Summarise and reshape**: groupby/agg, pivot_table.
+6. **Validate**: totals against the source, plus asserts.
+7. **Explain**: markdown cells covering what you found and the assumptions you made.
+--- quiz
+What does Kernel → Restart & Run All check?
+* That your code is fast || It doesn't measure speed.
+*+ That the notebook runs correctly from top to bottom, from a clean start || Right. It catches cells that depend on things run out of order.
+* That your data is clean || Only your asserts and checks can tell you that.
+* That PEP 8 is followed || Use a linter for that.
+--- quiz
+Which is the most Pythonic name for a DataFrame of monthly revenue?
+* `df3` || That tells the reader nothing.
+* `MonthlyRevenue` || CapitalisedWords are for classes in Python.
+*+ `monthly_revenue` || Right. It's descriptive and lower_snake_case, as PEP 8 recommends.
+* `mr` || That's too cryptic.
+--- real: Interview question
+Q: "How do you make sure your analysis can be reproduced by someone else?"
+I keep raw data read-only and do all the cleaning in code, never by hand in the file. Steps go into named functions or a clear method chain with comments explaining **why**. I validate after each major step with row counts and asserts, pin down file paths and assumptions in one place, and before sharing I restart the kernel and run everything from the top. Markdown cells explain the business question, the decisions I made and the limitations, so a reviewer can follow the reasoning as well as the code.
+--- flash
+Q: What is method chaining?
+A: Linking steps with dots, one per line (`df.merge(...).groupby(...).sum()`), so it reads like a recipe.
+Q: What does `assign()` do?
+A: **Adds or changes a column** and returns the DataFrame, which makes it handy inside chains.
+Q: What does `assert` do?
+A: **Stops with an error message** if a condition is False, so problems fail loudly.
+Q: What is PEP 8?
+A: Python's **style guide**: snake_case names, 4-space indents, readable layout.
+Q: Why use Restart & Run All before sharing a notebook?
+A: To prove it **runs from top to bottom** from a clean start.
+Q: Good comments explain…?
+A: **Why** you did something, not what the code obviously does.

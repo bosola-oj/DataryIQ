@@ -24,7 +24,8 @@
   "id": "wrangling",
   "name": "Data Cleaning & Wrangling",
   "icon": "broom",
-  "blurb": "Grouping, merging, reshaping and transforming messy data."
+  "blurb": "Combine, reshape, group and clean messy data with Pandas: merge, groupby, pivot, apply and more.",
+  "file": "data/wrangling.json"
  },
  {
   "id": "python",
