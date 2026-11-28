@@ -1,9 +1,7 @@
 {
  "id": "pandas",
  "name": "Pandas Essentials",
- "icon": "table",
  "blurb": "Load, inspect, select, clean and summarise tables of data with Python.",
- "source": "LSE DA_201 · Module 2",
  "lessons": [
   {
    "id": "pandas-01",

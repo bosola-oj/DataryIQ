@@ -1,0 +1,1696 @@
+{
+ "id": "sql",
+ "name": "SQL & Databases",
+ "blurb": "Query, filter, group and join data in relational databases, from first SELECT to window functions.",
+ "lessons": [
+  {
+   "id": "sql-01",
+   "title": "What is a database?",
+   "minutes": 5,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Where company data actually lives",
+     "b": "Excel is where analysis often ends up, but it's rarely where the data lives. Orders, customers, payments, stock and website clicks sit in **databases**, and **SQL** is how you get them out. It's the most requested skill in data analyst job adverts. In interviews it's often tested live: you'll be given a few tables and asked to write queries."
+    },
+    {
+     "t": "learn",
+     "h": "Database, RDBMS and SQL",
+     "b": "- A **database** is an organised collection of data that can be stored, updated and searched efficiently, even with millions of rows and many people using it at once.\n- A **relational database** stores data in **tables** (rows and columns) that are linked to each other.\n- An **RDBMS** (relational database management system) is the software that runs it, for example **PostgreSQL**, MySQL, SQL Server, Oracle or SQLite. Cloud warehouses like BigQuery and Snowflake also use SQL.\n- **SQL** (Structured Query Language, said \"S-Q-L\" or \"sequel\") is the language you use to ask the database questions."
+    },
+    {
+     "t": "learn",
+     "h": "Why not just use a spreadsheet?",
+     "b": "| | Spreadsheet | Database |\n|---|---|---|\n| Size | ~1 million rows | Billions of rows |\n| Many users at once | Messy | Built for it |\n| Data rules | Easy to break | Enforced (types, keys) |\n| Repeatable | Manual steps | Saved queries |\n| Security | Whole file | Permissions per table |\n\nA database stops bad data getting in (for example, text in a date column), and many people can use the same single source of truth."
+    },
+    {
+     "t": "learn",
+     "h": "Rows, columns and tables",
+     "b": "- **Table**: one type of thing, e.g. `customers` or `orders`\n- **Row** (record): one item, e.g. one customer\n- **Column** (field): one attribute, e.g. `city`\n\nEach table holds **one kind of thing**. Customer details live in `customers`, and purchases live in `orders`. If the customer's address were copied into every order, one change of address would mean updating hundreds of rows, and some would get missed."
+    },
+    {
+     "t": "learn",
+     "h": "Dialects",
+     "b": "SQL is a standard (ANSI/ISO), but each database adds its own variations, called **dialects**. The core is the same everywhere: `SELECT`, `WHERE`, `GROUP BY`, `JOIN`. Small things differ:\n\n- Top N rows: `LIMIT 10` (PostgreSQL, MySQL) vs `TOP 10` (SQL Server)\n- Text matching: PostgreSQL's `LIKE` is case-sensitive, MySQL's usually isn't\n\nThis app uses **PostgreSQL**, like the course. Learn one dialect well and you can switch to another in an afternoon.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does an RDBMS do?",
+     "o": [
+      "It's a type of spreadsheet",
+      "It's the software that stores, manages and runs queries on a relational database",
+      "It's a chart tool",
+      "It's a programming language"
+     ],
+     "f": [
+      "A spreadsheet is a different tool altogether.",
+      "Right. PostgreSQL, MySQL and SQL Server are all RDBMSs.",
+      "Charting happens in tools like Tableau or Python, usually after you've used SQL.",
+      "SQL is the language. The RDBMS is the software that runs it."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why are customer details kept in a separate table from orders?",
+     "o": [
+      "SQL can't store text and numbers together",
+      "So each fact is stored once, and updates happen in one place",
+      "To make queries slower",
+      "Tables have a column limit"
+     ],
+     "f": [
+      "It can: a table can mix data types.",
+      "Right. Less duplication means fewer inconsistent records.",
+      "Good design usually makes queries simpler and faster.",
+      "The limit is in the hundreds of columns, so that isn't the reason."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Why would a business store data in a database rather than spreadsheets?\"",
+     "b": "Databases handle far more data, let many people work from the **same source of truth** at the same time, and **enforce rules** like data types and unique IDs, so bad data is rejected at entry. Access can be controlled table by table, which matters for personal data under GDPR. Queries can also be saved and rerun, so reports are repeatable rather than rebuilt by hand."
+    },
+    {
+     "t": "recall",
+     "q": "What is a relational database?",
+     "a": "A database that stores data in **tables** of rows and columns that are **linked** to each other by keys."
+    },
+    {
+     "t": "recall",
+     "q": "What does SQL stand for?",
+     "a": "**Structured Query Language**, used to query and manage relational databases."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a relational database?",
+     "a": "A database that stores data in **tables** of rows and columns that are **linked** to each other by keys."
+    },
+    {
+     "q": "What does SQL stand for?",
+     "a": "**Structured Query Language**, used to query and manage relational databases."
+    },
+    {
+     "q": "Name four RDBMSs.",
+     "a": "PostgreSQL, MySQL, Microsoft SQL Server, Oracle (also SQLite, IBM DB2)."
+    },
+    {
+     "q": "Row vs column in a table?",
+     "a": "A **row** is one record (e.g. one customer). A **column** is one attribute (e.g. city)."
+    },
+    {
+     "q": "What is a SQL dialect?",
+     "a": "A database's own variation of standard SQL, e.g. `LIMIT` vs `TOP`."
+    }
+   ]
+  },
+  {
+   "id": "sql-02",
+   "title": "Keys, relationships and ERDs",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The map you need before you query",
+     "b": "In your first week in a data job, someone will point you to a database with 40 tables. Before you can write a single useful query, you need to know **how the tables connect**. Keys and diagrams show you that. Getting a connection wrong is the most common cause of numbers that are too high or too low."
+    },
+    {
+     "t": "learn",
+     "h": "Primary keys",
+     "b": "A **primary key (PK)** uniquely identifies each row in a table.\n\n- It must be **unique**: no two rows share it.\n- It can **never be empty** (NULL).\n- Examples: `customer_id`, `order_id`, an employee number.\n\nNames make bad keys because two customers can both be called \"Ana Silva\". That's why databases use IDs."
+    },
+    {
+     "t": "learn",
+     "h": "Foreign keys",
+     "b": "A **foreign key (FK)** is a column in one table that **points to the primary key of another** table.\n\n`customers`\n| customer_id (PK) | name | city |\n|---|---|---|\n| 1 | Ana | London |\n| 2 | Ben | Leeds |\n\n`orders`\n| order_id (PK) | customer_id (FK) | amount |\n|---|---|---|\n| 101 | 1 | 25.00 |\n| 102 | 1 | 40.00 |\n| 103 | 2 | 15.00 |\n\n`orders.customer_id` is a foreign key. Order 102 belongs to customer 1, who is Ana."
+    },
+    {
+     "t": "learn",
+     "h": "Types of relationship",
+     "b": "- **One-to-one**: one person has one passport.\n- **One-to-many**: one customer can place **many** orders, but each order has **one** customer. This is by far the most common.\n- **Many-to-many**: an order can contain many products, and a product can appear in many orders.\n\nA many-to-many relationship is stored using a **junction table** (also called a bridge table) in the middle, e.g. `order_items (order_id, product_id, quantity)`. That turns it into two one-to-many relationships."
+    },
+    {
+     "t": "learn",
+     "h": "ERDs and schemas",
+     "b": "An **ERD** (entity-relationship diagram) is a picture of the tables (**entities**), their columns (**attributes**) and the lines that connect them (**relationships**). Analysts use ERDs to talk to the business about how data fits together.\n\nThe ends of each line use **crow's foot notation**: a single line means \"one\", and a three-pronged foot means \"many\".\n\nA **schema** is the detailed technical blueprint: exact tables, columns, data types and keys. Developers build the database from the schema."
+    },
+    {
+     "t": "ex",
+     "h": "Reading an ERD",
+     "b": "```\ncustomers ──1────<∞── orders ──1────<∞── order_items ──∞>────1── products\n```\nRead it as:\n- one customer has many orders\n- one order has many order items\n- many order items can point to the same product\n\nSo to find \"which products did Ana buy?\" you'd go from **customers** to **orders** to **order_items** to **products**, joining the tables along those lines."
+    },
+    {
+     "t": "warn",
+     "h": "When IDs don't match",
+     "b": "If an order has `customer_id = 9` but there's no customer 9, that's an **orphan record**. A foreign key **constraint** stops this from happening, but many real databases and exports don't have one. Check for orphans before reporting numbers. You'll learn how to find them with joins."
+    },
+    {
+     "t": "quiz",
+     "q": "Which column is the best primary key for an employees table?",
+     "o": [
+      "last_name",
+      "email",
+      "employee_id",
+      "department"
+     ],
+     "f": [
+      "Two employees can share a surname.",
+      "Emails can change and are sometimes shared. A dedicated ID is safer.",
+      "Right. It's unique, never empty, and never changes.",
+      "Many employees share a department."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "Students take many courses, and courses have many students. How is this stored?",
+     "o": [
+      "One table with a column for each course",
+      "A junction table, e.g. enrolments(student_id, course_id)",
+      "A foreign key in the students table",
+      "It can't be stored in SQL"
+     ],
+     "f": [
+      "That breaks every time a new course is added.",
+      "Right. A junction table turns many-to-many into two one-to-many links.",
+      "One FK can only point to one course per student.",
+      "It's very common, and you'd use a junction table."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between a primary key and a foreign key?\"",
+     "b": "A **primary key** uniquely identifies each row in its own table. It must be unique and never NULL, for example `customer_id` in customers. A **foreign key** is a column in another table that references that primary key, for example `customer_id` in orders. It creates the relationship between the tables and, if a constraint is set, stops orders from pointing to customers who don't exist."
+    },
+    {
+     "t": "recall",
+     "q": "Two rules every primary key must follow?",
+     "a": "It must be **unique** and **never NULL**."
+    },
+    {
+     "t": "recall",
+     "q": "What is a foreign key?",
+     "a": "A column that **references the primary key of another table**, creating a link between them."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Two rules every primary key must follow?",
+     "a": "It must be **unique** and **never NULL**."
+    },
+    {
+     "q": "What is a foreign key?",
+     "a": "A column that **references the primary key of another table**, creating a link between them."
+    },
+    {
+     "q": "How is a many-to-many relationship stored?",
+     "a": "With a **junction (bridge) table** holding both IDs, e.g. order_items(order_id, product_id)."
+    },
+    {
+     "q": "What does an ERD show?",
+     "a": "**Entities** (tables), **attributes** (columns) and the **relationships** between them."
+    },
+    {
+     "q": "What does a crow's foot mean in an ERD?",
+     "a": "The **\"many\"** side of a relationship."
+    },
+    {
+     "q": "What is an orphan record?",
+     "a": "A row whose foreign key points to a row that **doesn't exist** in the parent table."
+    }
+   ]
+  },
+  {
+   "id": "sql-03",
+   "title": "SQL commands and data types",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Know what you're allowed to touch",
+     "b": "As an analyst you'll mostly **read** data. Knowing which commands **change** or **destroy** data matters too, because a careless `DELETE` on a shared database can wipe out other people's work. Many companies give analysts read-only access for exactly this reason."
+    },
+    {
+     "t": "learn",
+     "h": "Four families of commands",
+     "b": "- **DQL** (Data Query Language): `SELECT`. This reads data, and it's 90% of an analyst's day.\n- **DML** (Data Manipulation Language): `INSERT`, `UPDATE`, `DELETE`. These change the **rows**.\n- **DDL** (Data Definition Language): `CREATE`, `ALTER`, `DROP`, `TRUNCATE`. These change the **structure** (tables and columns).\n- **DCL** (Data Control Language): `GRANT`, `REVOKE`. These give or remove **permissions**.\n\nMemory tip: **D**efinition = **D**esign the tables. **M**anipulation = **M**odify the rows."
+    },
+    {
+     "t": "learn",
+     "h": "Common PostgreSQL data types",
+     "b": "| Type | Holds | Example |\n|---|---|---|\n| `INTEGER` | Whole numbers | 42 |\n| `NUMERIC(8,2)` | Exact decimals | 1234.50 |\n| `VARCHAR(50)` | Text, up to 50 chars | 'London' |\n| `TEXT` | Text of any length | a review |\n| `DATE` | Date | '2024-03-15' |\n| `TIMESTAMP` | Date and time | '2024-03-15 14:30:00' |\n| `BOOLEAN` | True/false | TRUE |\n| `SERIAL` | Auto-numbering ID | 1, 2, 3… |\n\nIn `NUMERIC(8,2)`, the **8** is the total number of digits and the **2** is how many come after the decimal point."
+    },
+    {
+     "t": "learn",
+     "h": "Why types matter",
+     "b": "The type decides what the database will accept and what maths it can do:\n\n- A `DATE` column rejects `'31/02/2024'`, so bad data is stopped at the door.\n- You can't add up a `VARCHAR` column, even if it looks like numbers.\n- Use `NUMERIC` for **money**, not `FLOAT`. Floats store approximate values, so small rounding errors appear in totals."
+    },
+    {
+     "t": "ex",
+     "h": "Changing a type with CAST",
+     "b": "```sql\nSELECT CAST('2024-03-15' AS DATE);   -- text → date\nSELECT '42'::INTEGER;                -- PostgreSQL shortcut for CAST\nSELECT amount::INTEGER FROM orders;  -- 25.00 → 25\n```\n`CAST(value AS type)` is standard SQL. `::` is PostgreSQL's shorter way of writing the same thing."
+    },
+    {
+     "t": "warn",
+     "h": "Integer division",
+     "b": "In PostgreSQL, **whole number ÷ whole number gives a whole number**:\n```sql\nSELECT 10 / 4;          -- 2   (decimals are dropped!)\nSELECT 10 / 4.0;        -- 2.5\nSELECT 10::NUMERIC / 4; -- 2.5\n```\nThis catches people out when calculating percentages and conversion rates. If a percentage comes out as 0, cast one side to `NUMERIC`."
+    },
+    {
+     "t": "quiz",
+     "q": "Which family does `ALTER TABLE` belong to?",
+     "o": [
+      "DQL",
+      "DML",
+      "DDL",
+      "DCL"
+     ],
+     "f": [
+      "DQL is `SELECT`, which only reads data.",
+      "DML changes rows (`INSERT`, `UPDATE`, `DELETE`).",
+      "Right. It changes the table's structure.",
+      "DCL is permissions (`GRANT`, `REVOKE`)."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "In PostgreSQL, what does `SELECT 7 / 2;` return?",
+     "o": [
+      "3.5",
+      "3",
+      "4",
+      "An error"
+     ],
+     "f": [
+      "That's what you'd get with `7 / 2.0`.",
+      "Right. Integer divided by integer drops the decimals.",
+      "It doesn't round up. It just cuts off the decimals.",
+      "It runs fine, which is why this mistake is easy to miss."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Best type for a product price?",
+     "o": [
+      "FLOAT",
+      "NUMERIC(10,2)",
+      "VARCHAR(10)",
+      "INTEGER"
+     ],
+     "f": [
+      "Floats store approximate values, so small errors creep into totals.",
+      "Right. It's exact, with 2 decimal places, which is ideal for money.",
+      "You couldn't do sums on text.",
+      "You'd lose the pence."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "The four families of SQL commands?",
+     "a": "**DQL** (SELECT), **DML** (INSERT/UPDATE/DELETE), **DDL** (CREATE/ALTER/DROP/TRUNCATE), **DCL** (GRANT/REVOKE)."
+    },
+    {
+     "t": "recall",
+     "q": "What does `NUMERIC(8,2)` mean?",
+     "a": "Up to **8 digits in total**, with **2 after the decimal point**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The four families of SQL commands?",
+     "a": "**DQL** (SELECT), **DML** (INSERT/UPDATE/DELETE), **DDL** (CREATE/ALTER/DROP/TRUNCATE), **DCL** (GRANT/REVOKE)."
+    },
+    {
+     "q": "What does `NUMERIC(8,2)` mean?",
+     "a": "Up to **8 digits in total**, with **2 after the decimal point**."
+    },
+    {
+     "q": "Two ways to convert text to a date in PostgreSQL?",
+     "a": "`CAST('2024-03-15' AS DATE)` or `'2024-03-15'::DATE`."
+    },
+    {
+     "q": "What is `SERIAL` used for?",
+     "a": "An **auto-incrementing whole number**, usually for ID columns."
+    },
+    {
+     "q": "Why use NUMERIC rather than FLOAT for money?",
+     "a": "NUMERIC is **exact**. FLOAT stores approximations, so rounding errors appear in totals."
+    },
+    {
+     "q": "How do you avoid integer division in PostgreSQL?",
+     "a": "Cast one side to decimal, e.g. `col::NUMERIC / total` or divide by `4.0`."
+    }
+   ]
+  },
+  {
+   "id": "sql-04",
+   "title": "Your first SELECT",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Ask the database a question",
+     "b": "Every SQL question starts the same way: **which columns do I want, from which table?** Once that feels natural, everything else (filtering, grouping, joining) is extra clauses added to the same basic shape."
+    },
+    {
+     "t": "ex",
+     "h": "Meet the practice data",
+     "b": "These two tables are used throughout this topic.\n\n`customers`\n| customer_id | name | city | joined |\n|---|---|---|---|\n| 1 | Ana | London | 2023-01-10 |\n| 2 | Ben | Leeds | 2023-03-02 |\n| 3 | Chi | London | 2023-05-18 |\n| 4 | Dee | York | 2024-02-01 |\n| 5 | Eve | Leeds | 2024-06-11 |\n\n`orders`\n| order_id | customer_id | order_date | amount |\n|---|---|---|---|\n| 101 | 1 | 2024-01-05 | 25.00 |\n| 102 | 1 | 2024-02-10 | 40.00 |\n| 103 | 2 | 2024-02-11 | 15.00 |\n| 104 | 3 | 2024-03-01 | 60.00 |\n| 105 | 3 | 2024-03-15 | 35.00 |\n| 106 | 3 | 2024-04-02 | 20.00 |\n| 107 | 4 | 2024-04-20 | 50.00 |\n| 108 | 9 | 2024-05-01 | 30.00 |\n\nNotice that Eve has no orders, and order 108 belongs to customer 9, who doesn't exist. Both of these will matter later."
+    },
+    {
+     "t": "ex",
+     "h": "SELECT and FROM",
+     "b": "```sql\nSELECT * FROM customers;            -- every column\nSELECT name, city FROM customers;   -- just two columns\n```\n`SELECT` lists the **columns** and `FROM` names the **table**. End each statement with a semicolon `;`.\n\nSQL keywords aren't case-sensitive, but writing them in CAPITALS makes queries easier to read."
+    },
+    {
+     "t": "ex",
+     "h": "Rename with AS, calculate on the fly",
+     "b": "```sql\nSELECT order_id,\n       amount,\n       amount * 1.2 AS amount_with_vat   -- calculated column\nFROM orders;\n```\n`AS` gives a column a clear name in the results, called an **alias**. Calculations don't change the table. They only appear in your results."
+    },
+    {
+     "t": "ex",
+     "h": "Sort, limit and remove duplicates",
+     "b": "```sql\nSELECT name, joined FROM customers\nORDER BY joined DESC          -- newest first\nLIMIT 3;                      -- only the first 3 rows\n\nSELECT DISTINCT city FROM customers;   -- Leeds, London, York\n```\n- `ORDER BY` sorts the results. `ASC` (smallest first) is the default, and `DESC` gives largest first.\n- `LIMIT n` returns only the first n rows.\n- `DISTINCT` removes duplicate rows from the results."
+    },
+    {
+     "t": "warn",
+     "h": "Single quotes vs double quotes",
+     "b": "In PostgreSQL:\n- **'single quotes'** are for **text values**: `WHERE city = 'London'`\n- **\"double quotes\"** are for **column or table names**, and they make the name **case-sensitive**\n\nThe course's Chinook database used names like `\"CustomerId\"`, which is why every query needed double quotes. If a table was created with capitals and quotes, you have to quote it every time. Writing `CustomerId` without quotes becomes `customerid`, and you get \"column does not exist\".\n\nGood practice: name things in lower_snake_case so you never need double quotes."
+    },
+    {
+     "t": "warn",
+     "h": "Avoid SELECT * in real work",
+     "b": "`SELECT *` is fine for a quick look, but in saved queries and reports, list the columns you need:\n- It's **faster** and costs less in cloud warehouses that charge per column read.\n- Your report won't break or change when someone adds a column.\n- It **avoids pulling personal data** you don't need."
+    },
+    {
+     "t": "quiz",
+     "q": "What does `SELECT DISTINCT city FROM customers;` return for our data?",
+     "o": [
+      "5 rows",
+      "3 rows: Leeds, London, York",
+      "2 rows",
+      "An error"
+     ],
+     "f": [
+      "There are 5 customers, but only 3 different cities.",
+      "Right. DISTINCT keeps one copy of each value.",
+      "Leeds, London and York are all different.",
+      "DISTINCT goes straight after SELECT, so this is valid."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "In PostgreSQL, which is correct?",
+     "o": [
+      "`WHERE city = \"London\"`",
+      "`WHERE city = 'London'`",
+      "`WHERE city = London`",
+      "`WHERE 'city' = 'London'`"
+     ],
+     "f": [
+      "Double quotes mean a column called London, so this errors.",
+      "Right. Text values use single quotes.",
+      "Without quotes, London is read as a column name.",
+      "That compares the word \"city\" to \"London\", which is always false."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "Your manager asks for \"the 5 most recent orders with their amounts\". Write it.",
+     "b": "```sql\nSELECT order_id, order_date, amount\nFROM orders\nORDER BY order_date DESC\nLIMIT 5;\n```\nI'd also ask whether \"most recent\" means order date or something else, like dispatch date, and whether cancelled orders should be excluded. Those questions change the answer more than the SQL does."
+    },
+    {
+     "t": "recall",
+     "q": "What does `SELECT` choose and what does `FROM` choose?",
+     "a": "SELECT chooses the **columns**. FROM chooses the **table**."
+    },
+    {
+     "t": "recall",
+     "q": "How do you rename a column in your results?",
+     "a": "With an **alias**: `SELECT amount * 1.2 AS amount_with_vat`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does `SELECT` choose and what does `FROM` choose?",
+     "a": "SELECT chooses the **columns**. FROM chooses the **table**."
+    },
+    {
+     "q": "How do you rename a column in your results?",
+     "a": "With an **alias**: `SELECT amount * 1.2 AS amount_with_vat`"
+    },
+    {
+     "q": "Default sort direction of ORDER BY?",
+     "a": "**ASC** (ascending). Use `DESC` for largest/newest first."
+    },
+    {
+     "q": "What does `LIMIT 10` do?",
+     "a": "Returns only the **first 10 rows** of the result."
+    },
+    {
+     "q": "Single vs double quotes in PostgreSQL?",
+     "a": "**'Single'** for text values. **\"Double\"** for column/table names (and it makes them case-sensitive)."
+    },
+    {
+     "q": "What does `DISTINCT` do?",
+     "a": "Removes **duplicate rows** from the result."
+    }
+   ]
+  },
+  {
+   "id": "sql-05",
+   "title": "Filtering rows with WHERE",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "From everything to exactly what's needed",
+     "b": "\"Customers in London who joined this year.\" \"Orders over £50 last month.\" Most business questions are about a **subset** of the data. `WHERE` is how you describe that subset precisely, and small mistakes here (an AND that should be an OR, a missing bracket) quietly give the wrong answer."
+    },
+    {
+     "t": "ex",
+     "h": "Comparisons",
+     "b": "```sql\nSELECT * FROM orders WHERE amount > 40;              -- 104, 107\nSELECT * FROM orders WHERE amount >= 40;             -- 102, 104, 107 (includes 40.00)\nSELECT * FROM customers WHERE city <> 'London';      -- not equal (also !=)\nSELECT * FROM orders WHERE order_date >= '2024-03-01';\n```\nOperators: `=` `<>` `!=` `>` `<` `>=` `<=`"
+    },
+    {
+     "t": "ex",
+     "h": "AND, OR, NOT",
+     "b": "```sql\nSELECT * FROM orders\nWHERE amount > 20\n  AND order_date < '2024-03-01';          -- both must be true\n\nSELECT * FROM customers\nWHERE city = 'Leeds' OR city = 'York';    -- either can be true\n```"
+    },
+    {
+     "t": "warn",
+     "h": "Mixing AND with OR",
+     "b": "`AND` is evaluated **before** `OR`, just as × comes before + in maths:\n```sql\n-- Meant: London or Leeds customers who joined in 2024\nWHERE city = 'London' OR city = 'Leeds' AND joined >= '2024-01-01'\n-- Actually means: London (any year) OR (Leeds AND 2024)\n\nWHERE (city = 'London' OR city = 'Leeds') AND joined >= '2024-01-01'  -- correct\n```\n**Always use brackets** when you mix AND and OR."
+    },
+    {
+     "t": "ex",
+     "h": "IN, BETWEEN and LIKE",
+     "b": "```sql\nWHERE city IN ('Leeds', 'York')              -- any value in the list\nWHERE amount BETWEEN 20 AND 40               -- includes 20 and 40\nWHERE name LIKE 'A%'                          -- starts with A\nWHERE name LIKE '%e%'                         -- contains e → Ben, Dee, Eve\nWHERE name ILIKE 'e%'                         -- case-insensitive (PostgreSQL)\n```\nIn `LIKE`, `%` means \"any number of characters\" and `_` means \"exactly one character\". PostgreSQL's `LIKE` is **case-sensitive**, so use `ILIKE` to ignore case."
+    },
+    {
+     "t": "learn",
+     "h": "NULL means unknown",
+     "b": "`NULL` isn't zero or an empty string. It means **\"no value / unknown\"**. Because of that, you can't compare to it with `=`:\n```sql\nWHERE phone = NULL       -- returns NOTHING, ever\nWHERE phone IS NULL      -- correct\nWHERE phone IS NOT NULL  -- correct\n```\nAny comparison with NULL gives \"unknown\", and `WHERE` only keeps rows where the condition is **true**."
+    },
+    {
+     "t": "warn",
+     "h": "Dates with times attached",
+     "b": "If `order_date` is a `TIMESTAMP`, then `BETWEEN '2024-03-01' AND '2024-03-31'` **misses everything on 31 March after midnight**. A safer pattern:\n```sql\nWHERE order_date >= '2024-03-01'\n  AND order_date <  '2024-04-01'   -- up to but not including 1 April\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "Which orders does `WHERE amount BETWEEN 25 AND 40` return?",
+     "o": [
+      "105 and 108 only",
+      "101, 102, 105 and 108",
+      "102 and 105 only",
+      "None"
+     ],
+     "f": [
+      "BETWEEN includes both ends, so 25 and 40 count too.",
+      "Right. BETWEEN includes both ends, so 25 and 40 count, plus 35 and 30.",
+      "25 (order 101) and 30 (order 108) are in range too.",
+      "Several orders fall in the range."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why does `WHERE email = NULL` return no rows?",
+     "o": [
+      "There are no NULL emails",
+      "Any comparison with NULL is unknown, not true, so use `IS NULL`",
+      "NULL must be in quotes",
+      "It's a syntax error"
+     ],
+     "f": [
+      "Even if there are, this returns nothing.",
+      "Right. NULL needs `IS NULL` or `IS NOT NULL`.",
+      "`'NULL'` would be the word NULL, which is a different thing.",
+      "It runs fine. It just never matches anything."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`WHERE name LIKE '_e%'` matches which names?",
+     "o": [
+      "Names ending in e",
+      "Names whose second letter is e: Ben, Dee",
+      "Names containing e anywhere",
+      "Only Eve"
+     ],
+     "f": [
+      "`_` means one character, so this means \"e is the 2nd letter\".",
+      "Right. `_` is exactly one character, then `e`, then anything.",
+      "That would be `'%e%'`.",
+      "Eve's second letter is v."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "\"Pull all London and Leeds customers who joined in 2024.\" Write it and say what you'd check.",
+     "b": "```sql\nSELECT customer_id, name, city, joined\nFROM customers\nWHERE city IN ('London', 'Leeds')\n  AND joined >= '2024-01-01'\n  AND joined <  '2025-01-01';\n```\n`IN` avoids the AND/OR bracket trap. The date range is written as `>=` and `<` so it still works if `joined` has times attached. I'd also check spelling variants with `SELECT DISTINCT city`, for example 'london' or 'London ', which a simple equals would miss."
+    },
+    {
+     "t": "recall",
+     "q": "How do you test for missing values in SQL?",
+     "a": "`IS NULL` / `IS NOT NULL`. Never `= NULL`."
+    },
+    {
+     "t": "recall",
+     "q": "Does BETWEEN include its end values?",
+     "a": "**Yes**: `BETWEEN 20 AND 40` includes 20 and 40."
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you test for missing values in SQL?",
+     "a": "`IS NULL` / `IS NOT NULL`. Never `= NULL`."
+    },
+    {
+     "q": "Does BETWEEN include its end values?",
+     "a": "**Yes**: `BETWEEN 20 AND 40` includes 20 and 40."
+    },
+    {
+     "q": "`%` vs `_` in LIKE?",
+     "a": "`%` = any number of characters. `_` = exactly one character."
+    },
+    {
+     "q": "Case-insensitive LIKE in PostgreSQL?",
+     "a": "`ILIKE`"
+    },
+    {
+     "q": "Which is evaluated first, AND or OR?",
+     "a": "**AND**. Use brackets whenever you mix them."
+    },
+    {
+     "q": "Neat way to write `city = 'A' OR city = 'B' OR city = 'C'`?",
+     "a": "`city IN ('A', 'B', 'C')`"
+    }
+   ]
+  },
+  {
+   "id": "sql-06",
+   "title": "Aggregate functions",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "From rows to numbers",
+     "b": "Managers rarely want 10,000 rows. They want **one number**: total revenue, number of customers, average order value. Aggregate functions boil many rows down to a single value. They're the SQL equivalent of Excel's SUM and COUNT, but they work on millions of rows."
+    },
+    {
+     "t": "ex",
+     "h": "The big five",
+     "b": "```sql\nSELECT COUNT(*)              AS orders,       -- 8\n       SUM(amount)           AS revenue,      -- 275.00\n       ROUND(AVG(amount), 2) AS avg_order,    -- 34.38\n       MIN(amount)           AS smallest,     -- 15.00\n       MAX(amount)           AS largest       -- 60.00\nFROM orders;\n```\n`ROUND(value, 2)` rounds to 2 decimal places. It's handy for averages."
+    },
+    {
+     "t": "learn",
+     "h": "Three kinds of COUNT",
+     "b": "- `COUNT(*)` counts **rows**, including rows with NULLs.\n- `COUNT(column)` counts rows where that column is **not NULL**.\n- `COUNT(DISTINCT column)` counts **unique** non-NULL values.\n\n```sql\nSELECT COUNT(*) FROM orders;                      -- 8 orders\nSELECT COUNT(DISTINCT customer_id) FROM orders;   -- 5 different customers\n```\n\"How many customers ordered?\" and \"how many orders were there?\" are different questions with different answers."
+    },
+    {
+     "t": "warn",
+     "h": "Aggregates ignore NULL",
+     "b": "`SUM`, `AVG`, `MIN`, `MAX` and `COUNT(column)` all **skip NULLs**. So if 3 of 10 ratings are NULL, `AVG(rating)` is the average of 7 values, not 10. Usually that's what you want, but say so in your report.\n\nTo treat NULL as 0 instead:\n```sql\nSELECT AVG(COALESCE(rating, 0)) FROM reviews;\n```"
+    },
+    {
+     "t": "ex",
+     "h": "Aggregates with a filter",
+     "b": "```sql\nSELECT COUNT(*) AS big_orders, SUM(amount) AS big_revenue\nFROM orders\nWHERE amount >= 40;     -- filter first, then aggregate → 3 orders, 150.00\n```\n`WHERE` removes rows **before** the aggregate is calculated."
+    },
+    {
+     "t": "quiz",
+     "q": "A table has 100 rows, and the `email` column is NULL in 12 of them. What does `COUNT(email)` return?",
+     "o": [
+      "100",
+      "88",
+      "12",
+      "NULL"
+     ],
+     "f": [
+      "That's `COUNT(*)`.",
+      "Right. COUNT(column) skips NULLs.",
+      "That's the number of NULLs.",
+      "COUNT always returns a number."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "\"How many different customers placed an order?\" Which query?",
+     "o": [
+      "`SELECT COUNT(*) FROM orders`",
+      "`SELECT COUNT(DISTINCT customer_id) FROM orders`",
+      "`SELECT SUM(customer_id) FROM orders`",
+      "`SELECT MAX(customer_id) FROM orders`"
+     ],
+     "f": [
+      "That counts orders (8), not customers.",
+      "Right. It counts each customer once, giving 5.",
+      "That adds up ID numbers, which means nothing.",
+      "That's the highest ID, not a count."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between COUNT(*), COUNT(column) and COUNT(DISTINCT column)?\"",
+     "b": "`COUNT(*)` counts every row. `COUNT(column)` counts only the rows where that column isn't NULL. `COUNT(DISTINCT column)` counts unique non-NULL values. For example, in an orders table, `COUNT(*)` is the number of orders and `COUNT(DISTINCT customer_id)` is the number of customers who ordered. Mixing these up is a classic source of wrong KPIs."
+    },
+    {
+     "t": "recall",
+     "q": "The five main aggregate functions?",
+     "a": "`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`."
+    },
+    {
+     "t": "recall",
+     "q": "`COUNT(*)` vs `COUNT(col)`?",
+     "a": "`COUNT(*)` counts all rows. `COUNT(col)` skips NULLs in that column."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The five main aggregate functions?",
+     "a": "`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`."
+    },
+    {
+     "q": "`COUNT(*)` vs `COUNT(col)`?",
+     "a": "`COUNT(*)` counts all rows. `COUNT(col)` skips NULLs in that column."
+    },
+    {
+     "q": "How do you count unique values?",
+     "a": "`COUNT(DISTINCT col)`"
+    },
+    {
+     "q": "Do aggregate functions include NULLs?",
+     "a": "**No.** SUM, AVG, MIN, MAX and COUNT(col) all skip NULLs."
+    },
+    {
+     "q": "How do you round an average to 2 decimals?",
+     "a": "`ROUND(AVG(col), 2)`"
+    }
+   ]
+  },
+  {
+   "id": "sql-07",
+   "title": "GROUP BY and HAVING",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Totals for every group at once",
+     "b": "\"Revenue **by month**.\" \"Customers **per city**.\" \"Orders **for each product**.\" The word *by*, *per* or *for each* in a request almost always means `GROUP BY`. It's how you build the tables behind almost every dashboard and chart."
+    },
+    {
+     "t": "ex",
+     "h": "GROUP BY",
+     "b": "```sql\nSELECT customer_id,\n       COUNT(*)    AS orders,\n       SUM(amount) AS total\nFROM orders\nGROUP BY customer_id\nORDER BY total DESC;\n```\n| customer_id | orders | total |\n|---|---|---|\n| 3 | 3 | 115.00 |\n| 1 | 2 | 65.00 |\n| 4 | 1 | 50.00 |\n| 9 | 1 | 30.00 |\n| 2 | 1 | 15.00 |\n\nGROUP BY **squashes each group into one row**, and the aggregate tells it how to combine that group's values."
+    },
+    {
+     "t": "learn",
+     "h": "The golden rule",
+     "b": "Every column in `SELECT` must either:\n1. be in the `GROUP BY`, **or**\n2. be inside an aggregate function (SUM, COUNT…).\n\n```sql\nSELECT customer_id, order_date, SUM(amount)   -- error!\nFROM orders GROUP BY customer_id;\n```\nCustomer 3 has three order dates, and SQL can't fit three dates into one row. The error says \"must appear in the GROUP BY clause or be used in an aggregate function\"."
+    },
+    {
+     "t": "learn",
+     "h": "WHERE vs HAVING",
+     "b": "- `WHERE` filters **rows**, **before** grouping.\n- `HAVING` filters **groups**, **after** grouping, and it can use aggregates.\n\n```sql\nSELECT customer_id, SUM(amount) AS total\nFROM orders\nWHERE order_date >= '2024-02-01'     -- 1. drop January orders\nGROUP BY customer_id                  -- 2. group what's left\nHAVING SUM(amount) > 50               -- 3. keep big spenders only\nORDER BY total DESC;\n```\nYou **can't** write `WHERE SUM(amount) > 50`, because the sums don't exist yet at the WHERE stage."
+    },
+    {
+     "t": "learn",
+     "h": "The order SQL actually runs in",
+     "b": "You **write** queries in this order:\n`SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT`\n\nBut the database **runs** them in this order:\n1. `FROM` / `JOIN`: get the tables\n2. `WHERE`: filter rows\n3. `GROUP BY`: make groups\n4. `HAVING`: filter groups\n5. `SELECT`: pick and calculate columns\n6. `ORDER BY`: sort\n7. `LIMIT`: cut\n\nThis explains a lot. For example, you can use a SELECT alias in `ORDER BY` but not in `WHERE`, because WHERE runs before SELECT has created it."
+    },
+    {
+     "t": "ex",
+     "h": "Group by a date",
+     "b": "```sql\nSELECT DATE_TRUNC('month', order_date) AS month,\n       SUM(amount) AS revenue\nFROM orders\nGROUP BY DATE_TRUNC('month', order_date)\nORDER BY month;\n```\n| month | revenue |\n|---|---|\n| 2024-01-01 | 25.00 |\n| 2024-02-01 | 55.00 |\n| 2024-03-01 | 95.00 |\n| 2024-04-01 | 70.00 |\n| 2024-05-01 | 30.00 |\n\n`DATE_TRUNC('month', …)` rolls every date back to the 1st of its month, so each month becomes one group. That's your monthly revenue trend."
+    },
+    {
+     "t": "quiz",
+     "q": "Which query finds customers with **more than one** order?",
+     "o": [
+      "`SELECT customer_id FROM orders WHERE COUNT(*) > 1`",
+      "`SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) > 1`",
+      "`SELECT customer_id FROM orders HAVING COUNT(*) > 1`",
+      "`SELECT DISTINCT customer_id FROM orders`"
+     ],
+     "f": [
+      "You can't use aggregates in WHERE.",
+      "Right. Group first, then filter the groups with HAVING. That returns customers 1 and 3.",
+      "HAVING needs a GROUP BY to work per customer.",
+      "That lists everyone, including one-time buyers."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why does this fail: `SELECT city, name, COUNT(*) FROM customers GROUP BY city`?",
+     "o": [
+      "COUNT needs a column name",
+      "`name` isn't grouped or aggregated",
+      "You can't GROUP BY text",
+      "The commas are wrong"
+     ],
+     "f": [
+      "`COUNT(*)` is fine.",
+      "Right. Each city has several names, and SQL can't pick one.",
+      "You can group by any type.",
+      "The commas are fine."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which runs FIRST when the database executes a query?",
+     "o": [
+      "SELECT",
+      "FROM",
+      "WHERE",
+      "ORDER BY"
+     ],
+     "f": [
+      "SELECT runs late, after grouping.",
+      "Right. The database gets the tables first, then filters, groups and selects.",
+      "WHERE comes second, after FROM.",
+      "Sorting is near the end."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Explain the difference between WHERE and HAVING.\"",
+     "b": "Both filter, but at different stages. `WHERE` filters individual **rows before** they're grouped, so it can't use aggregate functions. `HAVING` filters **groups after** GROUP BY, so it can, for example `HAVING SUM(amount) > 1000`. A query can use both: WHERE to remove cancelled orders, then HAVING to keep only customers whose remaining total is over a threshold. It's also more efficient to filter rows early with WHERE."
+    },
+    {
+     "t": "recall",
+     "q": "Every SELECT column in a grouped query must be…?",
+     "a": "In the **GROUP BY**, or inside an **aggregate** function."
+    },
+    {
+     "t": "recall",
+     "q": "WHERE vs HAVING?",
+     "a": "WHERE filters **rows before** grouping. HAVING filters **groups after** grouping (and can use aggregates)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Every SELECT column in a grouped query must be…?",
+     "a": "In the **GROUP BY**, or inside an **aggregate** function."
+    },
+    {
+     "q": "WHERE vs HAVING?",
+     "a": "WHERE filters **rows before** grouping. HAVING filters **groups after** grouping (and can use aggregates)."
+    },
+    {
+     "q": "The order SQL runs a query in?",
+     "a": "FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT."
+    },
+    {
+     "q": "Why can you use a column alias in ORDER BY but not in WHERE?",
+     "a": "WHERE runs **before** SELECT creates the alias. ORDER BY runs **after**."
+    },
+    {
+     "q": "How do you group dates by month in PostgreSQL?",
+     "a": "`DATE_TRUNC('month', date_col)`"
+    },
+    {
+     "q": "Words in a request that usually mean GROUP BY?",
+     "a": "**\"by\"**, **\"per\"**, **\"for each\"**: e.g. revenue by month."
+    }
+   ]
+  },
+  {
+   "id": "sql-08",
+   "title": "Joining tables",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The skill interviews test most",
+     "b": "Real questions almost always need **more than one table**: customer names are in one table and their spending is in another. **Joins** bring them together. They're the topic SQL interviews test most, and a wrong join is the most common reason analysts report numbers that are too high or too low."
+    },
+    {
+     "t": "learn",
+     "h": "How a join works",
+     "b": "A join lines up rows from two tables wherever a **matching column** agrees, usually a foreign key to a primary key:\n```sql\nSELECT c.name, o.order_id, o.amount\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id;\n```\n- `c` and `o` are **table aliases**: short nicknames that save typing.\n- `ON` says which columns must match.\n- `c.name` means \"the name column from the customers table\". Prefixing columns like this avoids confusion when both tables have a column with the same name."
+    },
+    {
+     "t": "ex",
+     "h": "INNER JOIN: only the matches",
+     "b": "| name | order_id | amount |\n|---|---|---|\n| Ana | 101 | 25.00 |\n| Ana | 102 | 40.00 |\n| Ben | 103 | 15.00 |\n| Chi | 104 | 60.00 |\n| Chi | 105 | 35.00 |\n| Chi | 106 | 20.00 |\n| Dee | 107 | 50.00 |\n\n7 rows. **Eve is missing** because she has no orders. **Order 108 is missing** because customer 9 doesn't exist. `JOIN` on its own means `INNER JOIN`."
+    },
+    {
+     "t": "ex",
+     "h": "LEFT JOIN: keep everything on the left",
+     "b": "```sql\nSELECT c.name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id;\n```\n| name | order_id |\n|---|---|\n| Ana | 101 |\n| Ana | 102 |\n| Ben | 103 |\n| Chi | 104 |\n| Chi | 105 |\n| Chi | 106 |\n| Dee | 107 |\n| Eve | NULL |\n\n**Every customer** appears. Where there's no match, the right table's columns are filled with NULL. This is the join you'll use most often."
+    },
+    {
+     "t": "learn",
+     "h": "The other joins",
+     "b": "- **RIGHT JOIN**: keeps everything from the **right** table. It's the same as swapping the tables in a LEFT JOIN, which most people find easier to read.\n- **FULL JOIN** (FULL OUTER JOIN): keeps **everything from both** tables. Here that would be all 7 matches, plus Eve with no order, plus order 108 with no customer.\n- **CROSS JOIN**: every row paired with every row. 5 customers × 8 orders = **40 rows**. It's rarely wanted. If you see a huge row count, check for an accidental cross join.\n\nAs a Venn diagram: INNER is the overlap, LEFT is the whole left circle, and FULL is both circles."
+    },
+    {
+     "t": "ex",
+     "h": "Find rows with NO match",
+     "b": "The \"anti-join\" pattern answers questions like \"which customers have never ordered?\":\n```sql\nSELECT c.name\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL;           -- → Eve\n```\nFlip it to find **orphan orders** (orders with no matching customer):\n```sql\nSELECT o.order_id\nFROM orders o\nLEFT JOIN customers c ON o.customer_id = c.customer_id\nWHERE c.customer_id IS NULL;        -- → 108\n```"
+    },
+    {
+     "t": "warn",
+     "h": "A WHERE that undoes your LEFT JOIN",
+     "b": "```sql\nSELECT c.name, o.amount\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.amount > 30;      -- Eve disappears again!\n```\nEve's `amount` is NULL, and `NULL > 30` isn't true, so WHERE removes her. That turns your LEFT JOIN back into an INNER JOIN. To filter the right table **but keep every customer**, put the condition in the `ON`:\n```sql\nLEFT JOIN orders o ON c.customer_id = o.customer_id AND o.amount > 30\n```"
+    },
+    {
+     "t": "warn",
+     "h": "Join fan-out",
+     "b": "Joining one-to-many **multiplies rows**. Count London customers after joining to orders:\n```sql\nSELECT COUNT(*)                        -- 5 (wrong: these are orders)\nSELECT COUNT(DISTINCT c.customer_id)   -- 2 (right: Ana and Chi)\nFROM customers c JOIN orders o ON c.customer_id = o.customer_id\nWHERE c.city = 'London';\n```\nAfter a join, ask yourself what one row now represents. Check the row count before and after the join."
+    },
+    {
+     "t": "quiz",
+     "q": "Which join lists **all customers**, including those with no orders?",
+     "o": [
+      "INNER JOIN",
+      "customers LEFT JOIN orders",
+      "CROSS JOIN",
+      "customers RIGHT JOIN orders"
+     ],
+     "f": [
+      "That drops customers with no orders, like Eve.",
+      "Right. It keeps every row from the left table, with NULLs where there's no order.",
+      "That pairs everything with everything (40 rows).",
+      "That keeps every order, so it includes order 108 but not Eve."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`customers` has 5 rows and `orders` has 8. How many rows does a CROSS JOIN return?",
+     "o": [
+      "5",
+      "8",
+      "13",
+      "40"
+     ],
+     "f": [
+      "A cross join multiplies the row counts.",
+      "A cross join multiplies the row counts.",
+      "It's a multiplication, not an addition.",
+      "Right. 5 × 8: every customer paired with every order."
+     ],
+     "a": 3
+    },
+    {
+     "t": "quiz",
+     "q": "What does `LEFT JOIN … WHERE right_table.id IS NULL` find?",
+     "o": [
+      "Rows in the left table with no match on the right",
+      "Rows that matched",
+      "Duplicate rows",
+      "Nothing, it's an error"
+     ],
+     "f": [
+      "Right. This is the anti-join, e.g. customers who never ordered.",
+      "Matched rows have a real id, not NULL.",
+      "That's a different check, using GROUP BY … HAVING COUNT(*) > 1.",
+      "It's valid and very common."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between an INNER JOIN and a LEFT JOIN? Give an example of when you'd use each.\"",
+     "b": "An **INNER JOIN** returns only rows that match in both tables. I'd use it for \"orders with their customer details\", where an order without a valid customer isn't wanted. A **LEFT JOIN** returns every row from the left table, plus matches from the right, with NULLs where there's no match. I'd use it for \"all customers and their total spend\", so customers who haven't bought anything still show with 0. Combined with `WHERE right.id IS NULL`, it finds customers who have never ordered."
+    },
+    {
+     "t": "recall",
+     "q": "INNER JOIN returns…?",
+     "a": "Only rows with a **match in both** tables."
+    },
+    {
+     "t": "recall",
+     "q": "LEFT JOIN returns…?",
+     "a": "**All rows from the left** table, plus matches from the right (NULL where there's no match)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "INNER JOIN returns…?",
+     "a": "Only rows with a **match in both** tables."
+    },
+    {
+     "q": "LEFT JOIN returns…?",
+     "a": "**All rows from the left** table, plus matches from the right (NULL where there's no match)."
+    },
+    {
+     "q": "FULL JOIN returns…?",
+     "a": "**All rows from both** tables, matched where possible."
+    },
+    {
+     "q": "Rows from a CROSS JOIN of 5 and 8 rows?",
+     "a": "**40**: every row paired with every row."
+    },
+    {
+     "q": "How do you find customers who've never ordered?",
+     "a": "`customers LEFT JOIN orders … WHERE orders.order_id IS NULL`"
+    },
+    {
+     "q": "What is join fan-out?",
+     "a": "A one-to-many join **multiplies rows**, which inflates COUNTs and SUMs of the \"one\" side."
+    },
+    {
+     "q": "Why can a WHERE clause break a LEFT JOIN?",
+     "a": "Filtering on a right-table column removes the NULL rows. Put that condition in the **ON** instead."
+    }
+   ]
+  },
+  {
+   "id": "sql-09",
+   "title": "Multiple joins and UNION",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Real questions cross several tables",
+     "b": "\"Which products do our London customers buy most?\" needs customers, orders, order items **and** products. And sometimes the data is split by time, like `sales_2023` and `sales_2024`, and you need to **stack** the tables rather than join them side by side."
+    },
+    {
+     "t": "ex",
+     "h": "Joining three or more tables",
+     "b": "```sql\nSELECT c.name, p.product_name, oi.quantity\nFROM customers c\nJOIN orders o       ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id   = o.order_id\nJOIN products p     ON p.product_id  = oi.product_id\nWHERE c.city = 'London';\n```\nEach `JOIN` adds one table, linked along the ERD path. Use the ERD as your map: you can only join along a connection that exists."
+    },
+    {
+     "t": "ex",
+     "h": "USING: a shortcut for same-named columns",
+     "b": "```sql\nSELECT c.name, o.amount\nFROM customers c\nJOIN orders o USING (customer_id);\n```\n`USING (customer_id)` means the same as `ON c.customer_id = o.customer_id`. It only works when **both columns have exactly the same name**. The course's Chinook examples used this."
+    },
+    {
+     "t": "learn",
+     "h": "JOIN vs UNION",
+     "b": "- **JOIN** combines tables **side by side**, adding **columns**.\n- **UNION** stacks results **on top of each other**, adding **rows**.\n\nTo UNION two queries, they need the **same number of columns**, in the same order, with compatible types.\n```sql\nSELECT order_id, amount FROM sales_2023\nUNION ALL\nSELECT order_id, amount FROM sales_2024;\n```"
+    },
+    {
+     "t": "learn",
+     "h": "UNION vs UNION ALL",
+     "b": "- `UNION` stacks the results and **removes duplicate rows**.\n- `UNION ALL` stacks them and **keeps everything**. It's faster, because there's no de-duplication step.\n\n```sql\nSELECT city FROM customers UNION     SELECT 'Leeds';  -- Leeds, London, York\nSELECT city FROM customers UNION ALL SELECT 'Leeds';  -- 6 rows, Leeds ×3\n```\nUse `UNION ALL` by default when stacking data (for example, monthly tables), so real duplicate transactions aren't silently removed."
+    },
+    {
+     "t": "ex",
+     "h": "EXCEPT and INTERSECT",
+     "b": "```sql\n-- customers in the CRM but not in the mailing list\nSELECT email FROM crm_customers\nEXCEPT\nSELECT email FROM mailing_list;\n\n-- emails that appear in both\nSELECT email FROM crm_customers\nINTERSECT\nSELECT email FROM mailing_list;\n```\nThese are useful for reconciliation: checking whether two systems agree.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You have `sales_jan` and `sales_feb` with identical columns. How do you combine them into one table of all sales?",
+     "o": [
+      "JOIN them on order_id",
+      "UNION ALL",
+      "UNION",
+      "CROSS JOIN"
+     ],
+     "f": [
+      "A JOIN puts the months side by side. You want them stacked.",
+      "Right. It stacks the rows and keeps every sale.",
+      "That might silently drop two genuinely identical sales.",
+      "That pairs every January sale with every February sale."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What's required for a UNION to work?",
+     "o": [
+      "The same table name",
+      "The same number of columns, in the same order, with compatible types",
+      "A shared primary key",
+      "The same number of rows"
+     ],
+     "f": [
+      "The tables can be completely different.",
+      "Right. Each column position must line up.",
+      "That's for joins, not unions.",
+      "The row counts can differ."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between UNION and UNION ALL, and which would you normally use?\"",
+     "b": "Both stack the results of two queries with matching columns. `UNION` removes duplicate rows, which needs an extra sort-and-compare step. `UNION ALL` keeps every row and is faster. I default to `UNION ALL`, especially when combining transaction data, because two identical rows can be two real purchases. I'd only use `UNION` when I specifically want a de-duplicated list, like unique email addresses."
+    },
+    {
+     "t": "recall",
+     "q": "JOIN vs UNION?",
+     "a": "JOIN adds **columns** (side by side). UNION adds **rows** (stacked)."
+    },
+    {
+     "t": "recall",
+     "q": "UNION vs UNION ALL?",
+     "a": "UNION **removes duplicates**. UNION ALL **keeps all rows** and is faster."
+    }
+   ],
+   "flash": [
+    {
+     "q": "JOIN vs UNION?",
+     "a": "JOIN adds **columns** (side by side). UNION adds **rows** (stacked)."
+    },
+    {
+     "q": "UNION vs UNION ALL?",
+     "a": "UNION **removes duplicates**. UNION ALL **keeps all rows** and is faster."
+    },
+    {
+     "q": "Rules for a UNION?",
+     "a": "**Same number of columns**, same order, compatible data types."
+    },
+    {
+     "q": "What does `USING (customer_id)` do in a join?",
+     "a": "A shortcut for `ON a.customer_id = b.customer_id` when both columns have the **same name**."
+    },
+    {
+     "q": "What does EXCEPT return?",
+     "a": "Rows from the first query that are **not in** the second."
+    }
+   ]
+  },
+  {
+   "id": "sql-10",
+   "title": "Creating and changing data",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Power that needs care",
+     "b": "Analysts mostly read data, but you'll still create tables for your own analysis, load CSVs, and fix records. These commands **change data permanently**. One `UPDATE` without a `WHERE` can overwrite every row in a table. This lesson covers how to make changes safely."
+    },
+    {
+     "t": "ex",
+     "h": "CREATE TABLE and INSERT",
+     "b": "```sql\nCREATE TABLE customers (\n    customer_id SERIAL PRIMARY KEY,     -- auto-numbering ID\n    name        VARCHAR(50) NOT NULL,   -- must have a value\n    city        VARCHAR(50),\n    joined      DATE DEFAULT CURRENT_DATE\n);\n\nINSERT INTO customers (name, city)\nVALUES ('Fay', 'Bristol'),\n       ('Gus', 'Leeds');\n```\n**Constraints** like `PRIMARY KEY`, `NOT NULL`, `UNIQUE` and `DEFAULT` protect the data from bad entries."
+    },
+    {
+     "t": "ex",
+     "h": "UPDATE and DELETE",
+     "b": "```sql\nUPDATE customers\nSET city = 'Manchester'\nWHERE customer_id = 2;          -- only Ben\n\nDELETE FROM orders\nWHERE order_date < '2020-01-01';  -- only old orders\n```"
+    },
+    {
+     "t": "warn",
+     "h": "Always write the WHERE first",
+     "b": "```sql\nUPDATE customers SET city = 'Manchester';   -- EVERY customer now lives in Manchester\nDELETE FROM orders;                          -- EVERY order is gone\n```\nA safe habit:\n1. Write the `WHERE` as a **SELECT** first: `SELECT * FROM customers WHERE customer_id = 2;`\n2. Check it returns exactly the rows you expect.\n3. Only then change `SELECT *` to `UPDATE … SET` or `DELETE`."
+    },
+    {
+     "t": "ex",
+     "h": "ALTER TABLE",
+     "b": "```sql\nALTER TABLE customers ADD COLUMN email VARCHAR(100);            -- add\nALTER TABLE customers RENAME COLUMN city TO town;               -- rename column\nALTER TABLE customers ALTER COLUMN name TYPE VARCHAR(100);      -- change type\nALTER TABLE customers DROP COLUMN email;                        -- remove\nALTER TABLE orders RENAME TO sales;                             -- rename table\n```\nIf you rename a column, any saved queries or dashboards that use the old name will break."
+    },
+    {
+     "t": "learn",
+     "h": "DELETE vs TRUNCATE vs DROP",
+     "b": "- `DELETE FROM t WHERE …`: removes **some rows**. It can use WHERE, and it's logged row by row.\n- `TRUNCATE TABLE t`: removes **all rows** quickly. **The table stays**, empty.\n- `DROP TABLE t`: removes **the whole table**, structure and all.\n\nThink of a filing cabinet: DELETE takes out some files, TRUNCATE empties the drawer, and DROP throws away the cabinet."
+    },
+    {
+     "t": "learn",
+     "h": "Temporary tables and copies",
+     "b": "```sql\nCREATE TEMP TABLE big_spenders AS\nSELECT customer_id, SUM(amount) AS total\nFROM orders GROUP BY customer_id HAVING SUM(amount) > 50;\n```\nA **temporary table** disappears when your session ends. It's useful for storing intermediate results without cluttering the shared database. `CREATE TABLE new_name AS SELECT …` makes a permanent copy, which is useful for saving the results of a join.\n\nBefore changing anything important, **work on a copy**, as the course did with a duplicate of the Take-a-Slice database."
+    },
+    {
+     "t": "ex",
+     "h": "Transactions: an undo button",
+     "b": "```sql\nBEGIN;                                       -- start a safe zone\nUPDATE orders SET amount = amount * 1.1\nWHERE order_date >= '2024-04-01';\nSELECT * FROM orders WHERE order_date >= '2024-04-01';   -- check the result\nROLLBACK;   -- undo everything since BEGIN (or COMMIT; to keep it)\n```\nNothing is permanent until you `COMMIT`. In pgAdmin, auto-commit is usually on, so writing `BEGIN` yourself gives you that safety.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You need to empty a staging table but keep it for tomorrow's load. Which command?",
+     "o": [
+      "DROP TABLE staging",
+      "TRUNCATE TABLE staging",
+      "DELETE staging",
+      "ALTER TABLE staging"
+     ],
+     "f": [
+      "That deletes the table itself.",
+      "Right. All rows are removed and the empty table remains.",
+      "That's not valid syntax: it should be `DELETE FROM staging`, and it's slower for clearing everything.",
+      "ALTER changes the structure, not the rows."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does `UPDATE products SET price = 0;` do?",
+     "o": [
+      "Updates one product",
+      "Sets EVERY product's price to 0",
+      "Nothing until COMMIT",
+      "Errors without WHERE"
+     ],
+     "f": [
+      "There's no WHERE, so it applies to every row.",
+      "Right. Always check the WHERE clause, as a SELECT, first.",
+      "With auto-commit on, which is the default in most tools, it's immediate.",
+      "It's valid SQL, which is why it's dangerous."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"What's the difference between DELETE, TRUNCATE and DROP?\"",
+     "b": "`DELETE` removes specific rows. It takes a WHERE clause and is logged row by row, so it's slower but precise, and it can be rolled back in a transaction. `TRUNCATE` removes all rows in one go. It's fast, and the empty table and its structure remain. `DROP` removes the entire table, including its structure, so it's gone completely. As an analyst I'd rarely run any of these on production data. I'd work on copies or temporary tables, and run a SELECT with the same WHERE first."
+    },
+    {
+     "t": "recall",
+     "q": "How do you add a row?",
+     "a": "`INSERT INTO table (col1, col2) VALUES ('a', 'b');`"
+    },
+    {
+     "t": "recall",
+     "q": "How do you change existing values?",
+     "a": "`UPDATE table SET col = value WHERE condition;`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you add a row?",
+     "a": "`INSERT INTO table (col1, col2) VALUES ('a', 'b');`"
+    },
+    {
+     "q": "How do you change existing values?",
+     "a": "`UPDATE table SET col = value WHERE condition;`"
+    },
+    {
+     "q": "DELETE vs TRUNCATE vs DROP?",
+     "a": "DELETE removes **some rows**. TRUNCATE removes **all rows** (keeps the table). DROP removes **the whole table**."
+    },
+    {
+     "q": "Safe habit before UPDATE or DELETE?",
+     "a": "Run the same **WHERE as a SELECT** first and check the rows."
+    },
+    {
+     "q": "How do you add a column to a table?",
+     "a": "`ALTER TABLE t ADD COLUMN col TYPE;`"
+    },
+    {
+     "q": "What is a temporary table?",
+     "a": "A table that **exists only for your session**. It's useful for intermediate results."
+    },
+    {
+     "q": "How do you undo changes before they're saved?",
+     "a": "Start with `BEGIN;` then use `ROLLBACK;` to undo (or `COMMIT;` to keep)."
+    }
+   ]
+  },
+  {
+   "id": "sql-11",
+   "title": "Cleaning data with SQL",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Clean at the source",
+     "b": "Messy data (stray spaces, inconsistent capitals, NULLs, text where dates should be) breaks counts, joins and charts. Cleaning it **in SQL**, before it reaches Excel or Python, means every report built from that query gets the clean version."
+    },
+    {
+     "t": "ex",
+     "h": "Replace NULLs with COALESCE",
+     "b": "`COALESCE` returns the **first value that isn't NULL**:\n```sql\nSELECT name,\n       COALESCE(phone, mobile, 'No number') AS contact\nFROM customers;\n```\nIt's commonly used for totals after a LEFT JOIN:\n```sql\nSELECT c.name, COALESCE(SUM(o.amount), 0) AS total\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.name;           -- Eve shows 0, not NULL\n```"
+    },
+    {
+     "t": "ex",
+     "h": "NULLIF: prevent dividing by zero",
+     "b": "`NULLIF(a, b)` returns NULL **if a equals b**, and otherwise returns a.\n```sql\nSELECT campaign,\n       clicks::NUMERIC / NULLIF(impressions, 0) AS click_rate\nFROM ads;\n```\nDividing by 0 crashes the query. Dividing by NULL just gives NULL. It's also useful for turning placeholder values into real NULLs: `NULLIF(city, '')`."
+    },
+    {
+     "t": "ex",
+     "h": "Tidy text",
+     "b": "```sql\nSELECT TRIM(name)                    AS name,      -- remove spaces at the ends\n       INITCAP(LOWER(city))          AS city,      -- 'lONDON' → 'London'\n       UPPER(postcode)               AS postcode,\n       REPLACE(phone, ' ', '')       AS phone,     -- remove inner spaces\n       LENGTH(TRIM(name))            AS name_len\nFROM customers;\n```\nTo **find** inconsistencies first, use `SELECT DISTINCT city FROM customers ORDER BY city;`. Variants like `'London'`, `'london'` and `'London '` appear next to each other."
+    },
+    {
+     "t": "ex",
+     "h": "Fix and slice dates",
+     "b": "```sql\nSELECT CAST(order_date_text AS DATE)          AS order_date,\n       EXTRACT(YEAR FROM order_date)          AS yr,     -- 2024\n       EXTRACT(MONTH FROM order_date)         AS mon,    -- 3\n       DATE_TRUNC('month', order_date)        AS month_start,\n       CURRENT_DATE - order_date              AS days_ago\nFROM orders;\n```\n`EXTRACT` pulls out one part of a date. `DATE_TRUNC` rounds it down to the start of a period, which is ideal for grouping."
+    },
+    {
+     "t": "ex",
+     "h": "Find duplicates",
+     "b": "```sql\nSELECT email, COUNT(*) AS copies\nFROM customers\nGROUP BY email\nHAVING COUNT(*) > 1;\n```\nThis lists every email that appears more than once, so you can investigate before you count customers. It's one of the most common SQL interview questions."
+    },
+    {
+     "t": "warn",
+     "h": "Clean in a SELECT, not in place",
+     "b": "Write cleaning steps as a `SELECT` (or a view or new table) rather than `UPDATE`-ing the original data. The raw data stays intact, every step is visible, and you can change your rules later. Only update the source data when it's agreed and documented."
+    },
+    {
+     "t": "quiz",
+     "q": "`COALESCE(NULL, NULL, 'x', 'y')` returns?",
+     "o": [
+      "NULL",
+      "'x'",
+      "'y'",
+      "An error"
+     ],
+     "f": [
+      "COALESCE skips NULLs.",
+      "Right. It returns the first non-NULL value.",
+      "'x' comes first.",
+      "It's valid."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Best way to avoid a divide-by-zero error in `revenue / visits`?",
+     "o": [
+      "`revenue / visits + 0.0001`",
+      "`revenue / NULLIF(visits, 0)`",
+      "`COALESCE(revenue / visits, 0)`",
+      "`WHERE visits = 0`"
+     ],
+     "f": [
+      "That still crashes when visits is 0, and adding a fudge number changes real answers.",
+      "Right. A 0 becomes NULL, and the result is NULL instead of an error.",
+      "The division crashes before COALESCE gets a chance to run.",
+      "That keeps only the problem rows."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you find and remove duplicate customer records?\"",
+     "b": "First I'd define what a duplicate means: the same email, or the same name and postcode? Then I'd find them with `GROUP BY email HAVING COUNT(*) > 1`. To keep one record per email, I'd use `ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_at)` and keep the rows where the number is 1. Before deleting anything, I'd check whether the duplicates have orders linked to them, because those would need re-pointing to the kept record. And I'd tidy the text first (TRIM, LOWER), so 'Ana@x.com ' and 'ana@x.com' are recognised as the same."
+    },
+    {
+     "t": "recall",
+     "q": "What does COALESCE do?",
+     "a": "Returns the **first non-NULL** value in its list."
+    },
+    {
+     "t": "recall",
+     "q": "What does `NULLIF(a, b)` do?",
+     "a": "Returns **NULL if a = b**, otherwise a. It's used to avoid dividing by zero."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does COALESCE do?",
+     "a": "Returns the **first non-NULL** value in its list."
+    },
+    {
+     "q": "What does `NULLIF(a, b)` do?",
+     "a": "Returns **NULL if a = b**, otherwise a. It's used to avoid dividing by zero."
+    },
+    {
+     "q": "How do you remove leading and trailing spaces?",
+     "a": "`TRIM(col)`"
+    },
+    {
+     "q": "How do you get the year from a date in PostgreSQL?",
+     "a": "`EXTRACT(YEAR FROM date_col)`"
+    },
+    {
+     "q": "How do you find duplicate values in a column?",
+     "a": "`GROUP BY col HAVING COUNT(*) > 1`"
+    },
+    {
+     "q": "Quick way to spot spelling variants in a column?",
+     "a": "`SELECT DISTINCT col ORDER BY col`"
+    }
+   ]
+  },
+  {
+   "id": "sql-12",
+   "title": "CASE, subqueries and CTEs",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Business logic inside your query",
+     "b": "The course touched on these only briefly, but they come up in almost every SQL interview and in daily work: labelling customers as \"high/medium/low value\", comparing each customer to the average, or breaking a complex question into readable steps.",
+     "x": 1
+    },
+    {
+     "t": "ex",
+     "h": "CASE WHEN: IF logic in SQL",
+     "b": "```sql\nSELECT order_id, amount,\n       CASE\n           WHEN amount >= 50 THEN 'Large'\n           WHEN amount >= 25 THEN 'Medium'\n           ELSE 'Small'\n       END AS order_size\nFROM orders;\n```\n| order_id | amount | order_size |\n|---|---|---|\n| 101 | 25.00 | Medium |\n| 103 | 15.00 | Small |\n| 104 | 60.00 | Large |\n\nThe conditions are checked **in order**, and the first one that's true wins. Without an `ELSE`, anything that doesn't match gets NULL."
+    },
+    {
+     "t": "ex",
+     "h": "CASE inside an aggregate",
+     "b": "Count several categories in one query, which is the SQL version of COUNTIFS:\n```sql\nSELECT COUNT(*)                                        AS orders,\n       SUM(CASE WHEN amount >= 50 THEN 1 ELSE 0 END)   AS large_orders,\n       SUM(CASE WHEN amount <  25 THEN 1 ELSE 0 END)   AS small_orders\nFROM orders;          -- 8, 2, 2\n```\nThis pattern is how you build KPI tables, for example conversion counts by month."
+    },
+    {
+     "t": "learn",
+     "h": "Subqueries",
+     "b": "A **subquery** is a query inside another query, in brackets:\n```sql\nSELECT order_id, amount\nFROM orders\nWHERE amount > (SELECT AVG(amount) FROM orders);   -- above the 34.38 average\n```\nThe inner query runs first, and its result is used by the outer query. Subqueries can sit in `WHERE`, `FROM` or `SELECT`."
+    },
+    {
+     "t": "ex",
+     "h": "CTEs: name your steps",
+     "b": "A **CTE** (Common Table Expression) creates a named, temporary result using `WITH`:\n```sql\nWITH customer_totals AS (\n    SELECT customer_id, SUM(amount) AS total\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT customer_id, total\nFROM customer_totals\nWHERE total > (SELECT AVG(total) FROM customer_totals);\n```\n| customer_id | total |\n|---|---|\n| 3 | 115.00 |\n| 1 | 65.00 |\n\nThis finds customers who spent more than the average customer (£55). CTEs read **top to bottom like a recipe**, which makes them much easier to check and explain than nested subqueries."
+    },
+    {
+     "t": "warn",
+     "h": "Average of what?",
+     "b": "\"Average order\" is 275 ÷ 8 orders = **£34.38**. \"Average customer spend\" is 275 ÷ 5 customers = **£55**. They're different questions. Always ask what one row represents before averaging. The CTE above deliberately averages customer totals, not individual orders."
+    },
+    {
+     "t": "quiz",
+     "q": "An order of exactly 50.00 goes through `CASE WHEN amount >= 25 THEN 'Medium' WHEN amount >= 50 THEN 'Large' END`. What label does it get?",
+     "o": [
+      "Medium",
+      "Large",
+      "NULL",
+      "Both"
+     ],
+     "f": [
+      "Right. The first true condition wins, and >= 25 is checked first. Put the biggest threshold first.",
+      "Large is never reached for 50, because the first condition already matched.",
+      "A condition did match.",
+      "CASE returns exactly one value."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Why use a CTE instead of a nested subquery?",
+     "o": [
+      "CTEs are always faster",
+      "They're easier to read, test and reuse, because each step has a name",
+      "Subqueries aren't allowed in PostgreSQL",
+      "CTEs save the data permanently"
+     ],
+     "f": [
+      "Performance is usually similar.",
+      "Right. That's the main reason analysts use them.",
+      "They are allowed.",
+      "A CTE only exists for that one query."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Find the second highest order amount.\"",
+     "b": "```sql\nSELECT MAX(amount)\nFROM orders\nWHERE amount < (SELECT MAX(amount) FROM orders);   -- 50.00\n```\nThe subquery finds the highest value (60), and the outer query finds the highest value below it. For the Nth highest, I'd use `DENSE_RANK()` in a CTE and pick rank N. That also handles ties properly."
+    },
+    {
+     "t": "recall",
+     "q": "What is CASE WHEN used for?",
+     "a": "**IF/THEN logic** in a query, e.g. labelling rows into categories."
+    },
+    {
+     "t": "recall",
+     "q": "If several CASE conditions are true, which wins?",
+     "a": "The **first** one, in written order."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is CASE WHEN used for?",
+     "a": "**IF/THEN logic** in a query, e.g. labelling rows into categories."
+    },
+    {
+     "q": "If several CASE conditions are true, which wins?",
+     "a": "The **first** one, in written order."
+    },
+    {
+     "q": "How do you count rows matching a condition inside SELECT?",
+     "a": "`SUM(CASE WHEN condition THEN 1 ELSE 0 END)`"
+    },
+    {
+     "q": "What is a subquery?",
+     "a": "A **query inside another query**, in brackets. The inner one runs first."
+    },
+    {
+     "q": "What is a CTE?",
+     "a": "A named temporary result defined with **WITH name AS (…)**, used to break a query into readable steps."
+    },
+    {
+     "q": "How do you find the second highest value?",
+     "a": "`SELECT MAX(x) FROM t WHERE x < (SELECT MAX(x) FROM t)` or use DENSE_RANK."
+    }
+   ]
+  },
+  {
+   "id": "sql-13",
+   "title": "Window functions",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The interview favourite",
+     "b": "Running totals, ranking customers, \"each customer's first order\", month-on-month change… GROUP BY can't do any of these without losing the detail rows. **Window functions** can. They're the most common topic in mid-level SQL interviews, and the course didn't cover them.",
+     "x": 1
+    },
+    {
+     "t": "learn",
+     "h": "GROUP BY vs window functions",
+     "b": "- `GROUP BY` **squashes** rows: one row per group.\n- A **window function** calculates across a group of rows but **keeps every row**.\n\n```sql\nSELECT order_id, customer_id, amount,\n       SUM(amount) OVER (PARTITION BY customer_id) AS customer_total\nFROM orders;\n```\nEvery order row stays, and each one shows its customer's total alongside it. The `OVER (…)` is what makes it a window function."
+    },
+    {
+     "t": "learn",
+     "h": "Inside OVER()",
+     "b": "- `PARTITION BY` splits rows into groups, a bit like GROUP BY but without squashing them.\n- `ORDER BY` sets the order **within** each group. It's needed for rankings, running totals and LAG/LEAD.\n\n`OVER ()` with nothing inside means the whole table is one window."
+    },
+    {
+     "t": "ex",
+     "h": "Running totals and order numbers",
+     "b": "```sql\nSELECT order_id, customer_id, amount,\n       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS nth_order,\n       SUM(amount)  OVER (PARTITION BY customer_id ORDER BY order_date) AS running_total\nFROM orders\nWHERE customer_id IN (1, 3);\n```\n| order_id | customer_id | amount | nth_order | running_total |\n|---|---|---|---|---|\n| 101 | 1 | 25.00 | 1 | 25.00 |\n| 102 | 1 | 40.00 | 2 | 65.00 |\n| 104 | 3 | 60.00 | 1 | 60.00 |\n| 105 | 3 | 35.00 | 2 | 95.00 |\n| 106 | 3 | 20.00 | 3 | 115.00 |"
+    },
+    {
+     "t": "learn",
+     "h": "ROW_NUMBER vs RANK vs DENSE_RANK",
+     "b": "Scores: 60, 50, 50, 40\n\n| score | ROW_NUMBER | RANK | DENSE_RANK |\n|---|---|---|---|\n| 60 | 1 | 1 | 1 |\n| 50 | 2 | 2 | 2 |\n| 50 | 3 | 2 | 2 |\n| 40 | 4 | 4 | 3 |\n\n- **ROW_NUMBER**: always unique, and ties are broken arbitrarily.\n- **RANK**: ties share a rank, then it **skips** numbers (1, 2, 2, 4), like a sports table.\n- **DENSE_RANK**: ties share a rank, **with no gaps** (1, 2, 2, 3)."
+    },
+    {
+     "t": "ex",
+     "h": "Top N per group",
+     "b": "\"Each customer's biggest order\", one of the most common interview questions:\n```sql\nWITH ranked AS (\n    SELECT customer_id, order_id, amount,\n           ROW_NUMBER() OVER (PARTITION BY customer_id\n                              ORDER BY amount DESC) AS rn\n    FROM orders\n)\nSELECT customer_id, order_id, amount\nFROM ranked\nWHERE rn = 1;\n```\nYou can't use a window function in `WHERE` directly, because it's calculated after WHERE runs. So you wrap it in a CTE and filter outside."
+    },
+    {
+     "t": "ex",
+     "h": "LAG and LEAD: compare with the previous row",
+     "b": "```sql\nSELECT order_id, order_date, amount,\n       LAG(amount) OVER (ORDER BY order_date)          AS prev_amount,\n       amount - LAG(amount) OVER (ORDER BY order_date) AS change\nFROM orders;\n```\n| order_id | amount | prev_amount | change |\n|---|---|---|---|\n| 101 | 25.00 | NULL | NULL |\n| 102 | 40.00 | 25.00 | 15.00 |\n| 103 | 15.00 | 40.00 | -25.00 |\n\n`LAG` looks at the row **before**, and `LEAD` looks at the row **after**. Use them on monthly totals to get month-on-month growth."
+    },
+    {
+     "t": "quiz",
+     "q": "Scores 90, 85, 85, 70. What does RANK() give the 70?",
+     "o": [
+      "3",
+      "4",
+      "2",
+      "5"
+     ],
+     "f": [
+      "That's DENSE_RANK (no gaps).",
+      "Right. RANK skips a number after a tie: 1, 2, 2, 4.",
+      "Only the tied 85s share rank 2.",
+      "There are only four rows."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What's the key difference between `SUM(x) OVER (PARTITION BY g)` and `SUM(x) … GROUP BY g`?",
+     "o": [
+      "The window version keeps every row. GROUP BY returns one row per group",
+      "They give different totals",
+      "Window functions can't sum",
+      "GROUP BY is only for text"
+     ],
+     "f": [
+      "Right. Window functions add a calculation without squashing the detail.",
+      "The totals per group are the same.",
+      "SUM is one of the most-used window functions.",
+      "GROUP BY works with any type."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Why can't you write `WHERE ROW_NUMBER() OVER (…) = 1`?",
+     "o": [
+      "ROW_NUMBER needs an argument",
+      "Window functions are calculated after WHERE, so filter in an outer query or CTE",
+      "It's only allowed in HAVING",
+      "PostgreSQL doesn't support it"
+     ],
+     "f": [
+      "ROW_NUMBER() takes none.",
+      "Right. Wrap it in a CTE, then use `WHERE rn = 1`.",
+      "HAVING runs before window functions too.",
+      "It's supported. It just has to go in the right place."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Calculate month-on-month revenue growth.\"",
+     "b": "```sql\nWITH monthly AS (\n    SELECT DATE_TRUNC('month', order_date) AS month,\n           SUM(amount) AS revenue\n    FROM orders\n    GROUP BY 1\n)\nSELECT month, revenue,\n       LAG(revenue) OVER (ORDER BY month) AS prev,\n       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))\n             / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 1) AS growth_pct\nFROM monthly\nORDER BY month;\n```\nFirst a CTE adds up revenue per month, then `LAG` brings in the previous month. `100.0` avoids integer division, and `NULLIF` avoids dividing by zero. The first month's growth is NULL because there's nothing to compare it to, which is correct."
+    },
+    {
+     "t": "recall",
+     "q": "What makes a function a window function?",
+     "a": "The **OVER (…)** clause. It calculates across rows while **keeping every row**."
+    },
+    {
+     "t": "recall",
+     "q": "What does PARTITION BY do?",
+     "a": "Splits rows into **groups for the window** without collapsing them."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What makes a function a window function?",
+     "a": "The **OVER (…)** clause. It calculates across rows while **keeping every row**."
+    },
+    {
+     "q": "What does PARTITION BY do?",
+     "a": "Splits rows into **groups for the window** without collapsing them."
+    },
+    {
+     "q": "ROW_NUMBER vs RANK vs DENSE_RANK on ties?",
+     "a": "ROW_NUMBER: 1,2,3,4. RANK: 1,2,2,4. DENSE_RANK: 1,2,2,3."
+    },
+    {
+     "q": "How do you get a running total?",
+     "a": "`SUM(x) OVER (ORDER BY date)` (add PARTITION BY for per-group running totals)"
+    },
+    {
+     "q": "What do LAG and LEAD do?",
+     "a": "LAG gets the value from the **previous** row. LEAD gets it from the **next** row."
+    },
+    {
+     "q": "How do you get the top row per group?",
+     "a": "ROW_NUMBER() OVER (PARTITION BY g ORDER BY x DESC) in a CTE, then **WHERE rn = 1**."
+    }
+   ]
+  },
+  {
+   "id": "sql-14",
+   "title": "Writing SQL like a pro",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Readable SQL is trusted SQL",
+     "b": "Your queries will be read by teammates, reviewers and future you. The course's peer review focused on this for a reason: clear, well-formatted SQL gets fewer errors, faster reviews, and more trust in your numbers. In a live interview, talking through a clean query is also half the mark."
+    },
+    {
+     "t": "ex",
+     "h": "A query that's easy to review",
+     "b": "```sql\n-- Monthly revenue from London customers, 2024\nSELECT DATE_TRUNC('month', o.order_date) AS month,\n       COUNT(DISTINCT o.customer_id)     AS customers,\n       SUM(o.amount)                     AS revenue\nFROM orders AS o\nJOIN customers AS c\n    ON c.customer_id = o.customer_id\nWHERE c.city = 'London'\n  AND o.order_date >= '2024-01-01'\n  AND o.order_date <  '2025-01-01'\nGROUP BY 1\nORDER BY 1;\n```\n- A **comment** at the top says what the query answers.\n- **One clause per line**, with keywords in CAPITALS.\n- **Clear aliases** for the tables and the results.\n- `GROUP BY 1` means \"group by the first SELECT column\". It's a handy shortcut, but write the column name out when it helps clarity."
+    },
+    {
+     "t": "learn",
+     "h": "Best-practice checklist",
+     "b": "- Name things in **lower_snake_case**, with no spaces or capitals.\n- **List the columns** you need, not `SELECT *`.\n- **Filter early** with WHERE, so less data flows through joins and groups.\n- **Prefix columns** with table aliases whenever there's a join.\n- Use **CTEs** for multi-step logic, rather than deeply nested subqueries.\n- **Comment the why**, not the what: `-- exclude test accounts`.\n- **Sense-check the results**: row counts, totals against a known figure, NULLs."
+    },
+    {
+     "t": "learn",
+     "h": "Making queries faster",
+     "b": "- **Indexes** work like a book's index: they let the database find rows without reading the whole table. Columns that are often filtered or joined on (IDs, dates) are good candidates. Engineers usually add them, but you should know what they are.\n- `EXPLAIN` shows the plan the database will use to run your query. The course used it to inspect joins.\n- Wrapping a filtered column in a function, e.g. `WHERE EXTRACT(YEAR FROM order_date) = 2024`, can stop an index being used. A date range is often faster.",
+     "x": 1
+    },
+    {
+     "t": "learn",
+     "h": "How to tackle a live SQL question",
+     "b": "1. **Clarify**: what does one row of the answer represent? Should ties, NULLs or cancelled orders be included?\n2. **Look at the tables and keys**: sketch the join path.\n3. **Build in steps**: get the joins right, then filters, then grouping. Run each step if you can.\n4. **Talk while you type**: interviewers are judging your reasoning as well as the syntax.\n5. **Check the result**: does the row count make sense? Spot-check one value by hand."
+    },
+    {
+     "t": "quiz",
+     "q": "Which habit most improves how readable a multi-step query is?",
+     "o": [
+      "Writing everything on one line",
+      "Breaking it into named CTEs, with a comment on each step",
+      "Using SELECT * everywhere",
+      "Avoiding aliases"
+     ],
+     "f": [
+      "That's very hard to review.",
+      "Right. Each step can then be read, tested and explained on its own.",
+      "That hides which columns matter, and it's slower.",
+      "Without aliases, joins become long and confusing."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "In an interview you're asked \"revenue per customer\". What should you do FIRST?",
+     "o": [
+      "Start typing straight away",
+      "Clarify the definition: which orders count, which period, whether to include customers with £0",
+      "Ask for the answer",
+      "Write a CROSS JOIN"
+     ],
+     "f": [
+      "You risk solving the wrong problem.",
+      "Right. Clarifying shows business sense and avoids rework.",
+      "Clarifying the requirements is fine, but you shouldn't ask for the result itself.",
+      "There's no reason for a cross join here."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "On the job",
+     "q": "A stakeholder says your dashboard's revenue doesn't match finance's report. How do you investigate?",
+     "b": "I'd first agree the **definitions**: gross or net of refunds, order date or payment date, whether VAT is included, which time zone. Then I'd reconcile **one small slice**, for example one day, row by row against finance's source. Common causes are join fan-out duplicating rows, missing a filter on test or cancelled orders, timestamp cut-offs, and currency conversions. Once I'd found the gap, I'd document the agreed definition in the query comments so the two reports stay consistent."
+    },
+    {
+     "t": "recall",
+     "q": "Name four SQL best practices.",
+     "a": "List columns (not SELECT *), filter early, use clear aliases and CTEs, comment the why. (Also: lower_snake_case names, sense-check results.)"
+    },
+    {
+     "t": "recall",
+     "q": "What is an index?",
+     "a": "A lookup structure that helps the database **find rows quickly** without scanning the whole table."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Name four SQL best practices.",
+     "a": "List columns (not SELECT *), filter early, use clear aliases and CTEs, comment the why. (Also: lower_snake_case names, sense-check results.)"
+    },
+    {
+     "q": "What is an index?",
+     "a": "A lookup structure that helps the database **find rows quickly** without scanning the whole table."
+    },
+    {
+     "q": "What does EXPLAIN do?",
+     "a": "Shows the **plan** the database will use to run a query."
+    },
+    {
+     "q": "First step when answering a live SQL question?",
+     "a": "**Clarify the requirements**: what one row means, which filters apply, how to treat NULLs and ties."
+    },
+    {
+     "q": "What does `GROUP BY 1` mean?",
+     "a": "Group by the **first column in the SELECT list**."
+    }
+   ]
+  }
+ ]
+}

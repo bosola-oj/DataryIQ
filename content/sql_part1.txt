@@ -1,0 +1,586 @@
+=== sql-01 | What is a database? | 5
+--- why: Where company data actually lives
+Excel is where analysis often ends up, but it's rarely where the data lives. Orders, customers, payments, stock and website clicks sit in **databases**, and **SQL** is how you get them out. It's the most requested skill in data analyst job adverts. In interviews it's often tested live: you'll be given a few tables and asked to write queries.
+--- learn: Database, RDBMS and SQL
+- A **database** is an organised collection of data that can be stored, updated and searched efficiently, even with millions of rows and many people using it at once.
+- A **relational database** stores data in **tables** (rows and columns) that are linked to each other.
+- An **RDBMS** (relational database management system) is the software that runs it, for example **PostgreSQL**, MySQL, SQL Server, Oracle or SQLite. Cloud warehouses like BigQuery and Snowflake also use SQL.
+- **SQL** (Structured Query Language, said "S-Q-L" or "sequel") is the language you use to ask the database questions.
+--- learn: Why not just use a spreadsheet?
+| | Spreadsheet | Database |
+|---|---|---|
+| Size | ~1 million rows | Billions of rows |
+| Many users at once | Messy | Built for it |
+| Data rules | Easy to break | Enforced (types, keys) |
+| Repeatable | Manual steps | Saved queries |
+| Security | Whole file | Permissions per table |
+
+A database stops bad data getting in (for example, text in a date column), and many people can use the same single source of truth.
+--- learn: Rows, columns and tables
+- **Table**: one type of thing, e.g. `customers` or `orders`
+- **Row** (record): one item, e.g. one customer
+- **Column** (field): one attribute, e.g. `city`
+
+Each table holds **one kind of thing**. Customer details live in `customers`, and purchases live in `orders`. If the customer's address were copied into every order, one change of address would mean updating hundreds of rows, and some would get missed.
+--- learn: Dialects [beyond]
+SQL is a standard (ANSI/ISO), but each database adds its own variations, called **dialects**. The core is the same everywhere: `SELECT`, `WHERE`, `GROUP BY`, `JOIN`. Small things differ:
+
+- Top N rows: `LIMIT 10` (PostgreSQL, MySQL) vs `TOP 10` (SQL Server)
+- Text matching: PostgreSQL's `LIKE` is case-sensitive, MySQL's usually isn't
+
+This app uses **PostgreSQL**, like the course. Learn one dialect well and you can switch to another in an afternoon.
+--- quiz
+What does an RDBMS do?
+* It's a type of spreadsheet || A spreadsheet is a different tool altogether.
+*+ It's the software that stores, manages and runs queries on a relational database || Right. PostgreSQL, MySQL and SQL Server are all RDBMSs.
+* It's a chart tool || Charting happens in tools like Tableau or Python, usually after you've used SQL.
+* It's a programming language || SQL is the language. The RDBMS is the software that runs it.
+--- quiz
+Why are customer details kept in a separate table from orders?
+* SQL can't store text and numbers together || It can: a table can mix data types.
+*+ So each fact is stored once, and updates happen in one place || Right. Less duplication means fewer inconsistent records.
+* To make queries slower || Good design usually makes queries simpler and faster.
+* Tables have a column limit || The limit is in the hundreds of columns, so that isn't the reason.
+--- real: Interview question
+Q: "Why would a business store data in a database rather than spreadsheets?"
+Databases handle far more data, let many people work from the **same source of truth** at the same time, and **enforce rules** like data types and unique IDs, so bad data is rejected at entry. Access can be controlled table by table, which matters for personal data under GDPR. Queries can also be saved and rerun, so reports are repeatable rather than rebuilt by hand.
+--- flash
+Q: What is a relational database?
+A: A database that stores data in **tables** of rows and columns that are **linked** to each other by keys.
+Q: What does SQL stand for?
+A: **Structured Query Language**, used to query and manage relational databases.
+Q: Name four RDBMSs.
+A: PostgreSQL, MySQL, Microsoft SQL Server, Oracle (also SQLite, IBM DB2).
+Q: Row vs column in a table?
+A: A **row** is one record (e.g. one customer). A **column** is one attribute (e.g. city).
+Q: What is a SQL dialect?
+A: A database's own variation of standard SQL, e.g. `LIMIT` vs `TOP`.
+
+=== sql-02 | Keys, relationships and ERDs | 7
+--- why: The map you need before you query
+In your first week in a data job, someone will point you to a database with 40 tables. Before you can write a single useful query, you need to know **how the tables connect**. Keys and diagrams show you that. Getting a connection wrong is the most common cause of numbers that are too high or too low.
+--- learn: Primary keys
+A **primary key (PK)** uniquely identifies each row in a table.
+
+- It must be **unique**: no two rows share it.
+- It can **never be empty** (NULL).
+- Examples: `customer_id`, `order_id`, an employee number.
+
+Names make bad keys because two customers can both be called "Ana Silva". That's why databases use IDs.
+--- learn: Foreign keys
+A **foreign key (FK)** is a column in one table that **points to the primary key of another** table.
+
+`customers`
+| customer_id (PK) | name | city |
+|---|---|---|
+| 1 | Ana | London |
+| 2 | Ben | Leeds |
+
+`orders`
+| order_id (PK) | customer_id (FK) | amount |
+|---|---|---|
+| 101 | 1 | 25.00 |
+| 102 | 1 | 40.00 |
+| 103 | 2 | 15.00 |
+
+`orders.customer_id` is a foreign key. Order 102 belongs to customer 1, who is Ana.
+--- learn: Types of relationship
+- **One-to-one**: one person has one passport.
+- **One-to-many**: one customer can place **many** orders, but each order has **one** customer. This is by far the most common.
+- **Many-to-many**: an order can contain many products, and a product can appear in many orders.
+
+A many-to-many relationship is stored using a **junction table** (also called a bridge table) in the middle, e.g. `order_items (order_id, product_id, quantity)`. That turns it into two one-to-many relationships.
+--- learn: ERDs and schemas
+An **ERD** (entity-relationship diagram) is a picture of the tables (**entities**), their columns (**attributes**) and the lines that connect them (**relationships**). Analysts use ERDs to talk to the business about how data fits together.
+
+The ends of each line use **crow's foot notation**: a single line means "one", and a three-pronged foot means "many".
+
+A **schema** is the detailed technical blueprint: exact tables, columns, data types and keys. Developers build the database from the schema.
+--- ex: Reading an ERD
+```
+customers ──1────<∞── orders ──1────<∞── order_items ──∞>────1── products
+```
+Read it as:
+- one customer has many orders
+- one order has many order items
+- many order items can point to the same product
+
+So to find "which products did Ana buy?" you'd go from **customers** to **orders** to **order_items** to **products**, joining the tables along those lines.
+--- warn: When IDs don't match
+If an order has `customer_id = 9` but there's no customer 9, that's an **orphan record**. A foreign key **constraint** stops this from happening, but many real databases and exports don't have one. Check for orphans before reporting numbers. You'll learn how to find them with joins.
+--- quiz
+Which column is the best primary key for an employees table?
+* last_name || Two employees can share a surname.
+* email || Emails can change and are sometimes shared. A dedicated ID is safer.
+*+ employee_id || Right. It's unique, never empty, and never changes.
+* department || Many employees share a department.
+--- quiz
+Students take many courses, and courses have many students. How is this stored?
+* One table with a column for each course || That breaks every time a new course is added.
+*+ A junction table, e.g. enrolments(student_id, course_id) || Right. A junction table turns many-to-many into two one-to-many links.
+* A foreign key in the students table || One FK can only point to one course per student.
+* It can't be stored in SQL || It's very common, and you'd use a junction table.
+--- real: Interview question
+Q: "What's the difference between a primary key and a foreign key?"
+A **primary key** uniquely identifies each row in its own table. It must be unique and never NULL, for example `customer_id` in customers. A **foreign key** is a column in another table that references that primary key, for example `customer_id` in orders. It creates the relationship between the tables and, if a constraint is set, stops orders from pointing to customers who don't exist.
+--- flash
+Q: Two rules every primary key must follow?
+A: It must be **unique** and **never NULL**.
+Q: What is a foreign key?
+A: A column that **references the primary key of another table**, creating a link between them.
+Q: How is a many-to-many relationship stored?
+A: With a **junction (bridge) table** holding both IDs, e.g. order_items(order_id, product_id).
+Q: What does an ERD show?
+A: **Entities** (tables), **attributes** (columns) and the **relationships** between them.
+Q: What does a crow's foot mean in an ERD?
+A: The **"many"** side of a relationship.
+Q: What is an orphan record?
+A: A row whose foreign key points to a row that **doesn't exist** in the parent table.
+
+=== sql-03 | SQL commands and data types | 6
+--- why: Know what you're allowed to touch
+As an analyst you'll mostly **read** data. Knowing which commands **change** or **destroy** data matters too, because a careless `DELETE` on a shared database can wipe out other people's work. Many companies give analysts read-only access for exactly this reason.
+--- learn: Four families of commands
+- **DQL** (Data Query Language): `SELECT`. This reads data, and it's 90% of an analyst's day.
+- **DML** (Data Manipulation Language): `INSERT`, `UPDATE`, `DELETE`. These change the **rows**.
+- **DDL** (Data Definition Language): `CREATE`, `ALTER`, `DROP`, `TRUNCATE`. These change the **structure** (tables and columns).
+- **DCL** (Data Control Language): `GRANT`, `REVOKE`. These give or remove **permissions**.
+
+Memory tip: **D**efinition = **D**esign the tables. **M**anipulation = **M**odify the rows.
+--- learn: Common PostgreSQL data types
+| Type | Holds | Example |
+|---|---|---|
+| `INTEGER` | Whole numbers | 42 |
+| `NUMERIC(8,2)` | Exact decimals | 1234.50 |
+| `VARCHAR(50)` | Text, up to 50 chars | 'London' |
+| `TEXT` | Text of any length | a review |
+| `DATE` | Date | '2024-03-15' |
+| `TIMESTAMP` | Date and time | '2024-03-15 14:30:00' |
+| `BOOLEAN` | True/false | TRUE |
+| `SERIAL` | Auto-numbering ID | 1, 2, 3… |
+
+In `NUMERIC(8,2)`, the **8** is the total number of digits and the **2** is how many come after the decimal point.
+--- learn: Why types matter
+The type decides what the database will accept and what maths it can do:
+
+- A `DATE` column rejects `'31/02/2024'`, so bad data is stopped at the door.
+- You can't add up a `VARCHAR` column, even if it looks like numbers.
+- Use `NUMERIC` for **money**, not `FLOAT`. Floats store approximate values, so small rounding errors appear in totals.
+--- ex: Changing a type with CAST
+```sql
+SELECT CAST('2024-03-15' AS DATE);   -- text → date
+SELECT '42'::INTEGER;                -- PostgreSQL shortcut for CAST
+SELECT amount::INTEGER FROM orders;  -- 25.00 → 25
+```
+`CAST(value AS type)` is standard SQL. `::` is PostgreSQL's shorter way of writing the same thing.
+--- warn: Integer division
+In PostgreSQL, **whole number ÷ whole number gives a whole number**:
+```sql
+SELECT 10 / 4;          -- 2   (decimals are dropped!)
+SELECT 10 / 4.0;        -- 2.5
+SELECT 10::NUMERIC / 4; -- 2.5
+```
+This catches people out when calculating percentages and conversion rates. If a percentage comes out as 0, cast one side to `NUMERIC`.
+--- quiz
+Which family does `ALTER TABLE` belong to?
+* DQL || DQL is `SELECT`, which only reads data.
+* DML || DML changes rows (`INSERT`, `UPDATE`, `DELETE`).
+*+ DDL || Right. It changes the table's structure.
+* DCL || DCL is permissions (`GRANT`, `REVOKE`).
+--- quiz
+In PostgreSQL, what does `SELECT 7 / 2;` return?
+* 3.5 || That's what you'd get with `7 / 2.0`.
+*+ 3 || Right. Integer divided by integer drops the decimals.
+* 4 || It doesn't round up. It just cuts off the decimals.
+* An error || It runs fine, which is why this mistake is easy to miss.
+--- quiz
+Best type for a product price?
+* FLOAT || Floats store approximate values, so small errors creep into totals.
+*+ NUMERIC(10,2) || Right. It's exact, with 2 decimal places, which is ideal for money.
+* VARCHAR(10) || You couldn't do sums on text.
+* INTEGER || You'd lose the pence.
+--- flash
+Q: The four families of SQL commands?
+A: **DQL** (SELECT), **DML** (INSERT/UPDATE/DELETE), **DDL** (CREATE/ALTER/DROP/TRUNCATE), **DCL** (GRANT/REVOKE).
+Q: What does `NUMERIC(8,2)` mean?
+A: Up to **8 digits in total**, with **2 after the decimal point**.
+Q: Two ways to convert text to a date in PostgreSQL?
+A: `CAST('2024-03-15' AS DATE)` or `'2024-03-15'::DATE`.
+Q: What is `SERIAL` used for?
+A: An **auto-incrementing whole number**, usually for ID columns.
+Q: Why use NUMERIC rather than FLOAT for money?
+A: NUMERIC is **exact**. FLOAT stores approximations, so rounding errors appear in totals.
+Q: How do you avoid integer division in PostgreSQL?
+A: Cast one side to decimal, e.g. `col::NUMERIC / total` or divide by `4.0`.
+
+=== sql-04 | Your first SELECT | 7
+--- why: Ask the database a question
+Every SQL question starts the same way: **which columns do I want, from which table?** Once that feels natural, everything else (filtering, grouping, joining) is extra clauses added to the same basic shape.
+--- ex: Meet the practice data
+These two tables are used throughout this topic.
+
+`customers`
+| customer_id | name | city | joined |
+|---|---|---|---|
+| 1 | Ana | London | 2023-01-10 |
+| 2 | Ben | Leeds | 2023-03-02 |
+| 3 | Chi | London | 2023-05-18 |
+| 4 | Dee | York | 2024-02-01 |
+| 5 | Eve | Leeds | 2024-06-11 |
+
+`orders`
+| order_id | customer_id | order_date | amount |
+|---|---|---|---|
+| 101 | 1 | 2024-01-05 | 25.00 |
+| 102 | 1 | 2024-02-10 | 40.00 |
+| 103 | 2 | 2024-02-11 | 15.00 |
+| 104 | 3 | 2024-03-01 | 60.00 |
+| 105 | 3 | 2024-03-15 | 35.00 |
+| 106 | 3 | 2024-04-02 | 20.00 |
+| 107 | 4 | 2024-04-20 | 50.00 |
+| 108 | 9 | 2024-05-01 | 30.00 |
+
+Notice that Eve has no orders, and order 108 belongs to customer 9, who doesn't exist. Both of these will matter later.
+--- ex: SELECT and FROM
+```sql
+SELECT * FROM customers;            -- every column
+SELECT name, city FROM customers;   -- just two columns
+```
+`SELECT` lists the **columns** and `FROM` names the **table**. End each statement with a semicolon `;`.
+
+SQL keywords aren't case-sensitive, but writing them in CAPITALS makes queries easier to read.
+--- ex: Rename with AS, calculate on the fly
+```sql
+SELECT order_id,
+       amount,
+       amount * 1.2 AS amount_with_vat   -- calculated column
+FROM orders;
+```
+`AS` gives a column a clear name in the results, called an **alias**. Calculations don't change the table. They only appear in your results.
+--- ex: Sort, limit and remove duplicates
+```sql
+SELECT name, joined FROM customers
+ORDER BY joined DESC          -- newest first
+LIMIT 3;                      -- only the first 3 rows
+
+SELECT DISTINCT city FROM customers;   -- Leeds, London, York
+```
+- `ORDER BY` sorts the results. `ASC` (smallest first) is the default, and `DESC` gives largest first.
+- `LIMIT n` returns only the first n rows.
+- `DISTINCT` removes duplicate rows from the results.
+--- warn: Single quotes vs double quotes
+In PostgreSQL:
+- **'single quotes'** are for **text values**: `WHERE city = 'London'`
+- **"double quotes"** are for **column or table names**, and they make the name **case-sensitive**
+
+The course's Chinook database used names like `"CustomerId"`, which is why every query needed double quotes. If a table was created with capitals and quotes, you have to quote it every time. Writing `CustomerId` without quotes becomes `customerid`, and you get "column does not exist".
+
+Good practice: name things in lower_snake_case so you never need double quotes.
+--- warn: Avoid SELECT * in real work
+`SELECT *` is fine for a quick look, but in saved queries and reports, list the columns you need:
+- It's **faster** and costs less in cloud warehouses that charge per column read.
+- Your report won't break or change when someone adds a column.
+- It **avoids pulling personal data** you don't need.
+--- quiz
+What does `SELECT DISTINCT city FROM customers;` return for our data?
+* 5 rows || There are 5 customers, but only 3 different cities.
+*+ 3 rows: Leeds, London, York || Right. DISTINCT keeps one copy of each value.
+* 2 rows || Leeds, London and York are all different.
+* An error || DISTINCT goes straight after SELECT, so this is valid.
+--- quiz
+In PostgreSQL, which is correct?
+* `WHERE city = "London"` || Double quotes mean a column called London, so this errors.
+*+ `WHERE city = 'London'` || Right. Text values use single quotes.
+* `WHERE city = London` || Without quotes, London is read as a column name.
+* `WHERE 'city' = 'London'` || That compares the word "city" to "London", which is always false.
+--- real: On the job
+Q: Your manager asks for "the 5 most recent orders with their amounts". Write it.
+```sql
+SELECT order_id, order_date, amount
+FROM orders
+ORDER BY order_date DESC
+LIMIT 5;
+```
+I'd also ask whether "most recent" means order date or something else, like dispatch date, and whether cancelled orders should be excluded. Those questions change the answer more than the SQL does.
+--- flash
+Q: What does `SELECT` choose and what does `FROM` choose?
+A: SELECT chooses the **columns**. FROM chooses the **table**.
+Q: How do you rename a column in your results?
+A: With an **alias**: `SELECT amount * 1.2 AS amount_with_vat`
+Q: Default sort direction of ORDER BY?
+A: **ASC** (ascending). Use `DESC` for largest/newest first.
+Q: What does `LIMIT 10` do?
+A: Returns only the **first 10 rows** of the result.
+Q: Single vs double quotes in PostgreSQL?
+A: **'Single'** for text values. **"Double"** for column/table names (and it makes them case-sensitive).
+Q: What does `DISTINCT` do?
+A: Removes **duplicate rows** from the result.
+
+=== sql-05 | Filtering rows with WHERE | 7
+--- why: From everything to exactly what's needed
+"Customers in London who joined this year." "Orders over £50 last month." Most business questions are about a **subset** of the data. `WHERE` is how you describe that subset precisely, and small mistakes here (an AND that should be an OR, a missing bracket) quietly give the wrong answer.
+--- ex: Comparisons
+```sql
+SELECT * FROM orders WHERE amount > 40;              -- 104, 107
+SELECT * FROM orders WHERE amount >= 40;             -- 102, 104, 107 (includes 40.00)
+SELECT * FROM customers WHERE city <> 'London';      -- not equal (also !=)
+SELECT * FROM orders WHERE order_date >= '2024-03-01';
+```
+Operators: `=` `<>` `!=` `>` `<` `>=` `<=`
+--- ex: AND, OR, NOT
+```sql
+SELECT * FROM orders
+WHERE amount > 20
+  AND order_date < '2024-03-01';          -- both must be true
+
+SELECT * FROM customers
+WHERE city = 'Leeds' OR city = 'York';    -- either can be true
+```
+--- warn: Mixing AND with OR
+`AND` is evaluated **before** `OR`, just as × comes before + in maths:
+```sql
+-- Meant: London or Leeds customers who joined in 2024
+WHERE city = 'London' OR city = 'Leeds' AND joined >= '2024-01-01'
+-- Actually means: London (any year) OR (Leeds AND 2024)
+
+WHERE (city = 'London' OR city = 'Leeds') AND joined >= '2024-01-01'  -- correct
+```
+**Always use brackets** when you mix AND and OR.
+--- ex: IN, BETWEEN and LIKE
+```sql
+WHERE city IN ('Leeds', 'York')              -- any value in the list
+WHERE amount BETWEEN 20 AND 40               -- includes 20 and 40
+WHERE name LIKE 'A%'                          -- starts with A
+WHERE name LIKE '%e%'                         -- contains e → Ben, Dee, Eve
+WHERE name ILIKE 'e%'                         -- case-insensitive (PostgreSQL)
+```
+In `LIKE`, `%` means "any number of characters" and `_` means "exactly one character". PostgreSQL's `LIKE` is **case-sensitive**, so use `ILIKE` to ignore case.
+--- learn: NULL means unknown
+`NULL` isn't zero or an empty string. It means **"no value / unknown"**. Because of that, you can't compare to it with `=`:
+```sql
+WHERE phone = NULL       -- returns NOTHING, ever
+WHERE phone IS NULL      -- correct
+WHERE phone IS NOT NULL  -- correct
+```
+Any comparison with NULL gives "unknown", and `WHERE` only keeps rows where the condition is **true**.
+--- warn: Dates with times attached
+If `order_date` is a `TIMESTAMP`, then `BETWEEN '2024-03-01' AND '2024-03-31'` **misses everything on 31 March after midnight**. A safer pattern:
+```sql
+WHERE order_date >= '2024-03-01'
+  AND order_date <  '2024-04-01'   -- up to but not including 1 April
+```
+--- quiz
+Which orders does `WHERE amount BETWEEN 25 AND 40` return?
+* 105 and 108 only || BETWEEN includes both ends, so 25 and 40 count too.
+*+ 101, 102, 105 and 108 || Right. BETWEEN includes both ends, so 25 and 40 count, plus 35 and 30.
+* 102 and 105 only || 25 (order 101) and 30 (order 108) are in range too.
+* None || Several orders fall in the range.
+--- quiz
+Why does `WHERE email = NULL` return no rows?
+* There are no NULL emails || Even if there are, this returns nothing.
+*+ Any comparison with NULL is unknown, not true, so use `IS NULL` || Right. NULL needs `IS NULL` or `IS NOT NULL`.
+* NULL must be in quotes || `'NULL'` would be the word NULL, which is a different thing.
+* It's a syntax error || It runs fine. It just never matches anything.
+--- quiz
+`WHERE name LIKE '_e%'` matches which names?
+* Names ending in e || `_` means one character, so this means "e is the 2nd letter".
+*+ Names whose second letter is e: Ben, Dee || Right. `_` is exactly one character, then `e`, then anything.
+* Names containing e anywhere || That would be `'%e%'`.
+* Only Eve || Eve's second letter is v.
+--- real: On the job
+Q: "Pull all London and Leeds customers who joined in 2024." Write it and say what you'd check.
+```sql
+SELECT customer_id, name, city, joined
+FROM customers
+WHERE city IN ('London', 'Leeds')
+  AND joined >= '2024-01-01'
+  AND joined <  '2025-01-01';
+```
+`IN` avoids the AND/OR bracket trap. The date range is written as `>=` and `<` so it still works if `joined` has times attached. I'd also check spelling variants with `SELECT DISTINCT city`, for example 'london' or 'London ', which a simple equals would miss.
+--- flash
+Q: How do you test for missing values in SQL?
+A: `IS NULL` / `IS NOT NULL`. Never `= NULL`.
+Q: Does BETWEEN include its end values?
+A: **Yes**: `BETWEEN 20 AND 40` includes 20 and 40.
+Q: `%` vs `_` in LIKE?
+A: `%` = any number of characters. `_` = exactly one character.
+Q: Case-insensitive LIKE in PostgreSQL?
+A: `ILIKE`
+Q: Which is evaluated first, AND or OR?
+A: **AND**. Use brackets whenever you mix them.
+Q: Neat way to write `city = 'A' OR city = 'B' OR city = 'C'`?
+A: `city IN ('A', 'B', 'C')`
+
+=== sql-06 | Aggregate functions | 6
+--- why: From rows to numbers
+Managers rarely want 10,000 rows. They want **one number**: total revenue, number of customers, average order value. Aggregate functions boil many rows down to a single value. They're the SQL equivalent of Excel's SUM and COUNT, but they work on millions of rows.
+--- ex: The big five
+```sql
+SELECT COUNT(*)              AS orders,       -- 8
+       SUM(amount)           AS revenue,      -- 275.00
+       ROUND(AVG(amount), 2) AS avg_order,    -- 34.38
+       MIN(amount)           AS smallest,     -- 15.00
+       MAX(amount)           AS largest       -- 60.00
+FROM orders;
+```
+`ROUND(value, 2)` rounds to 2 decimal places. It's handy for averages.
+--- learn: Three kinds of COUNT
+- `COUNT(*)` counts **rows**, including rows with NULLs.
+- `COUNT(column)` counts rows where that column is **not NULL**.
+- `COUNT(DISTINCT column)` counts **unique** non-NULL values.
+
+```sql
+SELECT COUNT(*) FROM orders;                      -- 8 orders
+SELECT COUNT(DISTINCT customer_id) FROM orders;   -- 5 different customers
+```
+"How many customers ordered?" and "how many orders were there?" are different questions with different answers.
+--- warn: Aggregates ignore NULL
+`SUM`, `AVG`, `MIN`, `MAX` and `COUNT(column)` all **skip NULLs**. So if 3 of 10 ratings are NULL, `AVG(rating)` is the average of 7 values, not 10. Usually that's what you want, but say so in your report.
+
+To treat NULL as 0 instead:
+```sql
+SELECT AVG(COALESCE(rating, 0)) FROM reviews;
+```
+--- ex: Aggregates with a filter
+```sql
+SELECT COUNT(*) AS big_orders, SUM(amount) AS big_revenue
+FROM orders
+WHERE amount >= 40;     -- filter first, then aggregate → 3 orders, 150.00
+```
+`WHERE` removes rows **before** the aggregate is calculated.
+--- quiz
+A table has 100 rows, and the `email` column is NULL in 12 of them. What does `COUNT(email)` return?
+* 100 || That's `COUNT(*)`.
+*+ 88 || Right. COUNT(column) skips NULLs.
+* 12 || That's the number of NULLs.
+* NULL || COUNT always returns a number.
+--- quiz
+"How many different customers placed an order?" Which query?
+* `SELECT COUNT(*) FROM orders` || That counts orders (8), not customers.
+*+ `SELECT COUNT(DISTINCT customer_id) FROM orders` || Right. It counts each customer once, giving 5.
+* `SELECT SUM(customer_id) FROM orders` || That adds up ID numbers, which means nothing.
+* `SELECT MAX(customer_id) FROM orders` || That's the highest ID, not a count.
+--- real: Interview question
+Q: "What's the difference between COUNT(*), COUNT(column) and COUNT(DISTINCT column)?"
+`COUNT(*)` counts every row. `COUNT(column)` counts only the rows where that column isn't NULL. `COUNT(DISTINCT column)` counts unique non-NULL values. For example, in an orders table, `COUNT(*)` is the number of orders and `COUNT(DISTINCT customer_id)` is the number of customers who ordered. Mixing these up is a classic source of wrong KPIs.
+--- flash
+Q: The five main aggregate functions?
+A: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
+Q: `COUNT(*)` vs `COUNT(col)`?
+A: `COUNT(*)` counts all rows. `COUNT(col)` skips NULLs in that column.
+Q: How do you count unique values?
+A: `COUNT(DISTINCT col)`
+Q: Do aggregate functions include NULLs?
+A: **No.** SUM, AVG, MIN, MAX and COUNT(col) all skip NULLs.
+Q: How do you round an average to 2 decimals?
+A: `ROUND(AVG(col), 2)`
+
+=== sql-07 | GROUP BY and HAVING | 8
+--- why: Totals for every group at once
+"Revenue **by month**." "Customers **per city**." "Orders **for each product**." The word *by*, *per* or *for each* in a request almost always means `GROUP BY`. It's how you build the tables behind almost every dashboard and chart.
+--- ex: GROUP BY
+```sql
+SELECT customer_id,
+       COUNT(*)    AS orders,
+       SUM(amount) AS total
+FROM orders
+GROUP BY customer_id
+ORDER BY total DESC;
+```
+| customer_id | orders | total |
+|---|---|---|
+| 3 | 3 | 115.00 |
+| 1 | 2 | 65.00 |
+| 4 | 1 | 50.00 |
+| 9 | 1 | 30.00 |
+| 2 | 1 | 15.00 |
+
+GROUP BY **squashes each group into one row**, and the aggregate tells it how to combine that group's values.
+--- learn: The golden rule
+Every column in `SELECT` must either:
+1. be in the `GROUP BY`, **or**
+2. be inside an aggregate function (SUM, COUNT…).
+
+```sql
+SELECT customer_id, order_date, SUM(amount)   -- error!
+FROM orders GROUP BY customer_id;
+```
+Customer 3 has three order dates, and SQL can't fit three dates into one row. The error says "must appear in the GROUP BY clause or be used in an aggregate function".
+--- learn: WHERE vs HAVING
+- `WHERE` filters **rows**, **before** grouping.
+- `HAVING` filters **groups**, **after** grouping, and it can use aggregates.
+
+```sql
+SELECT customer_id, SUM(amount) AS total
+FROM orders
+WHERE order_date >= '2024-02-01'     -- 1. drop January orders
+GROUP BY customer_id                  -- 2. group what's left
+HAVING SUM(amount) > 50               -- 3. keep big spenders only
+ORDER BY total DESC;
+```
+You **can't** write `WHERE SUM(amount) > 50`, because the sums don't exist yet at the WHERE stage.
+--- learn: The order SQL actually runs in
+You **write** queries in this order:
+`SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT`
+
+But the database **runs** them in this order:
+1. `FROM` / `JOIN`: get the tables
+2. `WHERE`: filter rows
+3. `GROUP BY`: make groups
+4. `HAVING`: filter groups
+5. `SELECT`: pick and calculate columns
+6. `ORDER BY`: sort
+7. `LIMIT`: cut
+
+This explains a lot. For example, you can use a SELECT alias in `ORDER BY` but not in `WHERE`, because WHERE runs before SELECT has created it.
+--- ex: Group by a date
+```sql
+SELECT DATE_TRUNC('month', order_date) AS month,
+       SUM(amount) AS revenue
+FROM orders
+GROUP BY DATE_TRUNC('month', order_date)
+ORDER BY month;
+```
+| month | revenue |
+|---|---|
+| 2024-01-01 | 25.00 |
+| 2024-02-01 | 55.00 |
+| 2024-03-01 | 95.00 |
+| 2024-04-01 | 70.00 |
+| 2024-05-01 | 30.00 |
+
+`DATE_TRUNC('month', …)` rolls every date back to the 1st of its month, so each month becomes one group. That's your monthly revenue trend.
+--- quiz
+Which query finds customers with **more than one** order?
+* `SELECT customer_id FROM orders WHERE COUNT(*) > 1` || You can't use aggregates in WHERE.
+*+ `SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) > 1` || Right. Group first, then filter the groups with HAVING. That returns customers 1 and 3.
+* `SELECT customer_id FROM orders HAVING COUNT(*) > 1` || HAVING needs a GROUP BY to work per customer.
+* `SELECT DISTINCT customer_id FROM orders` || That lists everyone, including one-time buyers.
+--- quiz
+Why does this fail: `SELECT city, name, COUNT(*) FROM customers GROUP BY city`?
+* COUNT needs a column name || `COUNT(*)` is fine.
+*+ `name` isn't grouped or aggregated || Right. Each city has several names, and SQL can't pick one.
+* You can't GROUP BY text || You can group by any type.
+* The commas are wrong || The commas are fine.
+--- quiz
+Which runs FIRST when the database executes a query?
+* SELECT || SELECT runs late, after grouping.
+*+ FROM || Right. The database gets the tables first, then filters, groups and selects.
+* WHERE || WHERE comes second, after FROM.
+* ORDER BY || Sorting is near the end.
+--- real: Interview question
+Q: "Explain the difference between WHERE and HAVING."
+Both filter, but at different stages. `WHERE` filters individual **rows before** they're grouped, so it can't use aggregate functions. `HAVING` filters **groups after** GROUP BY, so it can, for example `HAVING SUM(amount) > 1000`. A query can use both: WHERE to remove cancelled orders, then HAVING to keep only customers whose remaining total is over a threshold. It's also more efficient to filter rows early with WHERE.
+--- flash
+Q: Every SELECT column in a grouped query must be…?
+A: In the **GROUP BY**, or inside an **aggregate** function.
+Q: WHERE vs HAVING?
+A: WHERE filters **rows before** grouping. HAVING filters **groups after** grouping (and can use aggregates).
+Q: The order SQL runs a query in?
+A: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.
+Q: Why can you use a column alias in ORDER BY but not in WHERE?
+A: WHERE runs **before** SELECT creates the alias. ORDER BY runs **after**.
+Q: How do you group dates by month in PostgreSQL?
+A: `DATE_TRUNC('month', date_col)`
+Q: Words in a request that usually mean GROUP BY?
+A: **"by"**, **"per"**, **"for each"**: e.g. revenue by month.

@@ -1,0 +1,663 @@
+=== sql-08 | Joining tables | 9
+--- why: The skill interviews test most
+Real questions almost always need **more than one table**: customer names are in one table and their spending is in another. **Joins** bring them together. They're the topic SQL interviews test most, and a wrong join is the most common reason analysts report numbers that are too high or too low.
+--- learn: How a join works
+A join lines up rows from two tables wherever a **matching column** agrees, usually a foreign key to a primary key:
+```sql
+SELECT c.name, o.order_id, o.amount
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id;
+```
+- `c` and `o` are **table aliases**: short nicknames that save typing.
+- `ON` says which columns must match.
+- `c.name` means "the name column from the customers table". Prefixing columns like this avoids confusion when both tables have a column with the same name.
+--- ex: INNER JOIN: only the matches
+| name | order_id | amount |
+|---|---|---|
+| Ana | 101 | 25.00 |
+| Ana | 102 | 40.00 |
+| Ben | 103 | 15.00 |
+| Chi | 104 | 60.00 |
+| Chi | 105 | 35.00 |
+| Chi | 106 | 20.00 |
+| Dee | 107 | 50.00 |
+
+7 rows. **Eve is missing** because she has no orders. **Order 108 is missing** because customer 9 doesn't exist. `JOIN` on its own means `INNER JOIN`.
+--- ex: LEFT JOIN: keep everything on the left
+```sql
+SELECT c.name, o.order_id
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id;
+```
+| name | order_id |
+|---|---|
+| Ana | 101 |
+| Ana | 102 |
+| Ben | 103 |
+| Chi | 104 |
+| Chi | 105 |
+| Chi | 106 |
+| Dee | 107 |
+| Eve | NULL |
+
+**Every customer** appears. Where there's no match, the right table's columns are filled with NULL. This is the join you'll use most often.
+--- learn: The other joins
+- **RIGHT JOIN**: keeps everything from the **right** table. It's the same as swapping the tables in a LEFT JOIN, which most people find easier to read.
+- **FULL JOIN** (FULL OUTER JOIN): keeps **everything from both** tables. Here that would be all 7 matches, plus Eve with no order, plus order 108 with no customer.
+- **CROSS JOIN**: every row paired with every row. 5 customers × 8 orders = **40 rows**. It's rarely wanted. If you see a huge row count, check for an accidental cross join.
+
+As a Venn diagram: INNER is the overlap, LEFT is the whole left circle, and FULL is both circles.
+--- ex: Find rows with NO match
+The "anti-join" pattern answers questions like "which customers have never ordered?":
+```sql
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL;           -- → Eve
+```
+Flip it to find **orphan orders** (orders with no matching customer):
+```sql
+SELECT o.order_id
+FROM orders o
+LEFT JOIN customers c ON o.customer_id = c.customer_id
+WHERE c.customer_id IS NULL;        -- → 108
+```
+--- warn: A WHERE that undoes your LEFT JOIN
+```sql
+SELECT c.name, o.amount
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.amount > 30;      -- Eve disappears again!
+```
+Eve's `amount` is NULL, and `NULL > 30` isn't true, so WHERE removes her. That turns your LEFT JOIN back into an INNER JOIN. To filter the right table **but keep every customer**, put the condition in the `ON`:
+```sql
+LEFT JOIN orders o ON c.customer_id = o.customer_id AND o.amount > 30
+```
+--- warn: Join fan-out
+Joining one-to-many **multiplies rows**. Count London customers after joining to orders:
+```sql
+SELECT COUNT(*)                        -- 5 (wrong: these are orders)
+SELECT COUNT(DISTINCT c.customer_id)   -- 2 (right: Ana and Chi)
+FROM customers c JOIN orders o ON c.customer_id = o.customer_id
+WHERE c.city = 'London';
+```
+After a join, ask yourself what one row now represents. Check the row count before and after the join.
+--- quiz
+Which join lists **all customers**, including those with no orders?
+* INNER JOIN || That drops customers with no orders, like Eve.
+*+ customers LEFT JOIN orders || Right. It keeps every row from the left table, with NULLs where there's no order.
+* CROSS JOIN || That pairs everything with everything (40 rows).
+* customers RIGHT JOIN orders || That keeps every order, so it includes order 108 but not Eve.
+--- quiz
+`customers` has 5 rows and `orders` has 8. How many rows does a CROSS JOIN return?
+* 5 || A cross join multiplies the row counts.
+* 8 || A cross join multiplies the row counts.
+* 13 || It's a multiplication, not an addition.
+*+ 40 || Right. 5 × 8: every customer paired with every order.
+--- quiz
+What does `LEFT JOIN … WHERE right_table.id IS NULL` find?
+*+ Rows in the left table with no match on the right || Right. This is the anti-join, e.g. customers who never ordered.
+* Rows that matched || Matched rows have a real id, not NULL.
+* Duplicate rows || That's a different check, using GROUP BY … HAVING COUNT(*) > 1.
+* Nothing, it's an error || It's valid and very common.
+--- real: Interview question
+Q: "What's the difference between an INNER JOIN and a LEFT JOIN? Give an example of when you'd use each."
+An **INNER JOIN** returns only rows that match in both tables. I'd use it for "orders with their customer details", where an order without a valid customer isn't wanted. A **LEFT JOIN** returns every row from the left table, plus matches from the right, with NULLs where there's no match. I'd use it for "all customers and their total spend", so customers who haven't bought anything still show with 0. Combined with `WHERE right.id IS NULL`, it finds customers who have never ordered.
+--- flash
+Q: INNER JOIN returns…?
+A: Only rows with a **match in both** tables.
+Q: LEFT JOIN returns…?
+A: **All rows from the left** table, plus matches from the right (NULL where there's no match).
+Q: FULL JOIN returns…?
+A: **All rows from both** tables, matched where possible.
+Q: Rows from a CROSS JOIN of 5 and 8 rows?
+A: **40**: every row paired with every row.
+Q: How do you find customers who've never ordered?
+A: `customers LEFT JOIN orders … WHERE orders.order_id IS NULL`
+Q: What is join fan-out?
+A: A one-to-many join **multiplies rows**, which inflates COUNTs and SUMs of the "one" side.
+Q: Why can a WHERE clause break a LEFT JOIN?
+A: Filtering on a right-table column removes the NULL rows. Put that condition in the **ON** instead.
+
+=== sql-09 | Multiple joins and UNION | 7
+--- why: Real questions cross several tables
+"Which products do our London customers buy most?" needs customers, orders, order items **and** products. And sometimes the data is split by time, like `sales_2023` and `sales_2024`, and you need to **stack** the tables rather than join them side by side.
+--- ex: Joining three or more tables
+```sql
+SELECT c.name, p.product_name, oi.quantity
+FROM customers c
+JOIN orders o       ON o.customer_id = c.customer_id
+JOIN order_items oi ON oi.order_id   = o.order_id
+JOIN products p     ON p.product_id  = oi.product_id
+WHERE c.city = 'London';
+```
+Each `JOIN` adds one table, linked along the ERD path. Use the ERD as your map: you can only join along a connection that exists.
+--- ex: USING: a shortcut for same-named columns
+```sql
+SELECT c.name, o.amount
+FROM customers c
+JOIN orders o USING (customer_id);
+```
+`USING (customer_id)` means the same as `ON c.customer_id = o.customer_id`. It only works when **both columns have exactly the same name**. The course's Chinook examples used this.
+--- learn: JOIN vs UNION
+- **JOIN** combines tables **side by side**, adding **columns**.
+- **UNION** stacks results **on top of each other**, adding **rows**.
+
+To UNION two queries, they need the **same number of columns**, in the same order, with compatible types.
+```sql
+SELECT order_id, amount FROM sales_2023
+UNION ALL
+SELECT order_id, amount FROM sales_2024;
+```
+--- learn: UNION vs UNION ALL
+- `UNION` stacks the results and **removes duplicate rows**.
+- `UNION ALL` stacks them and **keeps everything**. It's faster, because there's no de-duplication step.
+
+```sql
+SELECT city FROM customers UNION     SELECT 'Leeds';  -- Leeds, London, York
+SELECT city FROM customers UNION ALL SELECT 'Leeds';  -- 6 rows, Leeds ×3
+```
+Use `UNION ALL` by default when stacking data (for example, monthly tables), so real duplicate transactions aren't silently removed.
+--- ex: EXCEPT and INTERSECT [beyond]
+```sql
+-- customers in the CRM but not in the mailing list
+SELECT email FROM crm_customers
+EXCEPT
+SELECT email FROM mailing_list;
+
+-- emails that appear in both
+SELECT email FROM crm_customers
+INTERSECT
+SELECT email FROM mailing_list;
+```
+These are useful for reconciliation: checking whether two systems agree.
+--- quiz
+You have `sales_jan` and `sales_feb` with identical columns. How do you combine them into one table of all sales?
+* JOIN them on order_id || A JOIN puts the months side by side. You want them stacked.
+*+ UNION ALL || Right. It stacks the rows and keeps every sale.
+* UNION || That might silently drop two genuinely identical sales.
+* CROSS JOIN || That pairs every January sale with every February sale.
+--- quiz
+What's required for a UNION to work?
+* The same table name || The tables can be completely different.
+*+ The same number of columns, in the same order, with compatible types || Right. Each column position must line up.
+* A shared primary key || That's for joins, not unions.
+* The same number of rows || The row counts can differ.
+--- real: Interview question
+Q: "What's the difference between UNION and UNION ALL, and which would you normally use?"
+Both stack the results of two queries with matching columns. `UNION` removes duplicate rows, which needs an extra sort-and-compare step. `UNION ALL` keeps every row and is faster. I default to `UNION ALL`, especially when combining transaction data, because two identical rows can be two real purchases. I'd only use `UNION` when I specifically want a de-duplicated list, like unique email addresses.
+--- flash
+Q: JOIN vs UNION?
+A: JOIN adds **columns** (side by side). UNION adds **rows** (stacked).
+Q: UNION vs UNION ALL?
+A: UNION **removes duplicates**. UNION ALL **keeps all rows** and is faster.
+Q: Rules for a UNION?
+A: **Same number of columns**, same order, compatible data types.
+Q: What does `USING (customer_id)` do in a join?
+A: A shortcut for `ON a.customer_id = b.customer_id` when both columns have the **same name**.
+Q: What does EXCEPT return?
+A: Rows from the first query that are **not in** the second.
+
+=== sql-10 | Creating and changing data | 8
+--- why: Power that needs care
+Analysts mostly read data, but you'll still create tables for your own analysis, load CSVs, and fix records. These commands **change data permanently**. One `UPDATE` without a `WHERE` can overwrite every row in a table. This lesson covers how to make changes safely.
+--- ex: CREATE TABLE and INSERT
+```sql
+CREATE TABLE customers (
+    customer_id SERIAL PRIMARY KEY,     -- auto-numbering ID
+    name        VARCHAR(50) NOT NULL,   -- must have a value
+    city        VARCHAR(50),
+    joined      DATE DEFAULT CURRENT_DATE
+);
+
+INSERT INTO customers (name, city)
+VALUES ('Fay', 'Bristol'),
+       ('Gus', 'Leeds');
+```
+**Constraints** like `PRIMARY KEY`, `NOT NULL`, `UNIQUE` and `DEFAULT` protect the data from bad entries.
+--- ex: UPDATE and DELETE
+```sql
+UPDATE customers
+SET city = 'Manchester'
+WHERE customer_id = 2;          -- only Ben
+
+DELETE FROM orders
+WHERE order_date < '2020-01-01';  -- only old orders
+```
+--- warn: Always write the WHERE first
+```sql
+UPDATE customers SET city = 'Manchester';   -- EVERY customer now lives in Manchester
+DELETE FROM orders;                          -- EVERY order is gone
+```
+A safe habit:
+1. Write the `WHERE` as a **SELECT** first: `SELECT * FROM customers WHERE customer_id = 2;`
+2. Check it returns exactly the rows you expect.
+3. Only then change `SELECT *` to `UPDATE … SET` or `DELETE`.
+--- ex: ALTER TABLE
+```sql
+ALTER TABLE customers ADD COLUMN email VARCHAR(100);            -- add
+ALTER TABLE customers RENAME COLUMN city TO town;               -- rename column
+ALTER TABLE customers ALTER COLUMN name TYPE VARCHAR(100);      -- change type
+ALTER TABLE customers DROP COLUMN email;                        -- remove
+ALTER TABLE orders RENAME TO sales;                             -- rename table
+```
+If you rename a column, any saved queries or dashboards that use the old name will break.
+--- learn: DELETE vs TRUNCATE vs DROP
+- `DELETE FROM t WHERE …`: removes **some rows**. It can use WHERE, and it's logged row by row.
+- `TRUNCATE TABLE t`: removes **all rows** quickly. **The table stays**, empty.
+- `DROP TABLE t`: removes **the whole table**, structure and all.
+
+Think of a filing cabinet: DELETE takes out some files, TRUNCATE empties the drawer, and DROP throws away the cabinet.
+--- learn: Temporary tables and copies
+```sql
+CREATE TEMP TABLE big_spenders AS
+SELECT customer_id, SUM(amount) AS total
+FROM orders GROUP BY customer_id HAVING SUM(amount) > 50;
+```
+A **temporary table** disappears when your session ends. It's useful for storing intermediate results without cluttering the shared database. `CREATE TABLE new_name AS SELECT …` makes a permanent copy, which is useful for saving the results of a join.
+
+Before changing anything important, **work on a copy**, as the course did with a duplicate of the Take-a-Slice database.
+--- ex: Transactions: an undo button [beyond]
+```sql
+BEGIN;                                       -- start a safe zone
+UPDATE orders SET amount = amount * 1.1
+WHERE order_date >= '2024-04-01';
+SELECT * FROM orders WHERE order_date >= '2024-04-01';   -- check the result
+ROLLBACK;   -- undo everything since BEGIN (or COMMIT; to keep it)
+```
+Nothing is permanent until you `COMMIT`. In pgAdmin, auto-commit is usually on, so writing `BEGIN` yourself gives you that safety.
+--- quiz
+You need to empty a staging table but keep it for tomorrow's load. Which command?
+* DROP TABLE staging || That deletes the table itself.
+*+ TRUNCATE TABLE staging || Right. All rows are removed and the empty table remains.
+* DELETE staging || That's not valid syntax: it should be `DELETE FROM staging`, and it's slower for clearing everything.
+* ALTER TABLE staging || ALTER changes the structure, not the rows.
+--- quiz
+What does `UPDATE products SET price = 0;` do?
+* Updates one product || There's no WHERE, so it applies to every row.
+*+ Sets EVERY product's price to 0 || Right. Always check the WHERE clause, as a SELECT, first.
+* Nothing until COMMIT || With auto-commit on, which is the default in most tools, it's immediate.
+* Errors without WHERE || It's valid SQL, which is why it's dangerous.
+--- real: Interview question
+Q: "What's the difference between DELETE, TRUNCATE and DROP?"
+`DELETE` removes specific rows. It takes a WHERE clause and is logged row by row, so it's slower but precise, and it can be rolled back in a transaction. `TRUNCATE` removes all rows in one go. It's fast, and the empty table and its structure remain. `DROP` removes the entire table, including its structure, so it's gone completely. As an analyst I'd rarely run any of these on production data. I'd work on copies or temporary tables, and run a SELECT with the same WHERE first.
+--- flash
+Q: How do you add a row?
+A: `INSERT INTO table (col1, col2) VALUES ('a', 'b');`
+Q: How do you change existing values?
+A: `UPDATE table SET col = value WHERE condition;`
+Q: DELETE vs TRUNCATE vs DROP?
+A: DELETE removes **some rows**. TRUNCATE removes **all rows** (keeps the table). DROP removes **the whole table**.
+Q: Safe habit before UPDATE or DELETE?
+A: Run the same **WHERE as a SELECT** first and check the rows.
+Q: How do you add a column to a table?
+A: `ALTER TABLE t ADD COLUMN col TYPE;`
+Q: What is a temporary table?
+A: A table that **exists only for your session**. It's useful for intermediate results.
+Q: How do you undo changes before they're saved?
+A: Start with `BEGIN;` then use `ROLLBACK;` to undo (or `COMMIT;` to keep).
+
+=== sql-11 | Cleaning data with SQL | 7
+--- why: Clean at the source
+Messy data (stray spaces, inconsistent capitals, NULLs, text where dates should be) breaks counts, joins and charts. Cleaning it **in SQL**, before it reaches Excel or Python, means every report built from that query gets the clean version.
+--- ex: Replace NULLs with COALESCE
+`COALESCE` returns the **first value that isn't NULL**:
+```sql
+SELECT name,
+       COALESCE(phone, mobile, 'No number') AS contact
+FROM customers;
+```
+It's commonly used for totals after a LEFT JOIN:
+```sql
+SELECT c.name, COALESCE(SUM(o.amount), 0) AS total
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.name;           -- Eve shows 0, not NULL
+```
+--- ex: NULLIF: prevent dividing by zero
+`NULLIF(a, b)` returns NULL **if a equals b**, and otherwise returns a.
+```sql
+SELECT campaign,
+       clicks::NUMERIC / NULLIF(impressions, 0) AS click_rate
+FROM ads;
+```
+Dividing by 0 crashes the query. Dividing by NULL just gives NULL. It's also useful for turning placeholder values into real NULLs: `NULLIF(city, '')`.
+--- ex: Tidy text
+```sql
+SELECT TRIM(name)                    AS name,      -- remove spaces at the ends
+       INITCAP(LOWER(city))          AS city,      -- 'lONDON' → 'London'
+       UPPER(postcode)               AS postcode,
+       REPLACE(phone, ' ', '')       AS phone,     -- remove inner spaces
+       LENGTH(TRIM(name))            AS name_len
+FROM customers;
+```
+To **find** inconsistencies first, use `SELECT DISTINCT city FROM customers ORDER BY city;`. Variants like `'London'`, `'london'` and `'London '` appear next to each other.
+--- ex: Fix and slice dates
+```sql
+SELECT CAST(order_date_text AS DATE)          AS order_date,
+       EXTRACT(YEAR FROM order_date)          AS yr,     -- 2024
+       EXTRACT(MONTH FROM order_date)         AS mon,    -- 3
+       DATE_TRUNC('month', order_date)        AS month_start,
+       CURRENT_DATE - order_date              AS days_ago
+FROM orders;
+```
+`EXTRACT` pulls out one part of a date. `DATE_TRUNC` rounds it down to the start of a period, which is ideal for grouping.
+--- ex: Find duplicates
+```sql
+SELECT email, COUNT(*) AS copies
+FROM customers
+GROUP BY email
+HAVING COUNT(*) > 1;
+```
+This lists every email that appears more than once, so you can investigate before you count customers. It's one of the most common SQL interview questions.
+--- warn: Clean in a SELECT, not in place
+Write cleaning steps as a `SELECT` (or a view or new table) rather than `UPDATE`-ing the original data. The raw data stays intact, every step is visible, and you can change your rules later. Only update the source data when it's agreed and documented.
+--- quiz
+`COALESCE(NULL, NULL, 'x', 'y')` returns?
+* NULL || COALESCE skips NULLs.
+*+ 'x' || Right. It returns the first non-NULL value.
+* 'y' || 'x' comes first.
+* An error || It's valid.
+--- quiz
+Best way to avoid a divide-by-zero error in `revenue / visits`?
+* `revenue / visits + 0.0001` || That still crashes when visits is 0, and adding a fudge number changes real answers.
+*+ `revenue / NULLIF(visits, 0)` || Right. A 0 becomes NULL, and the result is NULL instead of an error.
+* `COALESCE(revenue / visits, 0)` || The division crashes before COALESCE gets a chance to run.
+* `WHERE visits = 0` || That keeps only the problem rows.
+--- real: Interview question
+Q: "How would you find and remove duplicate customer records?"
+First I'd define what a duplicate means: the same email, or the same name and postcode? Then I'd find them with `GROUP BY email HAVING COUNT(*) > 1`. To keep one record per email, I'd use `ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_at)` and keep the rows where the number is 1. Before deleting anything, I'd check whether the duplicates have orders linked to them, because those would need re-pointing to the kept record. And I'd tidy the text first (TRIM, LOWER), so 'Ana@x.com ' and 'ana@x.com' are recognised as the same.
+--- flash
+Q: What does COALESCE do?
+A: Returns the **first non-NULL** value in its list.
+Q: What does `NULLIF(a, b)` do?
+A: Returns **NULL if a = b**, otherwise a. It's used to avoid dividing by zero.
+Q: How do you remove leading and trailing spaces?
+A: `TRIM(col)`
+Q: How do you get the year from a date in PostgreSQL?
+A: `EXTRACT(YEAR FROM date_col)`
+Q: How do you find duplicate values in a column?
+A: `GROUP BY col HAVING COUNT(*) > 1`
+Q: Quick way to spot spelling variants in a column?
+A: `SELECT DISTINCT col ORDER BY col`
+
+=== sql-12 | CASE, subqueries and CTEs | 9
+--- why: Business logic inside your query [beyond]
+The course touched on these only briefly, but they come up in almost every SQL interview and in daily work: labelling customers as "high/medium/low value", comparing each customer to the average, or breaking a complex question into readable steps.
+--- ex: CASE WHEN: IF logic in SQL
+```sql
+SELECT order_id, amount,
+       CASE
+           WHEN amount >= 50 THEN 'Large'
+           WHEN amount >= 25 THEN 'Medium'
+           ELSE 'Small'
+       END AS order_size
+FROM orders;
+```
+| order_id | amount | order_size |
+|---|---|---|
+| 101 | 25.00 | Medium |
+| 103 | 15.00 | Small |
+| 104 | 60.00 | Large |
+
+The conditions are checked **in order**, and the first one that's true wins. Without an `ELSE`, anything that doesn't match gets NULL.
+--- ex: CASE inside an aggregate
+Count several categories in one query, which is the SQL version of COUNTIFS:
+```sql
+SELECT COUNT(*)                                        AS orders,
+       SUM(CASE WHEN amount >= 50 THEN 1 ELSE 0 END)   AS large_orders,
+       SUM(CASE WHEN amount <  25 THEN 1 ELSE 0 END)   AS small_orders
+FROM orders;          -- 8, 2, 2
+```
+This pattern is how you build KPI tables, for example conversion counts by month.
+--- learn: Subqueries
+A **subquery** is a query inside another query, in brackets:
+```sql
+SELECT order_id, amount
+FROM orders
+WHERE amount > (SELECT AVG(amount) FROM orders);   -- above the 34.38 average
+```
+The inner query runs first, and its result is used by the outer query. Subqueries can sit in `WHERE`, `FROM` or `SELECT`.
+--- ex: CTEs: name your steps
+A **CTE** (Common Table Expression) creates a named, temporary result using `WITH`:
+```sql
+WITH customer_totals AS (
+    SELECT customer_id, SUM(amount) AS total
+    FROM orders
+    GROUP BY customer_id
+)
+SELECT customer_id, total
+FROM customer_totals
+WHERE total > (SELECT AVG(total) FROM customer_totals);
+```
+| customer_id | total |
+|---|---|
+| 3 | 115.00 |
+| 1 | 65.00 |
+
+This finds customers who spent more than the average customer (£55). CTEs read **top to bottom like a recipe**, which makes them much easier to check and explain than nested subqueries.
+--- warn: Average of what?
+"Average order" is 275 ÷ 8 orders = **£34.38**. "Average customer spend" is 275 ÷ 5 customers = **£55**. They're different questions. Always ask what one row represents before averaging. The CTE above deliberately averages customer totals, not individual orders.
+--- quiz
+An order of exactly 50.00 goes through `CASE WHEN amount >= 25 THEN 'Medium' WHEN amount >= 50 THEN 'Large' END`. What label does it get?
+*+ Medium || Right. The first true condition wins, and >= 25 is checked first. Put the biggest threshold first.
+* Large || Large is never reached for 50, because the first condition already matched.
+* NULL || A condition did match.
+* Both || CASE returns exactly one value.
+--- quiz
+Why use a CTE instead of a nested subquery?
+* CTEs are always faster || Performance is usually similar.
+*+ They're easier to read, test and reuse, because each step has a name || Right. That's the main reason analysts use them.
+* Subqueries aren't allowed in PostgreSQL || They are allowed.
+* CTEs save the data permanently || A CTE only exists for that one query.
+--- real: Interview question
+Q: "Find the second highest order amount."
+```sql
+SELECT MAX(amount)
+FROM orders
+WHERE amount < (SELECT MAX(amount) FROM orders);   -- 50.00
+```
+The subquery finds the highest value (60), and the outer query finds the highest value below it. For the Nth highest, I'd use `DENSE_RANK()` in a CTE and pick rank N. That also handles ties properly.
+--- flash
+Q: What is CASE WHEN used for?
+A: **IF/THEN logic** in a query, e.g. labelling rows into categories.
+Q: If several CASE conditions are true, which wins?
+A: The **first** one, in written order.
+Q: How do you count rows matching a condition inside SELECT?
+A: `SUM(CASE WHEN condition THEN 1 ELSE 0 END)`
+Q: What is a subquery?
+A: A **query inside another query**, in brackets. The inner one runs first.
+Q: What is a CTE?
+A: A named temporary result defined with **WITH name AS (…)**, used to break a query into readable steps.
+Q: How do you find the second highest value?
+A: `SELECT MAX(x) FROM t WHERE x < (SELECT MAX(x) FROM t)` or use DENSE_RANK.
+
+=== sql-13 | Window functions | 9
+--- why: The interview favourite [beyond]
+Running totals, ranking customers, "each customer's first order", month-on-month change… GROUP BY can't do any of these without losing the detail rows. **Window functions** can. They're the most common topic in mid-level SQL interviews, and the course didn't cover them.
+--- learn: GROUP BY vs window functions
+- `GROUP BY` **squashes** rows: one row per group.
+- A **window function** calculates across a group of rows but **keeps every row**.
+
+```sql
+SELECT order_id, customer_id, amount,
+       SUM(amount) OVER (PARTITION BY customer_id) AS customer_total
+FROM orders;
+```
+Every order row stays, and each one shows its customer's total alongside it. The `OVER (…)` is what makes it a window function.
+--- learn: Inside OVER()
+- `PARTITION BY` splits rows into groups, a bit like GROUP BY but without squashing them.
+- `ORDER BY` sets the order **within** each group. It's needed for rankings, running totals and LAG/LEAD.
+
+`OVER ()` with nothing inside means the whole table is one window.
+--- ex: Running totals and order numbers
+```sql
+SELECT order_id, customer_id, amount,
+       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS nth_order,
+       SUM(amount)  OVER (PARTITION BY customer_id ORDER BY order_date) AS running_total
+FROM orders
+WHERE customer_id IN (1, 3);
+```
+| order_id | customer_id | amount | nth_order | running_total |
+|---|---|---|---|---|
+| 101 | 1 | 25.00 | 1 | 25.00 |
+| 102 | 1 | 40.00 | 2 | 65.00 |
+| 104 | 3 | 60.00 | 1 | 60.00 |
+| 105 | 3 | 35.00 | 2 | 95.00 |
+| 106 | 3 | 20.00 | 3 | 115.00 |
+--- learn: ROW_NUMBER vs RANK vs DENSE_RANK
+Scores: 60, 50, 50, 40
+
+| score | ROW_NUMBER | RANK | DENSE_RANK |
+|---|---|---|---|
+| 60 | 1 | 1 | 1 |
+| 50 | 2 | 2 | 2 |
+| 50 | 3 | 2 | 2 |
+| 40 | 4 | 4 | 3 |
+
+- **ROW_NUMBER**: always unique, and ties are broken arbitrarily.
+- **RANK**: ties share a rank, then it **skips** numbers (1, 2, 2, 4), like a sports table.
+- **DENSE_RANK**: ties share a rank, **with no gaps** (1, 2, 2, 3).
+--- ex: Top N per group
+"Each customer's biggest order", one of the most common interview questions:
+```sql
+WITH ranked AS (
+    SELECT customer_id, order_id, amount,
+           ROW_NUMBER() OVER (PARTITION BY customer_id
+                              ORDER BY amount DESC) AS rn
+    FROM orders
+)
+SELECT customer_id, order_id, amount
+FROM ranked
+WHERE rn = 1;
+```
+You can't use a window function in `WHERE` directly, because it's calculated after WHERE runs. So you wrap it in a CTE and filter outside.
+--- ex: LAG and LEAD: compare with the previous row
+```sql
+SELECT order_id, order_date, amount,
+       LAG(amount) OVER (ORDER BY order_date)          AS prev_amount,
+       amount - LAG(amount) OVER (ORDER BY order_date) AS change
+FROM orders;
+```
+| order_id | amount | prev_amount | change |
+|---|---|---|---|
+| 101 | 25.00 | NULL | NULL |
+| 102 | 40.00 | 25.00 | 15.00 |
+| 103 | 15.00 | 40.00 | -25.00 |
+
+`LAG` looks at the row **before**, and `LEAD` looks at the row **after**. Use them on monthly totals to get month-on-month growth.
+--- quiz
+Scores 90, 85, 85, 70. What does RANK() give the 70?
+* 3 || That's DENSE_RANK (no gaps).
+*+ 4 || Right. RANK skips a number after a tie: 1, 2, 2, 4.
+* 2 || Only the tied 85s share rank 2.
+* 5 || There are only four rows.
+--- quiz
+What's the key difference between `SUM(x) OVER (PARTITION BY g)` and `SUM(x) … GROUP BY g`?
+*+ The window version keeps every row. GROUP BY returns one row per group || Right. Window functions add a calculation without squashing the detail.
+* They give different totals || The totals per group are the same.
+* Window functions can't sum || SUM is one of the most-used window functions.
+* GROUP BY is only for text || GROUP BY works with any type.
+--- quiz
+Why can't you write `WHERE ROW_NUMBER() OVER (…) = 1`?
+* ROW_NUMBER needs an argument || ROW_NUMBER() takes none.
+*+ Window functions are calculated after WHERE, so filter in an outer query or CTE || Right. Wrap it in a CTE, then use `WHERE rn = 1`.
+* It's only allowed in HAVING || HAVING runs before window functions too.
+* PostgreSQL doesn't support it || It's supported. It just has to go in the right place.
+--- real: Interview question
+Q: "Calculate month-on-month revenue growth."
+```sql
+WITH monthly AS (
+    SELECT DATE_TRUNC('month', order_date) AS month,
+           SUM(amount) AS revenue
+    FROM orders
+    GROUP BY 1
+)
+SELECT month, revenue,
+       LAG(revenue) OVER (ORDER BY month) AS prev,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+             / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 1) AS growth_pct
+FROM monthly
+ORDER BY month;
+```
+First a CTE adds up revenue per month, then `LAG` brings in the previous month. `100.0` avoids integer division, and `NULLIF` avoids dividing by zero. The first month's growth is NULL because there's nothing to compare it to, which is correct.
+--- flash
+Q: What makes a function a window function?
+A: The **OVER (…)** clause. It calculates across rows while **keeping every row**.
+Q: What does PARTITION BY do?
+A: Splits rows into **groups for the window** without collapsing them.
+Q: ROW_NUMBER vs RANK vs DENSE_RANK on ties?
+A: ROW_NUMBER: 1,2,3,4. RANK: 1,2,2,4. DENSE_RANK: 1,2,2,3.
+Q: How do you get a running total?
+A: `SUM(x) OVER (ORDER BY date)` (add PARTITION BY for per-group running totals)
+Q: What do LAG and LEAD do?
+A: LAG gets the value from the **previous** row. LEAD gets it from the **next** row.
+Q: How do you get the top row per group?
+A: ROW_NUMBER() OVER (PARTITION BY g ORDER BY x DESC) in a CTE, then **WHERE rn = 1**.
+
+=== sql-14 | Writing SQL like a pro | 6
+--- why: Readable SQL is trusted SQL
+Your queries will be read by teammates, reviewers and future you. The course's peer review focused on this for a reason: clear, well-formatted SQL gets fewer errors, faster reviews, and more trust in your numbers. In a live interview, talking through a clean query is also half the mark.
+--- ex: A query that's easy to review
+```sql
+-- Monthly revenue from London customers, 2024
+SELECT DATE_TRUNC('month', o.order_date) AS month,
+       COUNT(DISTINCT o.customer_id)     AS customers,
+       SUM(o.amount)                     AS revenue
+FROM orders AS o
+JOIN customers AS c
+    ON c.customer_id = o.customer_id
+WHERE c.city = 'London'
+  AND o.order_date >= '2024-01-01'
+  AND o.order_date <  '2025-01-01'
+GROUP BY 1
+ORDER BY 1;
+```
+- A **comment** at the top says what the query answers.
+- **One clause per line**, with keywords in CAPITALS.
+- **Clear aliases** for the tables and the results.
+- `GROUP BY 1` means "group by the first SELECT column". It's a handy shortcut, but write the column name out when it helps clarity.
+--- learn: Best-practice checklist
+- Name things in **lower_snake_case**, with no spaces or capitals.
+- **List the columns** you need, not `SELECT *`.
+- **Filter early** with WHERE, so less data flows through joins and groups.
+- **Prefix columns** with table aliases whenever there's a join.
+- Use **CTEs** for multi-step logic, rather than deeply nested subqueries.
+- **Comment the why**, not the what: `-- exclude test accounts`.
+- **Sense-check the results**: row counts, totals against a known figure, NULLs.
+--- learn: Making queries faster [beyond]
+- **Indexes** work like a book's index: they let the database find rows without reading the whole table. Columns that are often filtered or joined on (IDs, dates) are good candidates. Engineers usually add them, but you should know what they are.
+- `EXPLAIN` shows the plan the database will use to run your query. The course used it to inspect joins.
+- Wrapping a filtered column in a function, e.g. `WHERE EXTRACT(YEAR FROM order_date) = 2024`, can stop an index being used. A date range is often faster.
+--- learn: How to tackle a live SQL question
+1. **Clarify**: what does one row of the answer represent? Should ties, NULLs or cancelled orders be included?
+2. **Look at the tables and keys**: sketch the join path.
+3. **Build in steps**: get the joins right, then filters, then grouping. Run each step if you can.
+4. **Talk while you type**: interviewers are judging your reasoning as well as the syntax.
+5. **Check the result**: does the row count make sense? Spot-check one value by hand.
+--- quiz
+Which habit most improves how readable a multi-step query is?
+* Writing everything on one line || That's very hard to review.
+*+ Breaking it into named CTEs, with a comment on each step || Right. Each step can then be read, tested and explained on its own.
+* Using SELECT * everywhere || That hides which columns matter, and it's slower.
+* Avoiding aliases || Without aliases, joins become long and confusing.
+--- quiz
+In an interview you're asked "revenue per customer". What should you do FIRST?
+* Start typing straight away || You risk solving the wrong problem.
+*+ Clarify the definition: which orders count, which period, whether to include customers with £0 || Right. Clarifying shows business sense and avoids rework.
+* Ask for the answer || Clarifying the requirements is fine, but you shouldn't ask for the result itself.
+* Write a CROSS JOIN || There's no reason for a cross join here.
+--- real: On the job
+Q: A stakeholder says your dashboard's revenue doesn't match finance's report. How do you investigate?
+I'd first agree the **definitions**: gross or net of refunds, order date or payment date, whether VAT is included, which time zone. Then I'd reconcile **one small slice**, for example one day, row by row against finance's source. Common causes are join fan-out duplicating rows, missing a filter on test or cancelled orders, timestamp cut-offs, and currency conversions. Once I'd found the gap, I'd document the agreed definition in the query comments so the two reports stay consistent.
+--- flash
+Q: Name four SQL best practices.
+A: List columns (not SELECT *), filter early, use clear aliases and CTEs, comment the why. (Also: lower_snake_case names, sense-check results.)
+Q: What is an index?
+A: A lookup structure that helps the database **find rows quickly** without scanning the whole table.
+Q: What does EXPLAIN do?
+A: Shows the **plan** the database will use to run a query.
+Q: First step when answering a live SQL question?
+A: **Clarify the requirements**: what one row means, which filters apply, how to treat NULLs and ties.
+Q: What does `GROUP BY 1` mean?
+A: Group by the **first column in the SELECT list**.

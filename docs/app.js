@@ -21,6 +21,7 @@ let done = store.get('done', {});       // lessonId -> true
 let srs = store.get('srs', {});         // cardId -> {box, due}
 let xpDay = store.get('xpDay', {});     // day number -> XP earned that day
 let last = store.get('last', null);     // where to continue {tid, li, ci}
+let userName = store.get('name', '');   // the learner's first name, asked on first launch
 const xpTotal = () => Object.values(xpDay).reduce((a, b) => a + b, 0);
 const level = () => Math.floor(xpTotal() / 100) + 1;
 
@@ -101,12 +102,13 @@ const inline = (s) => esc(s)
   .replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>');
 // split "code   # comment" so the comment can drop onto its own line on phones
 function codeLine(line) {
-  const m = line.match(/^(.*?\S)(\s{2,}#\s.*)$/);
+  // trailing comment: Python "  # ..." or SQL "  -- ..."
+  const m = line.match(/^(.*?\S)(\s{2,}(?:#|--)\s.*)$/);
   if (m) {
     const [, code, rest] = m, gap = rest.match(/^\s*/)[0];
     return `<span class="ln">${esc(code)}<span class="gap">${gap}</span><span class="cm">${esc(rest.trim())}</span></span>`;
   }
-  if (/^\s*#/.test(line)) return `<span class="ln"><span class="cm">${esc(line)}</span></span>`;
+  if (/^\s*(#|--)/.test(line)) return `<span class="ln"><span class="cm">${esc(line)}</span></span>`;
   return `<span class="ln">${esc(line) || ' '}</span>`;
 }
 function md(src) {
@@ -114,9 +116,10 @@ function md(src) {
   while (i < lines.length) {
     const l = lines[i];
     if (l.startsWith('```')) {
+      const lang = { sql: 'SQL', python: 'Python', r: 'R' }[l.slice(3).trim().toLowerCase()] || 'Code';
       const buf = []; i++;
       while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
-      i++; html += `<div class="codebox" data-raw="${encodeURIComponent(buf.join('\n'))}"><div class="codebar"><span>Code</span><button class="copy" type="button">Copy</button></div><pre><code>${buf.map(codeLine).join('')}</code></pre></div>`; continue;
+      i++; html += `<div class="codebox" data-raw="${encodeURIComponent(buf.join('\n'))}"><div class="codebar"><span>${lang}</span><button class="copy" type="button">Copy</button></div><pre><code>${buf.map(codeLine).join('')}</code></pre></div>`; continue;
     }
     if (l.startsWith('|')) {
       const rows = [];
@@ -202,16 +205,48 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- QUICK LEARN ----------
 function ring(value, max, label, small) {
-  const r = 36, c = 2 * Math.PI * r, p = Math.min(value / max, 1);
-  return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/>
-    <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--brand)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" style="transition:stroke-dashoffset .8s"/></svg>
-    <b>${label}<small>${small}</small></b></div>`;
+  const r = 37, c = 2 * Math.PI * r, p = Math.min(value / max, 1);
+  return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/>
+    <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--brand)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" style="transition:stroke-dashoffset .8s"/></svg>
+    <div class="lbl"><b>${label}</b><small>${small}</small></div></div>`;
+}
+// "Good evening, Bosola" plus a line that changes with what they've done today
+function greeting(xpToday, dueN) {
+  const hr = new Date().getHours();
+  const part = hr < 5 ? 'Up late' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const lines = xpToday >= GOAL ? ['You smashed today\'s goal. Brilliant work.', 'Goal done! Anything extra is a bonus.']
+    : xpToday ? ['Nice start today. Keep the momentum going.', 'You\'re on your way. A few more cards to hit your goal.']
+    : dueN ? [`${dueN} flashcards are ready for you.`, 'A quick review keeps it all fresh.']
+    : ['Ready for a quick lesson?', 'Five minutes today adds up.'];
+  const line = lines[new Date().getDate() % lines.length];
+  return `<div class="hello"><h2>${part}, ${esc(userName)} 👋</h2><p>${line}</p></div>`;
+}
+function welcome(editing) {
+  $('.tabs').style.display = editing ? '' : 'none';
+  screen(editing ? 'Your name' : 'home', `<div class="welcome">
+    <img class="logo-big" src="icon.svg" alt="">
+    <h2>${editing ? 'Change your name' : 'Welcome to DataryIQ'}</h2>
+    <p class="sub">${editing ? 'This is how the app greets you.' : 'Learn and revise data analytics in short, swipeable lessons. First, what should we call you?'}</p>
+    <input class="field" id="nm" maxlength="30" autocomplete="given-name" placeholder="Your first name" value="${esc(userName)}">
+    <div class="err" id="er"></div>
+    <button class="btn primary wide" id="sv">${editing ? 'Save' : 'Let\'s go'}</button></div>`, editing ? progressScreen : null);
+  const nm = $('#nm');
+  nm.oninput = () => { $('#er').textContent = ''; };
+  nm.onkeydown = (e) => { if (e.key === 'Enter') $('#sv').click(); };
+  $('#sv').onclick = () => {
+    const v = nm.value.trim().replace(/\s+/g, ' ');
+    if (!v) { $('#er').textContent = 'Enter your name to continue'; nm.focus(); return; }
+    userName = v.charAt(0).toUpperCase() + v.slice(1); store.set('name', userName);
+    $('.tabs').style.display = '';
+    if (editing) progressScreen(); else { confetti(); tab('learn'); }
+  };
+  if (!editing) setTimeout(() => nm.focus(), 300);
 }
 function topicProgress(t) { const ls = DATA[t.id].lessons; return [ls.filter((l) => done[l.id]).length, ls.length]; }
 function home() {
   const t = xpDay[today()] || 0, dueN = deck('').filter(isDue).length;
   const lt = last && DATA[last.tid] && DATA[last.tid].lessons[last.li];
-  let h = `<div class="hero">${ring(t, GOAL, `${Math.min(t, GOAL)}/${GOAL}`, 'XP today')}
+  let h = greeting(t, dueN) + `<div class="hero">${ring(t, GOAL, `${Math.min(t, GOAL)}/${GOAL}`, 'XP today')}
     <div><div class="t">${t >= GOAL ? 'Daily goal done!' : t ? 'Keep going' : 'Ready to learn?'}</div>
     <div class="d">Level ${level()} · ${100 - (xpTotal() % 100)} XP to level ${level() + 1}${dueN ? ` · ${dueN} flashcards waiting` : ''}</div></div></div>`;
   if (lt) h += `<button class="btn primary wide" id="cont" style="margin-bottom:18px">Continue: ${esc(lt.title)} &rarr;</button>`;
@@ -409,7 +444,7 @@ function progressScreen() {
     const d = today() - 6 + k, date = new Date(d * DAY);
     return `<div>${names[date.getUTCDay()]}<i class="${xpDay[d] ? 'on' : ''}" title="${xpDay[d] || 0} XP"></i></div>`;
   }).join('');
-  let h = `<div class="hero">${ring(xpTotal() % 100, 100, 'Lv ' + level(), `${xpTotal() % 100}/100`)}
+  let h = `<div class="hero">${ring(xpTotal() % 100, 100, 'Lv ' + level(), `${xpTotal() % 100}/100 XP`)}
     <div><div class="t">${xpTotal()} XP in total</div><div class="d">${streak() ? `${streak()}-day streak. Keep it alive!` : 'Earn some XP today to start a streak.'}</div></div></div>
     <h2 style="font-size:18px">This week</h2><div class="week">${week}</div>
     <div class="stats"><div class="stat"><b>${lessons.filter((l) => done[l.id]).length}</b><span>Lessons done</span></div>
@@ -421,8 +456,10 @@ function progressScreen() {
       <div class="d">Lessons ${n}/${of}</div><div class="meter"><i style="width:${n / of * 100}%"></i></div>
       <div class="d" style="margin-top:8px">Flashcards well known ${known}/${d.length}</div><div class="meter"><i style="width:${known / d.length * 100}%;background:var(--ok)"></i></div></div>`;
   }
+  h += `<div class="tile namechip"><div><div class="d">Name</div><div class="t">${esc(userName)}</div></div><button class="btn" id="cn">Change</button></div>`;
   h += `<button class="link" id="reset">Reset all progress</button>`;
   screen('Progress', h);
+  $('#cn').onclick = () => welcome(true);
   $('#reset').onclick = () => {
     if ($('#reset').dataset.sure) {
       done = {}; srs = {}; xpDay = {}; last = null;
@@ -432,7 +469,7 @@ function progressScreen() {
 }
 
 // ---------- start ----------
-load().then(() => { hud(); tab('learn'); })
+load().then(() => { hud(); if (userName) tab('learn'); else welcome(false); })
   .catch(() => { view.innerHTML = '<p class="center">Could not load the lessons. Open the app from its web address rather than as a file.</p>'; });
 try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
 }

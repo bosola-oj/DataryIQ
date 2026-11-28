@@ -42,13 +42,19 @@ def parse(text):
         lessons.append(lesson)
     return lessons
 
-topic = {'id': 'pandas', 'name': 'Pandas Essentials', 'icon': 'table',
-         'blurb': 'Load, inspect, select, clean and summarise tables of data with Python.',
-         'source': 'LSE DA_201 · Module 2', 'lessons': []}
-for f in sorted(glob.glob('content/pandas_part*.txt')):
-    topic['lessons'] += parse(open(f).read())
+# One entry per finished topic: which lesson files feed which app data file.
+TOPICS = {
+    'pandas': dict(name='Pandas Essentials', blurb='Load, inspect, select, clean and summarise tables of data with Python.',
+                   files='content/pandas_part*.txt'),
+    'sql': dict(name='SQL & Databases', blurb='Query, filter, group and join data in relational databases, from first SELECT to window functions.',
+                files='content/sql_part*.txt'),
+}
 
-json.dump(topic, open('docs/data/pandas.json', 'w'), indent=1, ensure_ascii=False)
-n = lambda t: sum(1 for l in topic['lessons'] for c in l['cards'] if c['t'] == t)
-print(len(topic['lessons']), 'lessons |', sum(len(l['cards']) for l in topic['lessons']), 'cards |',
-      sum(len(l['flash']) for l in topic['lessons']), 'flashcards |', n('quiz'), 'quizzes')
+for tid, cfg in TOPICS.items():
+    topic = {'id': tid, 'name': cfg['name'], 'blurb': cfg['blurb'], 'lessons': []}
+    for f in sorted(glob.glob(cfg['files'])):
+        topic['lessons'] += parse(open(f).read())
+    json.dump(topic, open(f'docs/data/{tid}.json', 'w'), indent=1, ensure_ascii=False)
+    n = lambda t: sum(1 for l in topic['lessons'] for c in l['cards'] if c['t'] == t)
+    print(f"{tid}: {len(topic['lessons'])} lessons | {sum(len(l['cards']) for l in topic['lessons'])} cards | "
+          f"{sum(len(l['flash']) for l in topic['lessons'])} flashcards | {n('quiz')} quizzes")
