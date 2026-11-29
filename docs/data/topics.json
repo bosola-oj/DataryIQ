@@ -80,7 +80,8 @@
   "id": "r",
   "name": "R Programming",
   "icon": "code",
-  "blurb": "Data exploration and visualisation with R and the tidyverse."
+  "blurb": "R from zero: vectors, data frames, dplyr, stringr and ggplot2, then statistics, regression and k-means in R.",
+  "file": "data/r.json"
  },
  {
   "id": "apis",

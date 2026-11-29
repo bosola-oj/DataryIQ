@@ -1,0 +1,341 @@
+=== r-07 | aggregate, apply and joins | 8
+--- why: Base R tools you'll meet
+Course notebooks, older code and Stack Overflow answers use base R's aggregate() and the apply family. Knowing them means you can read anyone's R code, not just tidyverse code.
+--- ex: aggregate()
+```r
+aggregate(revenue ~ store, data = sales, FUN = sum)
+#    store revenue
+# 1  Leeds  102.50
+# 2 London   80.91
+# 3   York   39.98
+
+# Built-in CO2 data (plants' CO2 uptake), used in the course:
+aggregate(uptake ~ Treatment, data = CO2, FUN = mean)
+# nonchilled 30.64, chilled 23.78
+aggregate(uptake ~ Type + Treatment, data = CO2, FUN = mean)   # two groups
+```
+The formula `value ~ group` reads "summarise value by group".
+--- learn: The apply family
+Apply a function across rows, columns or list items without writing a loop:
+- **apply(X, MARGIN, FUN)**: over a matrix or data frame. MARGIN **1 = rows**, **2 = columns**.
+- **lapply(X, FUN)**: over each item, returns a **list**.
+- **sapply(X, FUN)**: like lapply but **simplifies** to a vector where it can.
+```r
+nums <- sales[, c("units", "price", "revenue")]
+apply(nums, 2, mean)     # column means: units 3.25, price 10.50, revenue 27.92
+sapply(nums, max)        # units 6, price 20, revenue 45
+lapply(nums, min)        # the same idea, as a list
+```
+--- ex: Joins
+```r
+targets <- data.frame(store  = c("London", "Leeds", "Bath"),
+                      target = c(60, 50, 40))
+
+store_rev <- sales %>% group_by(store) %>% summarise(revenue = sum(revenue))
+left_join(store_rev, targets, by = "store")
+#   store  revenue target
+# 1 Leeds    102.5     50
+# 2 London    80.9     60
+# 3 York      40.0     NA     ← no target for York
+```
+dplyr also has `inner_join`, `right_join`, `full_join` and `anti_join` (rows with **no** match), the same as SQL joins. Base R uses `merge()`.
+--- ex: Missing values in a data frame
+```r
+colSums(is.na(sales))                      # NAs per column
+sales %>% filter(!is.na(price))            # drop rows where price is missing
+sales %>% mutate(price = ifelse(is.na(price), median(price, na.rm = TRUE), price))
+na.omit(sales)                             # drop any row with an NA
+```
+--- quiz
+In `apply(df, 2, mean)`, what does 2 mean?
+* Round to 2 decimals || It's the margin.
+*+ Apply the function to each column || Right. 1 = rows, 2 = columns.
+* Use the first 2 rows || No.
+* Run it twice || No.
+--- quiz
+Which join keeps every store in `store_rev`, adding targets where they exist?
+*+ left_join(store_rev, targets) || Right. York keeps its row with an NA target.
+* inner_join || That would drop York.
+* anti_join || That returns only non-matching rows.
+* right_join || That keeps every row in targets.
+--- flash
+Q: Base R group summary?
+A: `aggregate(value ~ group, data = df, FUN = sum)`
+Q: apply() margins?
+A: **1 = rows**, **2 = columns**
+Q: lapply vs sapply?
+A: **lapply** returns a **list**; **sapply** simplifies to a **vector**.
+Q: dplyr join keeping all left rows?
+A: `left_join(x, y, by = "key")`
+Q: Count NAs per column?
+A: `colSums(is.na(df))`
+
+=== r-08 | Text with stringr | 6
+--- why: Messy text columns
+Names with extra spaces, codes to split, inconsistent capitals: text cleaning comes up constantly. The **stringr** package (part of the tidyverse) gives consistent functions that all start with `str_`.
+--- ex: The essentials
+```r
+library(stringr)
+
+str_trim("  Bennie's Books, London  ")   # "Bennie's Books, London"
+str_length("Bennie's Books, London")     # 22
+str_to_upper("fiction")                  # "FICTION" (also str_to_lower, str_to_title)
+str_sub("Non-fiction", 1, 3)             # "Non"
+str_c("Order", 101, sep = "_")           # "Order_101"
+str_split("Leeds-North", "-")[[1]]       # "Leeds" "North"
+str_replace_all("01-02-2026", "-", "/")  # "01/02/2026"
+str_trunc("A very long product name", 12)  # "A very lo..."
+```
+--- warn: Matching is case-sensitive
+```r
+str_detect(c("Fiction", "Non-fiction", "Children"), "fiction")
+# FALSE  TRUE  FALSE
+```
+"Fiction" doesn't match "fiction". Standardise first, `str_detect(str_to_lower(x), "fiction")`, or use `regex("fiction", ignore_case = TRUE)`.
+--- ex: Inside a pipeline
+```r
+sales %>%
+  mutate(store = str_to_upper(str_trim(store)),
+         is_fiction = str_detect(category, "^Fiction$"))   # ^ $ = exact match
+```
+--- quiz
+What does `str_sub("Non-fiction", 1, 3)` return?
+*+ "Non" || Right. Characters 1 to 3.
+* "No" || That's 1 to 2.
+* "fic" || That's later in the string.
+* "Non-" || That's 1 to 4.
+--- flash
+Q: Remove leading/trailing spaces?
+A: `str_trim()`
+Q: Join strings?
+A: `str_c(..., sep = "")` (base R: `paste()`)
+Q: Does a string contain a pattern?
+A: `str_detect(x, "pattern")`
+Q: Split a string?
+A: `str_split(x, "-")`
+Q: Is str_detect case-sensitive?
+A: **Yes**. Lowercase first or use `ignore_case = TRUE`.
+
+=== r-09 | ggplot2: the grammar of graphics | 9
+--- why: R's best-loved feature
+ggplot2 builds charts in **layers**, like a sentence with a grammar. Once you know the pattern, every chart type follows the same structure, and the results look professional with very little effort.
+--- learn: The template
+```r
+ggplot(data = <DATA>, aes(x = <X>, y = <Y>, colour = <GROUP>)) +
+  geom_<TYPE>() +
+  labs(...) +
+  theme_<STYLE>()
+```
+- **data**: the data frame.
+- **aes()** (aesthetics): which columns map to x, y, colour, fill, size, shape.
+- **geom_**: the type of mark: `geom_point`, `geom_bar`, `geom_line`, `geom_histogram`, `geom_boxplot`.
+- **+** adds layers. It must go at the **end** of a line, not the start of the next.
+--- ex: A scatter with a trend line
+```r
+library(ggplot2)
+
+ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = FALSE, colour = "grey40") +
+  labs(title = "Heavier cars use more fuel",
+       x = "Weight (1,000 lbs)", y = "Miles per gallon",
+       colour = "Cylinders") +
+  theme_minimal()
+```
+`mtcars` is a built-in data set of 32 cars. `factor(cyl)` treats cylinders as categories so each gets its own colour. `geom_smooth(method = "lm")` adds a regression line.
+--- learn: Inside vs outside aes()
+- **Inside** `aes()`: the colour **depends on a column**: `aes(colour = store)`.
+- **Outside**: a **fixed** colour for everything: `geom_point(colour = "purple")`.
+
+Putting a fixed colour inside aes, like `aes(colour = "purple")`, creates a legend called "purple" with the default colour, a classic beginner bug.
+--- learn: Other layers
+- **Facets**: small multiples. `facet_wrap(~ drv)` makes one panel per value.
+- **Scales**: control axes and colours: `scale_y_continuous(labels = scales::comma)`, `scale_fill_brewer(palette = "Set2")`.
+- **Stats**: summaries drawn for you (geom_bar counts rows; `stat_summary` for means).
+- **Coordinates**: `coord_flip()` swaps axes (horizontal bars).
+- **Themes**: `theme_minimal()`, `theme_classic()`, or `theme(...)` to adjust details.
+- **Save**: `ggsave("chart.png", width = 6, height = 4, dpi = 300)`.
+--- quiz
+Why does `ggplot(df, aes(x, y))` + newline + `+ geom_point()` fail?
+*+ The + must be at the end of the previous line, not the start of the next || Right. R thinks the first line is complete.
+* geom_point needs arguments || It doesn't.
+* aes needs a colour || Not required.
+* ggplot can't span lines || It can, with + at line ends.
+--- quiz
+You want every point purple. Which is correct?
+* `aes(colour = "purple")` || That maps a constant inside aes, creating an odd legend.
+*+ `geom_point(colour = "purple")` || Right. Fixed settings go outside aes.
+* `theme(purple)` || Not valid.
+* `colour = purple` without quotes || purple would be treated as a column name.
+--- flash
+Q: The ggplot2 template?
+A: `ggplot(data, aes(x, y)) + geom_...() + labs() + theme_...()`
+Q: What does aes() do?
+A: **Maps columns** to visual properties (x, y, colour, size…).
+Q: Where does the + go?
+A: At the **end** of a line.
+Q: One panel per category?
+A: `facet_wrap(~ variable)`
+Q: Add a regression line?
+A: `geom_smooth(method = "lm")`
+Q: Save a ggplot?
+A: `ggsave("file.png", width, height, dpi)`
+
+=== r-10 | Choosing charts in ggplot2 | 7
+--- why: Right geom, right question
+The chart rules are the same as in Python and Tableau. This lesson maps them to ggplot2 geoms, using the built-in `mpg` data set (234 cars; `drv` = 4-wheel, front or rear drive; `hwy` = highway miles per gallon).
+--- ex: One variable (univariate)
+```r
+ggplot(mpg, aes(x = class)) + geom_bar()          # categorical: counts
+ggplot(mpg, aes(x = hwy)) + geom_histogram(binwidth = 2)   # numeric: distribution
+ggplot(mpg, aes(x = hwy)) + geom_density()        # smooth distribution
+```
+`geom_bar` counts rows for you. If you already have the totals, use `geom_col(aes(y = total))`.
+--- ex: Two variables (bivariate)
+```r
+ggplot(mpg, aes(x = drv, y = hwy)) + geom_boxplot()     # category vs number
+ggplot(mpg, aes(x = displ, y = hwy)) + geom_point()     # number vs number
+ggplot(mpg, aes(x = class, fill = drv)) + geom_bar(position = "dodge")   # two categories
+ggplot(economics, aes(x = date, y = unemploy)) + geom_line()   # over time
+```
+The boxplot shows front-wheel drive cars average **28.2** mpg on the highway, against 21.0 for rear and 19.2 for 4-wheel drive.
+--- ex: Three or more (multivariate)
+```r
+ggplot(mpg, aes(x = displ, y = hwy, colour = drv, size = cyl)) +
+  geom_point(alpha = 0.6) +
+  facet_wrap(~ year)
+```
+Add variables with **colour**, **size**, **shape** or **facets**, but don't overload one chart. Two extra variables is usually the limit.
+--- learn: qplot() [beyond]
+Older course material uses `qplot()` ("quick plot") for one-line charts: `qplot(hwy, data = mpg)`. It's **deprecated** in recent ggplot2 versions, so learn the full `ggplot()` syntax.
+--- quiz
+Best geom for comparing the distribution of a number across groups?
+*+ geom_boxplot || Right. One box per group.
+* geom_line || Lines show change over an ordered x.
+* geom_bar || That counts categories.
+* geom_point alone || Points overlap a lot for groups.
+--- quiz
+geom_bar vs geom_col?
+* They're identical || They differ in where heights come from.
+*+ geom_bar counts rows; geom_col uses a y value you supply || Right.
+* geom_col counts rows || The other way round.
+* geom_bar is horizontal || Either can be flipped.
+--- flash
+Q: Histogram in ggplot2?
+A: `geom_histogram(binwidth = ...)`
+Q: Bar chart from counts vs pre-calculated totals?
+A: `geom_bar()` counts. `geom_col()` uses your y values.
+Q: Category vs number chart?
+A: `geom_boxplot()` (or geom_col of means)
+Q: Side-by-side bars for two categories?
+A: `geom_bar(position = "dodge")` with `fill = second_category`
+Q: Ways to add a third variable?
+A: **colour, size, shape, facets**
+
+=== r-11 | Statistics in R | 8
+--- why: R was built for this
+Descriptive stats, correlation and hypothesis tests are each one line in R. The course used them to check data before modelling and to support business recommendations.
+--- ex: Descriptive statistics
+```r
+summary(mtcars$mpg)
+#  Min. 1st Qu. Median  Mean 3rd Qu.  Max.
+# 10.40  15.43  19.20  20.09  22.80  33.90
+sd(mtcars$mpg)              # 6.03  standard deviation
+var(mtcars$mpg)             # 36.32 variance
+quantile(mtcars$mpg, 0.9)   # 30.09 the 90th percentile
+```
+The mean (20.09) is a little above the median (19.20): a slight **right skew**. The `moments` package gives `skewness()` and `kurtosis()` for exact measures.
+--- ex: Correlation
+```r
+cor(mtcars$mpg, mtcars$wt)                  # -0.868
+round(cor(mtcars[, c("mpg", "wt", "hp")]), 2)   # correlation matrix
+```
+−0.87 is a **strong negative** relationship: heavier cars do fewer miles per gallon. Weight and horsepower are also correlated (0.66), which is worth remembering for multicollinearity.
+--- ex: Checking normality
+```r
+shapiro.test(mtcars$mpg)    # W = 0.948, p-value = 0.1229
+qqnorm(mtcars$mpg); qqline(mtcars$mpg)   # points near the line = roughly normal
+```
+The **Shapiro-Wilk** test's null hypothesis is that the data **is normal**. p = 0.12 > 0.05, so there's no evidence against normality. With large samples it flags tiny departures, so look at the Q-Q plot too.
+--- ex: Comparing two groups
+```r
+t.test(mpg ~ am, data = mtcars)    # am: 0 = automatic, 1 = manual
+# means: automatic 17.1, manual 24.4; p-value = 0.0014
+```
+p < 0.05, so manual cars' higher average mpg is unlikely to be chance. (But manual cars here are also lighter, so weight may explain it.) With a known population standard deviation and a large sample, a **z-test** is used instead; the logic is the same.
+--- quiz
+Shapiro-Wilk gives p = 0.003. What do you conclude?
+* The data is normal || A small p-value is evidence against normality.
+*+ Evidence that the data is not normally distributed || Right.
+* The test failed || It worked.
+* The mean is 0.003 || p-values aren't means.
+--- quiz
+`cor(x, y)` = −0.87 means…
+*+ A strong negative relationship || Right.
+* A weak relationship || 0.87 is strong.
+* x causes y to fall || Correlation isn't causation.
+* 87% of y is explained || That would be R² (0.75 here).
+--- flash
+Q: Five-number summary plus mean in R?
+A: `summary(x)`
+Q: Standard deviation in R?
+A: `sd(x)`
+Q: Correlation in R?
+A: `cor(x, y)` (or a matrix: `cor(df)`)
+Q: Test for normality?
+A: `shapiro.test(x)`; the null hypothesis is that the data **is normal**.
+Q: Compare two group means?
+A: `t.test(value ~ group, data = df)`
+Q: Visual normality check?
+A: **Q-Q plot**: `qqnorm(x); qqline(x)`
+
+=== r-12 | Regression and clustering in R | 9
+--- why: Models in one line
+R's `lm()` gives you a full regression summary with significance stars, and `kmeans()` clusters in one call. The concepts are exactly what you learned in the Regression and Clustering topics; this is how they look in R.
+--- ex: Simple linear regression
+```r
+model <- lm(mpg ~ wt, data = mtcars)   # mpg explained by weight
+summary(model)
+#             Estimate Std. Error t value Pr(>|t|)
+# (Intercept)  37.2851     1.8776  19.858  < 2e-16 ***
+# wt           -5.3445     0.5591  -9.559 1.29e-10 ***
+# Multiple R-squared: 0.7528, Adjusted R-squared: 0.7446
+```
+Each extra 1,000 lbs of weight goes with about **5.3 fewer mpg**. Weight explains **75%** of the variation. The stars show significance (*** means p < 0.001).
+--- ex: Predict and add predictors
+```r
+predict(model, data.frame(wt = 3))     # 21.25 mpg for a 3,000 lb car
+
+model2 <- lm(mpg ~ wt + hp, data = mtcars)
+coef(model2)            # intercept 37.23, wt -3.88, hp -0.032
+summary(model2)$adj.r.squared   # 0.815 (up from 0.745)
+plot(model2)            # residual diagnostic plots
+```
+Adding horsepower raises adjusted R² from 0.745 to 0.815. The weight effect shrinks (−5.34 → −3.88) once horsepower is held constant.
+--- ex: k-means in R
+```r
+set.seed(42)                                # reproducible starts
+X <- scale(iris[, c("Petal.Length", "Petal.Width")])   # standardise
+km <- kmeans(X, centers = 3, nstart = 25)   # 25 random starts
+km$size                                     # 50 48 52
+table(km$cluster, iris$Species)             # compare clusters with species
+```
+Using petal sizes alone, k-means finds the 3 iris species almost perfectly: setosa exactly, and only 6 of 100 versicolor/virginica flowers mixed up. Use `km$tot.withinss` across k values for an elbow plot.
+--- learn: Time series [beyond]
+R is strong for forecasting. Convert dates with `as.Date()` (or lubridate's `ymd()`), create a time series with `ts(sales, frequency = 12, start = c(2024, 1))`, split it with `decompose()` into trend, seasonality and noise, and forecast with ARIMA models (`arima()`, or `auto.arima()` from the forecast package). Remember to test on the **latest** periods, not a random split.
+--- real: Interview question
+Q: "Which do you prefer, R or Python?"
+Answer honestly and practically: "I've used both. Python is my main tool for data cleaning and machine learning with Pandas and scikit-learn, and I like R for statistical analysis and ggplot2 charts. The concepts are the same (filter, group, summarise, model), so I'm comfortable working in whichever the team uses." Then give one example of something you've done in each.
+--- flash
+Q: Linear regression in R?
+A: `lm(y ~ x, data = df)`, then `summary(model)`
+Q: Multiple regression formula in R?
+A: `lm(y ~ x1 + x2, data = df)`
+Q: Predict for new data?
+A: `predict(model, newdata)`
+Q: What do *** stars mean in R output?
+A: **p < 0.001** (** < 0.01, * < 0.05, . < 0.1)
+Q: k-means in R?
+A: `kmeans(scale(X), centers = k, nstart = 25)`
+Q: Make R results reproducible?
+A: `set.seed(42)`

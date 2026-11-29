@@ -1,0 +1,356 @@
+=== r-01 | Meet R and RStudio | 6
+--- why: The statistician's language
+R was built by statisticians for data analysis. It's strong at statistics, beautiful charts (ggplot2) and reproducible reports, and it's widely used in research, healthcare, pharma, finance and the public sector. Many analyst roles list "Python **or** R", and knowing both makes you more flexible.
+--- learn: R vs Python
+| | R | Python |
+|---|---|---|
+| Built for | Statistics and analysis | General programming |
+| Strengths | Stats, ggplot2, research | ML, automation, apps |
+| Data tables | data frames, tibbles | Pandas DataFrames |
+| Counting starts at | **1** | 0 |
+
+The ideas you've learned (filter, group, summarise, plot, model) are the same; only the syntax changes.
+--- learn: RStudio
+RStudio (now made by Posit) is the standard editor for R. Its four panes:
+- **Source** (top left): your **script** (.R file). Write code here and save it.
+- **Console** (bottom left): runs code and shows output. Good for quick tests.
+- **Environment** (top right): the objects (variables, data frames) you've created.
+- **Files / Plots / Packages / Help** (bottom right).
+
+Run the current line or selection with **Ctrl+Enter** (Cmd+Enter on Mac).
+--- learn: Good habits
+- Write code in a **script**, not just the console, so you can rerun it and others can follow it.
+- Add **comments** with `#`.
+- Use clear, consistent names: `sales_2026`, not `x2`. Snake_case is common.
+- Use **RStudio projects** so file paths stay tidy.
+- Get help with `?mean` or `help(mean)`.
+--- quiz
+Where should you write code you want to save and rerun?
+* The console || Console code isn't saved as a script.
+*+ A script in the Source pane || Right.
+* The Environment pane || That shows objects.
+* The Help pane || That's documentation.
+--- quiz
+In R, the first element of a vector is at position…
+* 0 || That's Python.
+*+ 1 || Right. R counts from 1.
+* −1 || Not in R.
+* It depends || It's always 1.
+--- flash
+Q: What is R best known for?
+A: **Statistics**, **data visualisation** (ggplot2) and research.
+Q: The four RStudio panes?
+A: **Source** (scripts), **Console**, **Environment**, **Files/Plots/Packages/Help**.
+Q: Run a line in RStudio?
+A: **Ctrl+Enter** (Cmd+Enter on Mac).
+Q: How do you get help on a function?
+A: `?function_name`, e.g. `?mean`
+Q: R index of the first element?
+A: **1**
+
+=== r-02 | Data types and operators | 7
+--- why: The building blocks
+Every value in R has a type, and the type decides what you can do with it. Most beginner errors ("non-numeric argument") come from a number stored as text.
+--- learn: Data types
+- **numeric (double)**: `3.5`, `10`
+- **integer**: whole numbers with an L: `5L`
+- **character**: text in quotes: `"London"`
+- **logical**: `TRUE` / `FALSE`
+- **factor**: categories with fixed levels (e.g. small/medium/large)
+- **NA**: a missing value
+--- ex: Assigning and checking
+```r
+price <- 12.99            # <- is R's assignment arrow
+store <- "Leeds"
+in_stock <- TRUE
+
+class(price)      # "numeric"
+class(5L)         # "integer"
+class(store)      # "character"
+typeof(price)     # "double": how it's stored
+length(store)     # 1
+```
+`<-` is the standard way to assign (Alt + − types it in RStudio). `=` also works, but `<-` is the convention.
+--- learn: Operators
+- **Arithmetic**: `+ - * /`, `^` (power), `%/%` (whole-number division), `%%` (remainder). `5 %/% 2` → 2, `5 %% 2` → 1.
+- **Relational**: `== != > < >= <=`
+- **Logical**: `&` (and), `|` (or), `!` (not)
+- **Assignment**: `<-` (also `->` and `=`)
+--- quiz
+What does `5 %% 2` return?
+* 2.5 || That's 5 / 2.
+* 2 || That's 5 %/% 2.
+*+ 1 || Right. %% gives the remainder.
+* 10 || That's 5 × 2.
+--- quiz
+What's the standard assignment operator in R?
+* `==` || That compares values.
+*+ `<-` || Right.
+* `:=` || Not standard R assignment.
+* `=>` || Not R.
+--- flash
+Q: R's assignment operator?
+A: `<-`
+Q: Five basic R data types?
+A: **numeric, integer, character, logical, factor** (plus NA for missing).
+Q: class() vs typeof()?
+A: **class()** = what kind of object. **typeof()** = how it's stored internally.
+Q: `%/%` and `%%`?
+A: **Whole-number division** and **remainder**.
+Q: R's "or" and "not" operators?
+A: `|` and `!`
+
+=== r-03 | Vectors | 8
+--- why: R's core structure
+In R, even a single number is a vector of length 1. Most R functions work on whole vectors at once, which is why R code is often short: no loops needed.
+--- ex: Create and index
+```r
+x <- c(10, 20, 30, 40)    # c() combines values into a vector
+
+x[2]          # 20 (positions start at 1)
+x[-1]         # 20 30 40 (minus = drop that position)
+x[x > 15]     # 20 30 40 (logical filter)
+x * 2         # 20 40 60 80 (applied to every element)
+mean(x)       # 25
+1:5           # 1 2 3 4 5
+```
+--- learn: Coercion
+A vector holds **one type**. Mix types and R **coerces** them to the most flexible one:
+```r
+c(1, "a", TRUE)     # "1" "a" "TRUE"  → all character
+c(1, TRUE, FALSE)   # 1 1 0           → all numeric
+as.numeric("3.5")   # 3.5
+as.numeric("abc")   # NA, with a warning
+```
+Check types after importing data: a single stray "n/a" makes a whole numeric column character.
+--- warn: NA spreads
+```r
+mean(c(1, NA, 3))                # NA
+mean(c(1, NA, 3), na.rm = TRUE)  # 2
+is.na(c(1, NA, 3))               # FALSE TRUE FALSE
+```
+Any calculation including NA returns NA unless you add `na.rm = TRUE`. That's similar to SQL nulls, but stricter.
+--- quiz
+`x <- c(5, 8, 2, 9)`. What's `x[x > 4]`?
+* 8 9 || 5 is also greater than 4.
+*+ 5 8 9 || Right. Logical indexing keeps the values where the condition is TRUE.
+* 1 2 4 || Those are positions; R returns the values.
+* TRUE TRUE FALSE TRUE || That's `x > 4` on its own.
+--- quiz
+`mean(c(4, NA, 8))` returns…
+* 6 || Not without na.rm = TRUE.
+*+ NA || Right. Missing values spread.
+* 4 || No.
+* An error || It returns NA.
+--- flash
+Q: Create a vector?
+A: `c(1, 2, 3)`
+Q: Drop the first element of x?
+A: `x[-1]`
+Q: What is coercion?
+A: R converting mixed values to **one type** (e.g. all character).
+Q: Ignore missing values in mean()?
+A: `mean(x, na.rm = TRUE)`
+Q: Check for missing values?
+A: `is.na(x)`
+Q: What does 1:5 make?
+A: The vector **1 2 3 4 5**
+
+=== r-04 | Data frames, lists and factors | 8
+--- why: Tables in R
+A **data frame** is R's table: rows are observations, columns are variables, and each column is a vector. It's what you'll use for nearly all analysis.
+--- ex: The practice data
+```r
+sales <- data.frame(
+  order_id = 1:8,
+  store    = c("London", "Leeds", "London", "York", "Leeds", "London", "York", "Leeds"),
+  category = c("Fiction", "Children", "Fiction", "Non-fiction",
+               "Fiction", "Children", "Fiction", "Non-fiction"),
+  units    = c(3, 5, 2, 1, 4, 6, 2, 3),
+  price    = c(8.99, 5.50, 12.00, 20.00, 7.50, 4.99, 9.99, 15.00)
+)
+```
+Eight orders from a bookshop chain, like the course's Bennie's Books. Used throughout this topic.
+--- ex: Explore a data frame
+```r
+head(sales)          # first 6 rows
+str(sales)           # structure: 8 obs. of 5 variables, with types
+dim(sales)           # 8 5
+names(sales)         # column names
+summary(sales$units) # min 1, median 3, mean 3.25, max 6
+table(sales$category)   # Children 2, Fiction 4, Non-fiction 2
+```
+`$` picks one column: `sales$units`.
+--- ex: Select rows and columns
+```r
+sales[1, ]                       # row 1, all columns
+sales[, "units"]                 # one column (as a vector)
+sales[sales$store == "London", c("order_id", "units")]
+#   order_id units
+# 1        1     3
+# 3        3     2
+# 6        6     6
+```
+`df[rows, columns]`: leave a side blank to mean "all". This is base R; dplyr (lesson 6) is easier to read.
+--- learn: Lists and factors
+- **List**: holds items of **different types and lengths**: `list(name = "Ana", scores = c(7, 9))`. Model results in R are lists.
+- **Factor**: a categorical variable with fixed **levels**. `factor(sales$category)` → levels Children, Fiction, Non-fiction. Factors control the order of categories in charts and are needed for some models. Set a custom order with `factor(x, levels = c("Low", "Medium", "High"))`.
+- **Matrix**: a 2D table where everything has the same type.
+--- quiz
+What does `str(sales)` show?
+*+ The structure: number of rows and columns, and each column's type || Right.
+* Only the first 6 rows || That's head().
+* Summary statistics || That's summary().
+* The column names only || That's names().
+--- quiz
+`sales[sales$units > 4, ]` returns…
+* Columns where units > 4 || The condition goes in the rows position.
+*+ All columns for rows where units > 4 || Right.
+* An error || It's valid base R.
+* Only the units column || The blank column position means all columns.
+--- flash
+Q: R's table structure?
+A: **Data frame** (columns are vectors).
+Q: Pick one column?
+A: `df$column`
+Q: Base R row/column selection pattern?
+A: `df[rows, columns]`
+Q: Quick overview of a data frame?
+A: `str(df)`, `summary(df)`, `head(df)`
+Q: What is a factor?
+A: A **categorical** variable with fixed **levels**.
+Q: What can a list hold?
+A: Items of **different types and lengths**.
+
+=== r-05 | Packages, tidy data and importing | 7
+--- why: R's superpower is its packages
+Base R does a lot, but packages add the tools analysts use daily: dplyr for wrangling, ggplot2 for charts, readr for importing. The **tidyverse** bundles them with a consistent style.
+--- ex: Install and load
+```r
+install.packages("tidyverse")   # once per computer (needs internet)
+library(tidyverse)              # every session
+```
+The tidyverse loads **ggplot2, dplyr, tidyr, readr, stringr, tibble, purrr, forcats** (and lubridate in recent versions). Other useful packages: **skimr** (quick summaries), **DataExplorer** (automatic EDA reports), **moments** (skewness), **lubridate** (dates).
+--- learn: Tidy data
+The tidyverse expects **tidy data**:
+1. Each **variable** is a column.
+2. Each **observation** is a row.
+3. Each **value** is a cell.
+
+A table with months as columns (Jan, Feb, Mar) isn't tidy. Reshape it with `pivot_longer()` (the same idea as Pandas `melt`).
+--- ex: Import and export
+```r
+getwd()                               # current working directory
+setwd("~/Documents/LSE")              # change it (projects avoid needing this)
+
+sales <- read.csv("sales.csv")        # base R
+sales <- read_csv("sales.csv")        # readr: faster, gives a tibble
+library(readxl)
+stock <- read_excel("stock.xlsx", sheet = "Q1")
+
+write.csv(sales, "sales_clean.csv", row.names = FALSE)   # save
+```
+`row.names = FALSE` stops R adding an extra unnamed column of row numbers.
+--- ex: Quick EDA reports [beyond]
+```r
+library(DataExplorer)
+create_report(sales)     # an HTML report: missing values, distributions, correlations
+library(skimr)
+skim(sales)              # a compact summary of every column
+```
+--- quiz
+How often do you run `install.packages()` vs `library()`?
+*+ install once; library every session || Right.
+* Both every session || Installing is only needed once.
+* library once; install every session || It's the other way round.
+* Neither is needed for the tidyverse || You need both.
+--- quiz
+A table has columns Store, Jan, Feb, Mar. Is it tidy?
+* Yes || Month is a variable spread across columns.
+*+ No: the months should be one "month" column, using pivot_longer() || Right.
+* Only if there are no NAs || Structure is the issue.
+* Yes, if it's a tibble || Format doesn't make it tidy.
+--- flash
+Q: Install vs load a package?
+A: `install.packages("x")` once. `library(x)` every session.
+Q: Three rules of tidy data?
+A: Each **variable** a column, each **observation** a row, each **value** a cell.
+Q: Wide to long in the tidyverse?
+A: `pivot_longer()`
+Q: Read a CSV with readr?
+A: `read_csv("file.csv")`
+Q: Save a CSV without row numbers?
+A: `write.csv(df, "file.csv", row.names = FALSE)`
+Q: Name four tidyverse packages.
+A: **ggplot2, dplyr, tidyr, readr** (also stringr, tibble, purrr, forcats).
+
+=== r-06 | Wrangling with dplyr | 9
+--- why: Readable data manipulation
+dplyr gives you a small set of verbs that read like sentences: filter the rows, select the columns, add a column, group, summarise. If you know SQL or Pandas, you already know the ideas.
+--- learn: The pipe
+`%>%` (or the built-in `|>` in R 4.1+) passes the result on the left into the function on the right. Read it as "**and then**":
+```r
+sales %>% filter(units >= 3) %>% select(order_id, store, units)
+```
+"Take sales, **then** keep rows with 3+ units, **then** keep three columns."
+--- ex: The core verbs
+```r
+library(dplyr)
+
+sales <- sales %>% mutate(revenue = units * price)   # add a column
+
+sales %>% filter(store == "Leeds", units > 2)  # rows (comma = AND)
+sales %>% select(order_id, store, revenue)     # columns
+sales %>% arrange(desc(revenue))               # sort, highest first
+sales %>% rename(qty = units)                  # rename a column
+sales %>% distinct(store)                      # unique values
+```
+Total revenue: `sum(sales$revenue)` = **£223.39**. The biggest order is order 8 (£45.00).
+--- ex: Group and summarise
+```r
+sales %>%
+  group_by(store) %>%
+  summarise(orders = n(),
+            revenue = sum(revenue),
+            avg_units = mean(units)) %>%
+  arrange(desc(revenue))
+#   store  orders revenue avg_units
+# 1 Leeds       3   102.5      4
+# 2 London      3    80.9      3.67
+# 3 York        2    40.0      1.5
+```
+Exactly like SQL's GROUP BY or Pandas' `groupby().agg()`. `n()` counts rows in each group.
+--- learn: Translation table
+| dplyr | SQL | Pandas |
+|---|---|---|
+| filter() | WHERE | df[cond] / query() |
+| select() | SELECT cols | df[[cols]] |
+| mutate() | calculated column | assign() / df['new'] = |
+| arrange() | ORDER BY | sort_values() |
+| group_by() + summarise() | GROUP BY | groupby().agg() |
+--- quiz
+Which verb adds a new column?
+* select() || That chooses columns.
+* filter() || That chooses rows.
+*+ mutate() || Right.
+* summarise() || That collapses groups into summary rows.
+--- quiz
+What does `%>%` do?
+*+ Passes the result on the left into the next function || Right. "And then".
+* Calculates a percentage || Not related.
+* Compares two values || That's ==.
+* Comments out code || That's #.
+--- real: Interview question
+Q: "In R, how would you find total revenue by store, highest first?"
+With dplyr: `sales %>% group_by(store) %>% summarise(revenue = sum(units * price)) %>% arrange(desc(revenue))`. group_by splits the data by store, summarise collapses each group into a total, and arrange sorts it. In base R, `aggregate(revenue ~ store, data = sales, FUN = sum)` gives the same totals.
+--- flash
+Q: The five main dplyr verbs?
+A: **filter, select, mutate, arrange, summarise** (with group_by).
+Q: What does the pipe mean?
+A: "**And then**": pass the result to the next function.
+Q: Count rows per group?
+A: `n()` inside summarise (or `count(df, col)`).
+Q: Sort descending?
+A: `arrange(desc(col))`
+Q: dplyr equivalent of SQL WHERE?
+A: `filter()`

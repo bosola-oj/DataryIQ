@@ -59,6 +59,7 @@ TOPICS = {
     'regression': dict(name='Regression', blurb='Hypothesis tests, A/B tests and linear regression in Python: fit, evaluate, interpret and explain predictions.', files='content/regression_part*.txt'),
     'classification': dict(name='Machine Learning: Classification', blurb='Logistic regression, decision trees and random forests: predict who will churn, and judge models with the right metrics.', files='content/classification_part*.txt'),
     'clustering': dict(name='Clustering & Segmentation', blurb='Group similar customers with k-means, hierarchical clustering and RFM, choose k, and turn segments into actions. Plus SVMs.', files='content/clustering_part*.txt'),
+    'nlp': dict(name='Text Analytics & NLP', blurb='Clean and explore text, score sentiment with VADER and TextBlob, train a Naive Bayes classifier, and use LLMs responsibly.', files='content/nlp_part*.txt'),
 }
 
 for tid, cfg in TOPICS.items():

@@ -1,0 +1,1151 @@
+{
+ "id": "r",
+ "name": "R Programming",
+ "blurb": "R from zero: vectors, data frames, dplyr, stringr and ggplot2, then statistics, regression and k-means in R.",
+ "lessons": [
+  {
+   "id": "r-01",
+   "title": "Meet R and RStudio",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The statistician's language",
+     "b": "R was built by statisticians for data analysis. It's strong at statistics, beautiful charts (ggplot2) and reproducible reports, and it's widely used in research, healthcare, pharma, finance and the public sector. Many analyst roles list \"Python **or** R\", and knowing both makes you more flexible."
+    },
+    {
+     "t": "learn",
+     "h": "R vs Python",
+     "b": "| | R | Python |\n|---|---|---|\n| Built for | Statistics and analysis | General programming |\n| Strengths | Stats, ggplot2, research | ML, automation, apps |\n| Data tables | data frames, tibbles | Pandas DataFrames |\n| Counting starts at | **1** | 0 |\n\nThe ideas you've learned (filter, group, summarise, plot, model) are the same; only the syntax changes."
+    },
+    {
+     "t": "learn",
+     "h": "RStudio",
+     "b": "RStudio (now made by Posit) is the standard editor for R. Its four panes:\n- **Source** (top left): your **script** (.R file). Write code here and save it.\n- **Console** (bottom left): runs code and shows output. Good for quick tests.\n- **Environment** (top right): the objects (variables, data frames) you've created.\n- **Files / Plots / Packages / Help** (bottom right).\n\nRun the current line or selection with **Ctrl+Enter** (Cmd+Enter on Mac)."
+    },
+    {
+     "t": "learn",
+     "h": "Good habits",
+     "b": "- Write code in a **script**, not just the console, so you can rerun it and others can follow it.\n- Add **comments** with `#`.\n- Use clear, consistent names: `sales_2026`, not `x2`. Snake_case is common.\n- Use **RStudio projects** so file paths stay tidy.\n- Get help with `?mean` or `help(mean)`."
+    },
+    {
+     "t": "quiz",
+     "q": "Where should you write code you want to save and rerun?",
+     "o": [
+      "The console",
+      "A script in the Source pane",
+      "The Environment pane",
+      "The Help pane"
+     ],
+     "f": [
+      "Console code isn't saved as a script.",
+      "Right.",
+      "That shows objects.",
+      "That's documentation."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "In R, the first element of a vector is at position…",
+     "o": [
+      "0",
+      "1",
+      "−1",
+      "It depends"
+     ],
+     "f": [
+      "That's Python.",
+      "Right. R counts from 1.",
+      "Not in R.",
+      "It's always 1."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What is R best known for?",
+     "a": "**Statistics**, **data visualisation** (ggplot2) and research."
+    },
+    {
+     "t": "recall",
+     "q": "The four RStudio panes?",
+     "a": "**Source** (scripts), **Console**, **Environment**, **Files/Plots/Packages/Help**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is R best known for?",
+     "a": "**Statistics**, **data visualisation** (ggplot2) and research."
+    },
+    {
+     "q": "The four RStudio panes?",
+     "a": "**Source** (scripts), **Console**, **Environment**, **Files/Plots/Packages/Help**."
+    },
+    {
+     "q": "Run a line in RStudio?",
+     "a": "**Ctrl+Enter** (Cmd+Enter on Mac)."
+    },
+    {
+     "q": "How do you get help on a function?",
+     "a": "`?function_name`, e.g. `?mean`"
+    },
+    {
+     "q": "R index of the first element?",
+     "a": "**1**"
+    }
+   ]
+  },
+  {
+   "id": "r-02",
+   "title": "Data types and operators",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The building blocks",
+     "b": "Every value in R has a type, and the type decides what you can do with it. Most beginner errors (\"non-numeric argument\") come from a number stored as text."
+    },
+    {
+     "t": "learn",
+     "h": "Data types",
+     "b": "- **numeric (double)**: `3.5`, `10`\n- **integer**: whole numbers with an L: `5L`\n- **character**: text in quotes: `\"London\"`\n- **logical**: `TRUE` / `FALSE`\n- **factor**: categories with fixed levels (e.g. small/medium/large)\n- **NA**: a missing value"
+    },
+    {
+     "t": "ex",
+     "h": "Assigning and checking",
+     "b": "```r\nprice <- 12.99            # <- is R's assignment arrow\nstore <- \"Leeds\"\nin_stock <- TRUE\n\nclass(price)      # \"numeric\"\nclass(5L)         # \"integer\"\nclass(store)      # \"character\"\ntypeof(price)     # \"double\": how it's stored\nlength(store)     # 1\n```\n`<-` is the standard way to assign (Alt + − types it in RStudio). `=` also works, but `<-` is the convention."
+    },
+    {
+     "t": "learn",
+     "h": "Operators",
+     "b": "- **Arithmetic**: `+ - * /`, `^` (power), `%/%` (whole-number division), `%%` (remainder). `5 %/% 2` → 2, `5 %% 2` → 1.\n- **Relational**: `== != > < >= <=`\n- **Logical**: `&` (and), `|` (or), `!` (not)\n- **Assignment**: `<-` (also `->` and `=`)"
+    },
+    {
+     "t": "quiz",
+     "q": "What does `5 %% 2` return?",
+     "o": [
+      "2.5",
+      "2",
+      "1",
+      "10"
+     ],
+     "f": [
+      "That's 5 / 2.",
+      "That's 5 %/% 2.",
+      "Right. %% gives the remainder.",
+      "That's 5 × 2."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "What's the standard assignment operator in R?",
+     "o": [
+      "`==`",
+      "`<-`",
+      "`:=`",
+      "`=>`"
+     ],
+     "f": [
+      "That compares values.",
+      "Right.",
+      "Not standard R assignment.",
+      "Not R."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "R's assignment operator?",
+     "a": "`<-`"
+    },
+    {
+     "t": "recall",
+     "q": "Five basic R data types?",
+     "a": "**numeric, integer, character, logical, factor** (plus NA for missing)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "R's assignment operator?",
+     "a": "`<-`"
+    },
+    {
+     "q": "Five basic R data types?",
+     "a": "**numeric, integer, character, logical, factor** (plus NA for missing)."
+    },
+    {
+     "q": "class() vs typeof()?",
+     "a": "**class()** = what kind of object. **typeof()** = how it's stored internally."
+    },
+    {
+     "q": "`%/%` and `%%`?",
+     "a": "**Whole-number division** and **remainder**."
+    },
+    {
+     "q": "R's \"or\" and \"not\" operators?",
+     "a": "`|` and `!`"
+    }
+   ]
+  },
+  {
+   "id": "r-03",
+   "title": "Vectors",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "R's core structure",
+     "b": "In R, even a single number is a vector of length 1. Most R functions work on whole vectors at once, which is why R code is often short: no loops needed."
+    },
+    {
+     "t": "ex",
+     "h": "Create and index",
+     "b": "```r\nx <- c(10, 20, 30, 40)    # c() combines values into a vector\n\nx[2]          # 20 (positions start at 1)\nx[-1]         # 20 30 40 (minus = drop that position)\nx[x > 15]     # 20 30 40 (logical filter)\nx * 2         # 20 40 60 80 (applied to every element)\nmean(x)       # 25\n1:5           # 1 2 3 4 5\n```"
+    },
+    {
+     "t": "learn",
+     "h": "Coercion",
+     "b": "A vector holds **one type**. Mix types and R **coerces** them to the most flexible one:\n```r\nc(1, \"a\", TRUE)     # \"1\" \"a\" \"TRUE\"  → all character\nc(1, TRUE, FALSE)   # 1 1 0           → all numeric\nas.numeric(\"3.5\")   # 3.5\nas.numeric(\"abc\")   # NA, with a warning\n```\nCheck types after importing data: a single stray \"n/a\" makes a whole numeric column character."
+    },
+    {
+     "t": "warn",
+     "h": "NA spreads",
+     "b": "```r\nmean(c(1, NA, 3))                # NA\nmean(c(1, NA, 3), na.rm = TRUE)  # 2\nis.na(c(1, NA, 3))               # FALSE TRUE FALSE\n```\nAny calculation including NA returns NA unless you add `na.rm = TRUE`. That's similar to SQL nulls, but stricter."
+    },
+    {
+     "t": "quiz",
+     "q": "`x <- c(5, 8, 2, 9)`. What's `x[x > 4]`?",
+     "o": [
+      "8 9",
+      "5 8 9",
+      "1 2 4",
+      "TRUE TRUE FALSE TRUE"
+     ],
+     "f": [
+      "5 is also greater than 4.",
+      "Right. Logical indexing keeps the values where the condition is TRUE.",
+      "Those are positions; R returns the values.",
+      "That's `x > 4` on its own."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`mean(c(4, NA, 8))` returns…",
+     "o": [
+      "6",
+      "NA",
+      "4",
+      "An error"
+     ],
+     "f": [
+      "Not without na.rm = TRUE.",
+      "Right. Missing values spread.",
+      "No.",
+      "It returns NA."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Create a vector?",
+     "a": "`c(1, 2, 3)`"
+    },
+    {
+     "t": "recall",
+     "q": "Drop the first element of x?",
+     "a": "`x[-1]`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Create a vector?",
+     "a": "`c(1, 2, 3)`"
+    },
+    {
+     "q": "Drop the first element of x?",
+     "a": "`x[-1]`"
+    },
+    {
+     "q": "What is coercion?",
+     "a": "R converting mixed values to **one type** (e.g. all character)."
+    },
+    {
+     "q": "Ignore missing values in mean()?",
+     "a": "`mean(x, na.rm = TRUE)`"
+    },
+    {
+     "q": "Check for missing values?",
+     "a": "`is.na(x)`"
+    },
+    {
+     "q": "What does 1:5 make?",
+     "a": "The vector **1 2 3 4 5**"
+    }
+   ]
+  },
+  {
+   "id": "r-04",
+   "title": "Data frames, lists and factors",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Tables in R",
+     "b": "A **data frame** is R's table: rows are observations, columns are variables, and each column is a vector. It's what you'll use for nearly all analysis."
+    },
+    {
+     "t": "ex",
+     "h": "The practice data",
+     "b": "```r\nsales <- data.frame(\n  order_id = 1:8,\n  store    = c(\"London\", \"Leeds\", \"London\", \"York\", \"Leeds\", \"London\", \"York\", \"Leeds\"),\n  category = c(\"Fiction\", \"Children\", \"Fiction\", \"Non-fiction\",\n               \"Fiction\", \"Children\", \"Fiction\", \"Non-fiction\"),\n  units    = c(3, 5, 2, 1, 4, 6, 2, 3),\n  price    = c(8.99, 5.50, 12.00, 20.00, 7.50, 4.99, 9.99, 15.00)\n)\n```\nEight orders from a bookshop chain, like the course's Bennie's Books. Used throughout this topic."
+    },
+    {
+     "t": "ex",
+     "h": "Explore a data frame",
+     "b": "```r\nhead(sales)          # first 6 rows\nstr(sales)           # structure: 8 obs. of 5 variables, with types\ndim(sales)           # 8 5\nnames(sales)         # column names\nsummary(sales$units) # min 1, median 3, mean 3.25, max 6\ntable(sales$category)   # Children 2, Fiction 4, Non-fiction 2\n```\n`$` picks one column: `sales$units`."
+    },
+    {
+     "t": "ex",
+     "h": "Select rows and columns",
+     "b": "```r\nsales[1, ]                       # row 1, all columns\nsales[, \"units\"]                 # one column (as a vector)\nsales[sales$store == \"London\", c(\"order_id\", \"units\")]\n#   order_id units\n# 1        1     3\n# 3        3     2\n# 6        6     6\n```\n`df[rows, columns]`: leave a side blank to mean \"all\". This is base R; dplyr (lesson 6) is easier to read."
+    },
+    {
+     "t": "learn",
+     "h": "Lists and factors",
+     "b": "- **List**: holds items of **different types and lengths**: `list(name = \"Ana\", scores = c(7, 9))`. Model results in R are lists.\n- **Factor**: a categorical variable with fixed **levels**. `factor(sales$category)` → levels Children, Fiction, Non-fiction. Factors control the order of categories in charts and are needed for some models. Set a custom order with `factor(x, levels = c(\"Low\", \"Medium\", \"High\"))`.\n- **Matrix**: a 2D table where everything has the same type."
+    },
+    {
+     "t": "quiz",
+     "q": "What does `str(sales)` show?",
+     "o": [
+      "The structure: number of rows and columns, and each column's type",
+      "Only the first 6 rows",
+      "Summary statistics",
+      "The column names only"
+     ],
+     "f": [
+      "Right.",
+      "That's head().",
+      "That's summary().",
+      "That's names()."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "`sales[sales$units > 4, ]` returns…",
+     "o": [
+      "Columns where units > 4",
+      "All columns for rows where units > 4",
+      "An error",
+      "Only the units column"
+     ],
+     "f": [
+      "The condition goes in the rows position.",
+      "Right.",
+      "It's valid base R.",
+      "The blank column position means all columns."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "R's table structure?",
+     "a": "**Data frame** (columns are vectors)."
+    },
+    {
+     "t": "recall",
+     "q": "Pick one column?",
+     "a": "`df$column`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "R's table structure?",
+     "a": "**Data frame** (columns are vectors)."
+    },
+    {
+     "q": "Pick one column?",
+     "a": "`df$column`"
+    },
+    {
+     "q": "Base R row/column selection pattern?",
+     "a": "`df[rows, columns]`"
+    },
+    {
+     "q": "Quick overview of a data frame?",
+     "a": "`str(df)`, `summary(df)`, `head(df)`"
+    },
+    {
+     "q": "What is a factor?",
+     "a": "A **categorical** variable with fixed **levels**."
+    },
+    {
+     "q": "What can a list hold?",
+     "a": "Items of **different types and lengths**."
+    }
+   ]
+  },
+  {
+   "id": "r-05",
+   "title": "Packages, tidy data and importing",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "R's superpower is its packages",
+     "b": "Base R does a lot, but packages add the tools analysts use daily: dplyr for wrangling, ggplot2 for charts, readr for importing. The **tidyverse** bundles them with a consistent style."
+    },
+    {
+     "t": "ex",
+     "h": "Install and load",
+     "b": "```r\ninstall.packages(\"tidyverse\")   # once per computer (needs internet)\nlibrary(tidyverse)              # every session\n```\nThe tidyverse loads **ggplot2, dplyr, tidyr, readr, stringr, tibble, purrr, forcats** (and lubridate in recent versions). Other useful packages: **skimr** (quick summaries), **DataExplorer** (automatic EDA reports), **moments** (skewness), **lubridate** (dates)."
+    },
+    {
+     "t": "learn",
+     "h": "Tidy data",
+     "b": "The tidyverse expects **tidy data**:\n1. Each **variable** is a column.\n2. Each **observation** is a row.\n3. Each **value** is a cell.\n\nA table with months as columns (Jan, Feb, Mar) isn't tidy. Reshape it with `pivot_longer()` (the same idea as Pandas `melt`)."
+    },
+    {
+     "t": "ex",
+     "h": "Import and export",
+     "b": "```r\ngetwd()                               # current working directory\nsetwd(\"~/Documents/LSE\")              # change it (projects avoid needing this)\n\nsales <- read.csv(\"sales.csv\")        # base R\nsales <- read_csv(\"sales.csv\")        # readr: faster, gives a tibble\nlibrary(readxl)\nstock <- read_excel(\"stock.xlsx\", sheet = \"Q1\")\n\nwrite.csv(sales, \"sales_clean.csv\", row.names = FALSE)   # save\n```\n`row.names = FALSE` stops R adding an extra unnamed column of row numbers."
+    },
+    {
+     "t": "ex",
+     "h": "Quick EDA reports",
+     "b": "```r\nlibrary(DataExplorer)\ncreate_report(sales)     # an HTML report: missing values, distributions, correlations\nlibrary(skimr)\nskim(sales)              # a compact summary of every column\n```",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "How often do you run `install.packages()` vs `library()`?",
+     "o": [
+      "install once; library every session",
+      "Both every session",
+      "library once; install every session",
+      "Neither is needed for the tidyverse"
+     ],
+     "f": [
+      "Right.",
+      "Installing is only needed once.",
+      "It's the other way round.",
+      "You need both."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "A table has columns Store, Jan, Feb, Mar. Is it tidy?",
+     "o": [
+      "Yes",
+      "No: the months should be one \"month\" column, using pivot_longer()",
+      "Only if there are no NAs",
+      "Yes, if it's a tibble"
+     ],
+     "f": [
+      "Month is a variable spread across columns.",
+      "Right.",
+      "Structure is the issue.",
+      "Format doesn't make it tidy."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Install vs load a package?",
+     "a": "`install.packages(\"x\")` once. `library(x)` every session."
+    },
+    {
+     "t": "recall",
+     "q": "Three rules of tidy data?",
+     "a": "Each **variable** a column, each **observation** a row, each **value** a cell."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Install vs load a package?",
+     "a": "`install.packages(\"x\")` once. `library(x)` every session."
+    },
+    {
+     "q": "Three rules of tidy data?",
+     "a": "Each **variable** a column, each **observation** a row, each **value** a cell."
+    },
+    {
+     "q": "Wide to long in the tidyverse?",
+     "a": "`pivot_longer()`"
+    },
+    {
+     "q": "Read a CSV with readr?",
+     "a": "`read_csv(\"file.csv\")`"
+    },
+    {
+     "q": "Save a CSV without row numbers?",
+     "a": "`write.csv(df, \"file.csv\", row.names = FALSE)`"
+    },
+    {
+     "q": "Name four tidyverse packages.",
+     "a": "**ggplot2, dplyr, tidyr, readr** (also stringr, tibble, purrr, forcats)."
+    }
+   ]
+  },
+  {
+   "id": "r-06",
+   "title": "Wrangling with dplyr",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Readable data manipulation",
+     "b": "dplyr gives you a small set of verbs that read like sentences: filter the rows, select the columns, add a column, group, summarise. If you know SQL or Pandas, you already know the ideas."
+    },
+    {
+     "t": "learn",
+     "h": "The pipe",
+     "b": "`%>%` (or the built-in `|>` in R 4.1+) passes the result on the left into the function on the right. Read it as \"**and then**\":\n```r\nsales %>% filter(units >= 3) %>% select(order_id, store, units)\n```\n\"Take sales, **then** keep rows with 3+ units, **then** keep three columns.\""
+    },
+    {
+     "t": "ex",
+     "h": "The core verbs",
+     "b": "```r\nlibrary(dplyr)\n\nsales <- sales %>% mutate(revenue = units * price)   # add a column\n\nsales %>% filter(store == \"Leeds\", units > 2)  # rows (comma = AND)\nsales %>% select(order_id, store, revenue)     # columns\nsales %>% arrange(desc(revenue))               # sort, highest first\nsales %>% rename(qty = units)                  # rename a column\nsales %>% distinct(store)                      # unique values\n```\nTotal revenue: `sum(sales$revenue)` = **£223.39**. The biggest order is order 8 (£45.00)."
+    },
+    {
+     "t": "ex",
+     "h": "Group and summarise",
+     "b": "```r\nsales %>%\n  group_by(store) %>%\n  summarise(orders = n(),\n            revenue = sum(revenue),\n            avg_units = mean(units)) %>%\n  arrange(desc(revenue))\n#   store  orders revenue avg_units\n# 1 Leeds       3   102.5      4\n# 2 London      3    80.9      3.67\n# 3 York        2    40.0      1.5\n```\nExactly like SQL's GROUP BY or Pandas' `groupby().agg()`. `n()` counts rows in each group."
+    },
+    {
+     "t": "learn",
+     "h": "Translation table",
+     "b": "| dplyr | SQL | Pandas |\n|---|---|---|\n| filter() | WHERE | df[cond] / query() |\n| select() | SELECT cols | df[[cols]] |\n| mutate() | calculated column | assign() / df['new'] = |\n| arrange() | ORDER BY | sort_values() |\n| group_by() + summarise() | GROUP BY | groupby().agg() |"
+    },
+    {
+     "t": "quiz",
+     "q": "Which verb adds a new column?",
+     "o": [
+      "select()",
+      "filter()",
+      "mutate()",
+      "summarise()"
+     ],
+     "f": [
+      "That chooses columns.",
+      "That chooses rows.",
+      "Right.",
+      "That collapses groups into summary rows."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "What does `%>%` do?",
+     "o": [
+      "Passes the result on the left into the next function",
+      "Calculates a percentage",
+      "Compares two values",
+      "Comments out code"
+     ],
+     "f": [
+      "Right. \"And then\".",
+      "Not related.",
+      "That's ==.",
+      "That's #."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"In R, how would you find total revenue by store, highest first?\"",
+     "b": "With dplyr: `sales %>% group_by(store) %>% summarise(revenue = sum(units * price)) %>% arrange(desc(revenue))`. group_by splits the data by store, summarise collapses each group into a total, and arrange sorts it. In base R, `aggregate(revenue ~ store, data = sales, FUN = sum)` gives the same totals."
+    },
+    {
+     "t": "recall",
+     "q": "The five main dplyr verbs?",
+     "a": "**filter, select, mutate, arrange, summarise** (with group_by)."
+    },
+    {
+     "t": "recall",
+     "q": "What does the pipe mean?",
+     "a": "\"**And then**\": pass the result to the next function."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The five main dplyr verbs?",
+     "a": "**filter, select, mutate, arrange, summarise** (with group_by)."
+    },
+    {
+     "q": "What does the pipe mean?",
+     "a": "\"**And then**\": pass the result to the next function."
+    },
+    {
+     "q": "Count rows per group?",
+     "a": "`n()` inside summarise (or `count(df, col)`)."
+    },
+    {
+     "q": "Sort descending?",
+     "a": "`arrange(desc(col))`"
+    },
+    {
+     "q": "dplyr equivalent of SQL WHERE?",
+     "a": "`filter()`"
+    }
+   ]
+  },
+  {
+   "id": "r-07",
+   "title": "aggregate, apply and joins",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Base R tools you'll meet",
+     "b": "Course notebooks, older code and Stack Overflow answers use base R's aggregate() and the apply family. Knowing them means you can read anyone's R code, not just tidyverse code."
+    },
+    {
+     "t": "ex",
+     "h": "aggregate()",
+     "b": "```r\naggregate(revenue ~ store, data = sales, FUN = sum)\n#    store revenue\n# 1  Leeds  102.50\n# 2 London   80.91\n# 3   York   39.98\n\n# Built-in CO2 data (plants' CO2 uptake), used in the course:\naggregate(uptake ~ Treatment, data = CO2, FUN = mean)\n# nonchilled 30.64, chilled 23.78\naggregate(uptake ~ Type + Treatment, data = CO2, FUN = mean)   # two groups\n```\nThe formula `value ~ group` reads \"summarise value by group\"."
+    },
+    {
+     "t": "learn",
+     "h": "The apply family",
+     "b": "Apply a function across rows, columns or list items without writing a loop:\n- **apply(X, MARGIN, FUN)**: over a matrix or data frame. MARGIN **1 = rows**, **2 = columns**.\n- **lapply(X, FUN)**: over each item, returns a **list**.\n- **sapply(X, FUN)**: like lapply but **simplifies** to a vector where it can.\n```r\nnums <- sales[, c(\"units\", \"price\", \"revenue\")]\napply(nums, 2, mean)     # column means: units 3.25, price 10.50, revenue 27.92\nsapply(nums, max)        # units 6, price 20, revenue 45\nlapply(nums, min)        # the same idea, as a list\n```"
+    },
+    {
+     "t": "ex",
+     "h": "Joins",
+     "b": "```r\ntargets <- data.frame(store  = c(\"London\", \"Leeds\", \"Bath\"),\n                      target = c(60, 50, 40))\n\nstore_rev <- sales %>% group_by(store) %>% summarise(revenue = sum(revenue))\nleft_join(store_rev, targets, by = \"store\")\n#   store  revenue target\n# 1 Leeds    102.5     50\n# 2 London    80.9     60\n# 3 York      40.0     NA     ← no target for York\n```\ndplyr also has `inner_join`, `right_join`, `full_join` and `anti_join` (rows with **no** match), the same as SQL joins. Base R uses `merge()`."
+    },
+    {
+     "t": "ex",
+     "h": "Missing values in a data frame",
+     "b": "```r\ncolSums(is.na(sales))                      # NAs per column\nsales %>% filter(!is.na(price))            # drop rows where price is missing\nsales %>% mutate(price = ifelse(is.na(price), median(price, na.rm = TRUE), price))\nna.omit(sales)                             # drop any row with an NA\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "In `apply(df, 2, mean)`, what does 2 mean?",
+     "o": [
+      "Round to 2 decimals",
+      "Apply the function to each column",
+      "Use the first 2 rows",
+      "Run it twice"
+     ],
+     "f": [
+      "It's the margin.",
+      "Right. 1 = rows, 2 = columns.",
+      "No.",
+      "No."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which join keeps every store in `store_rev`, adding targets where they exist?",
+     "o": [
+      "left_join(store_rev, targets)",
+      "inner_join",
+      "anti_join",
+      "right_join"
+     ],
+     "f": [
+      "Right. York keeps its row with an NA target.",
+      "That would drop York.",
+      "That returns only non-matching rows.",
+      "That keeps every row in targets."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Base R group summary?",
+     "a": "`aggregate(value ~ group, data = df, FUN = sum)`"
+    },
+    {
+     "t": "recall",
+     "q": "apply() margins?",
+     "a": "**1 = rows**, **2 = columns**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Base R group summary?",
+     "a": "`aggregate(value ~ group, data = df, FUN = sum)`"
+    },
+    {
+     "q": "apply() margins?",
+     "a": "**1 = rows**, **2 = columns**"
+    },
+    {
+     "q": "lapply vs sapply?",
+     "a": "**lapply** returns a **list**; **sapply** simplifies to a **vector**."
+    },
+    {
+     "q": "dplyr join keeping all left rows?",
+     "a": "`left_join(x, y, by = \"key\")`"
+    },
+    {
+     "q": "Count NAs per column?",
+     "a": "`colSums(is.na(df))`"
+    }
+   ]
+  },
+  {
+   "id": "r-08",
+   "title": "Text with stringr",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Messy text columns",
+     "b": "Names with extra spaces, codes to split, inconsistent capitals: text cleaning comes up constantly. The **stringr** package (part of the tidyverse) gives consistent functions that all start with `str_`."
+    },
+    {
+     "t": "ex",
+     "h": "The essentials",
+     "b": "```r\nlibrary(stringr)\n\nstr_trim(\"  Bennie's Books, London  \")   # \"Bennie's Books, London\"\nstr_length(\"Bennie's Books, London\")     # 22\nstr_to_upper(\"fiction\")                  # \"FICTION\" (also str_to_lower, str_to_title)\nstr_sub(\"Non-fiction\", 1, 3)             # \"Non\"\nstr_c(\"Order\", 101, sep = \"_\")           # \"Order_101\"\nstr_split(\"Leeds-North\", \"-\")[[1]]       # \"Leeds\" \"North\"\nstr_replace_all(\"01-02-2026\", \"-\", \"/\")  # \"01/02/2026\"\nstr_trunc(\"A very long product name\", 12)  # \"A very lo...\"\n```"
+    },
+    {
+     "t": "warn",
+     "h": "Matching is case-sensitive",
+     "b": "```r\nstr_detect(c(\"Fiction\", \"Non-fiction\", \"Children\"), \"fiction\")\n# FALSE  TRUE  FALSE\n```\n\"Fiction\" doesn't match \"fiction\". Standardise first, `str_detect(str_to_lower(x), \"fiction\")`, or use `regex(\"fiction\", ignore_case = TRUE)`."
+    },
+    {
+     "t": "ex",
+     "h": "Inside a pipeline",
+     "b": "```r\nsales %>%\n  mutate(store = str_to_upper(str_trim(store)),\n         is_fiction = str_detect(category, \"^Fiction$\"))   # ^ $ = exact match\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "What does `str_sub(\"Non-fiction\", 1, 3)` return?",
+     "o": [
+      "\"Non\"",
+      "\"No\"",
+      "\"fic\"",
+      "\"Non-\""
+     ],
+     "f": [
+      "Right. Characters 1 to 3.",
+      "That's 1 to 2.",
+      "That's later in the string.",
+      "That's 1 to 4."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Remove leading/trailing spaces?",
+     "a": "`str_trim()`"
+    },
+    {
+     "t": "recall",
+     "q": "Join strings?",
+     "a": "`str_c(..., sep = \"\")` (base R: `paste()`)"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Remove leading/trailing spaces?",
+     "a": "`str_trim()`"
+    },
+    {
+     "q": "Join strings?",
+     "a": "`str_c(..., sep = \"\")` (base R: `paste()`)"
+    },
+    {
+     "q": "Does a string contain a pattern?",
+     "a": "`str_detect(x, \"pattern\")`"
+    },
+    {
+     "q": "Split a string?",
+     "a": "`str_split(x, \"-\")`"
+    },
+    {
+     "q": "Is str_detect case-sensitive?",
+     "a": "**Yes**. Lowercase first or use `ignore_case = TRUE`."
+    }
+   ]
+  },
+  {
+   "id": "r-09",
+   "title": "ggplot2: the grammar of graphics",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "R's best-loved feature",
+     "b": "ggplot2 builds charts in **layers**, like a sentence with a grammar. Once you know the pattern, every chart type follows the same structure, and the results look professional with very little effort."
+    },
+    {
+     "t": "learn",
+     "h": "The template",
+     "b": "```r\nggplot(data = <DATA>, aes(x = <X>, y = <Y>, colour = <GROUP>)) +\n  geom_<TYPE>() +\n  labs(...) +\n  theme_<STYLE>()\n```\n- **data**: the data frame.\n- **aes()** (aesthetics): which columns map to x, y, colour, fill, size, shape.\n- **geom_**: the type of mark: `geom_point`, `geom_bar`, `geom_line`, `geom_histogram`, `geom_boxplot`.\n- **+** adds layers. It must go at the **end** of a line, not the start of the next."
+    },
+    {
+     "t": "ex",
+     "h": "A scatter with a trend line",
+     "b": "```r\nlibrary(ggplot2)\n\nggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +\n  geom_point(size = 3) +\n  geom_smooth(method = \"lm\", se = FALSE, colour = \"grey40\") +\n  labs(title = \"Heavier cars use more fuel\",\n       x = \"Weight (1,000 lbs)\", y = \"Miles per gallon\",\n       colour = \"Cylinders\") +\n  theme_minimal()\n```\n`mtcars` is a built-in data set of 32 cars. `factor(cyl)` treats cylinders as categories so each gets its own colour. `geom_smooth(method = \"lm\")` adds a regression line."
+    },
+    {
+     "t": "learn",
+     "h": "Inside vs outside aes()",
+     "b": "- **Inside** `aes()`: the colour **depends on a column**: `aes(colour = store)`.\n- **Outside**: a **fixed** colour for everything: `geom_point(colour = \"purple\")`.\n\nPutting a fixed colour inside aes, like `aes(colour = \"purple\")`, creates a legend called \"purple\" with the default colour, a classic beginner bug."
+    },
+    {
+     "t": "learn",
+     "h": "Other layers",
+     "b": "- **Facets**: small multiples. `facet_wrap(~ drv)` makes one panel per value.\n- **Scales**: control axes and colours: `scale_y_continuous(labels = scales::comma)`, `scale_fill_brewer(palette = \"Set2\")`.\n- **Stats**: summaries drawn for you (geom_bar counts rows; `stat_summary` for means).\n- **Coordinates**: `coord_flip()` swaps axes (horizontal bars).\n- **Themes**: `theme_minimal()`, `theme_classic()`, or `theme(...)` to adjust details.\n- **Save**: `ggsave(\"chart.png\", width = 6, height = 4, dpi = 300)`."
+    },
+    {
+     "t": "quiz",
+     "q": "Why does `ggplot(df, aes(x, y))` + newline + `+ geom_point()` fail?",
+     "o": [
+      "The + must be at the end of the previous line, not the start of the next",
+      "geom_point needs arguments",
+      "aes needs a colour",
+      "ggplot can't span lines"
+     ],
+     "f": [
+      "Right. R thinks the first line is complete.",
+      "It doesn't.",
+      "Not required.",
+      "It can, with + at line ends."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "You want every point purple. Which is correct?",
+     "o": [
+      "`aes(colour = \"purple\")`",
+      "`geom_point(colour = \"purple\")`",
+      "`theme(purple)`",
+      "`colour = purple` without quotes"
+     ],
+     "f": [
+      "That maps a constant inside aes, creating an odd legend.",
+      "Right. Fixed settings go outside aes.",
+      "Not valid.",
+      "purple would be treated as a column name."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "The ggplot2 template?",
+     "a": "`ggplot(data, aes(x, y)) + geom_...() + labs() + theme_...()`"
+    },
+    {
+     "t": "recall",
+     "q": "What does aes() do?",
+     "a": "**Maps columns** to visual properties (x, y, colour, size…)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The ggplot2 template?",
+     "a": "`ggplot(data, aes(x, y)) + geom_...() + labs() + theme_...()`"
+    },
+    {
+     "q": "What does aes() do?",
+     "a": "**Maps columns** to visual properties (x, y, colour, size…)."
+    },
+    {
+     "q": "Where does the + go?",
+     "a": "At the **end** of a line."
+    },
+    {
+     "q": "One panel per category?",
+     "a": "`facet_wrap(~ variable)`"
+    },
+    {
+     "q": "Add a regression line?",
+     "a": "`geom_smooth(method = \"lm\")`"
+    },
+    {
+     "q": "Save a ggplot?",
+     "a": "`ggsave(\"file.png\", width, height, dpi)`"
+    }
+   ]
+  },
+  {
+   "id": "r-10",
+   "title": "Choosing charts in ggplot2",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Right geom, right question",
+     "b": "The chart rules are the same as in Python and Tableau. This lesson maps them to ggplot2 geoms, using the built-in `mpg` data set (234 cars; `drv` = 4-wheel, front or rear drive; `hwy` = highway miles per gallon)."
+    },
+    {
+     "t": "ex",
+     "h": "One variable (univariate)",
+     "b": "```r\nggplot(mpg, aes(x = class)) + geom_bar()          # categorical: counts\nggplot(mpg, aes(x = hwy)) + geom_histogram(binwidth = 2)   # numeric: distribution\nggplot(mpg, aes(x = hwy)) + geom_density()        # smooth distribution\n```\n`geom_bar` counts rows for you. If you already have the totals, use `geom_col(aes(y = total))`."
+    },
+    {
+     "t": "ex",
+     "h": "Two variables (bivariate)",
+     "b": "```r\nggplot(mpg, aes(x = drv, y = hwy)) + geom_boxplot()     # category vs number\nggplot(mpg, aes(x = displ, y = hwy)) + geom_point()     # number vs number\nggplot(mpg, aes(x = class, fill = drv)) + geom_bar(position = \"dodge\")   # two categories\nggplot(economics, aes(x = date, y = unemploy)) + geom_line()   # over time\n```\nThe boxplot shows front-wheel drive cars average **28.2** mpg on the highway, against 21.0 for rear and 19.2 for 4-wheel drive."
+    },
+    {
+     "t": "ex",
+     "h": "Three or more (multivariate)",
+     "b": "```r\nggplot(mpg, aes(x = displ, y = hwy, colour = drv, size = cyl)) +\n  geom_point(alpha = 0.6) +\n  facet_wrap(~ year)\n```\nAdd variables with **colour**, **size**, **shape** or **facets**, but don't overload one chart. Two extra variables is usually the limit."
+    },
+    {
+     "t": "learn",
+     "h": "qplot()",
+     "b": "Older course material uses `qplot()` (\"quick plot\") for one-line charts: `qplot(hwy, data = mpg)`. It's **deprecated** in recent ggplot2 versions, so learn the full `ggplot()` syntax.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Best geom for comparing the distribution of a number across groups?",
+     "o": [
+      "geom_boxplot",
+      "geom_line",
+      "geom_bar",
+      "geom_point alone"
+     ],
+     "f": [
+      "Right. One box per group.",
+      "Lines show change over an ordered x.",
+      "That counts categories.",
+      "Points overlap a lot for groups."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "geom_bar vs geom_col?",
+     "o": [
+      "They're identical",
+      "geom_bar counts rows; geom_col uses a y value you supply",
+      "geom_col counts rows",
+      "geom_bar is horizontal"
+     ],
+     "f": [
+      "They differ in where heights come from.",
+      "Right.",
+      "The other way round.",
+      "Either can be flipped."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Histogram in ggplot2?",
+     "a": "`geom_histogram(binwidth = ...)`"
+    },
+    {
+     "t": "recall",
+     "q": "Bar chart from counts vs pre-calculated totals?",
+     "a": "`geom_bar()` counts. `geom_col()` uses your y values."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Histogram in ggplot2?",
+     "a": "`geom_histogram(binwidth = ...)`"
+    },
+    {
+     "q": "Bar chart from counts vs pre-calculated totals?",
+     "a": "`geom_bar()` counts. `geom_col()` uses your y values."
+    },
+    {
+     "q": "Category vs number chart?",
+     "a": "`geom_boxplot()` (or geom_col of means)"
+    },
+    {
+     "q": "Side-by-side bars for two categories?",
+     "a": "`geom_bar(position = \"dodge\")` with `fill = second_category`"
+    },
+    {
+     "q": "Ways to add a third variable?",
+     "a": "**colour, size, shape, facets**"
+    }
+   ]
+  },
+  {
+   "id": "r-11",
+   "title": "Statistics in R",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "R was built for this",
+     "b": "Descriptive stats, correlation and hypothesis tests are each one line in R. The course used them to check data before modelling and to support business recommendations."
+    },
+    {
+     "t": "ex",
+     "h": "Descriptive statistics",
+     "b": "```r\nsummary(mtcars$mpg)\n#  Min. 1st Qu. Median  Mean 3rd Qu.  Max.\n# 10.40  15.43  19.20  20.09  22.80  33.90\nsd(mtcars$mpg)              # 6.03  standard deviation\nvar(mtcars$mpg)             # 36.32 variance\nquantile(mtcars$mpg, 0.9)   # 30.09 the 90th percentile\n```\nThe mean (20.09) is a little above the median (19.20): a slight **right skew**. The `moments` package gives `skewness()` and `kurtosis()` for exact measures."
+    },
+    {
+     "t": "ex",
+     "h": "Correlation",
+     "b": "```r\ncor(mtcars$mpg, mtcars$wt)                  # -0.868\nround(cor(mtcars[, c(\"mpg\", \"wt\", \"hp\")]), 2)   # correlation matrix\n```\n−0.87 is a **strong negative** relationship: heavier cars do fewer miles per gallon. Weight and horsepower are also correlated (0.66), which is worth remembering for multicollinearity."
+    },
+    {
+     "t": "ex",
+     "h": "Checking normality",
+     "b": "```r\nshapiro.test(mtcars$mpg)    # W = 0.948, p-value = 0.1229\nqqnorm(mtcars$mpg); qqline(mtcars$mpg)   # points near the line = roughly normal\n```\nThe **Shapiro-Wilk** test's null hypothesis is that the data **is normal**. p = 0.12 > 0.05, so there's no evidence against normality. With large samples it flags tiny departures, so look at the Q-Q plot too."
+    },
+    {
+     "t": "ex",
+     "h": "Comparing two groups",
+     "b": "```r\nt.test(mpg ~ am, data = mtcars)    # am: 0 = automatic, 1 = manual\n# means: automatic 17.1, manual 24.4; p-value = 0.0014\n```\np < 0.05, so manual cars' higher average mpg is unlikely to be chance. (But manual cars here are also lighter, so weight may explain it.) With a known population standard deviation and a large sample, a **z-test** is used instead; the logic is the same."
+    },
+    {
+     "t": "quiz",
+     "q": "Shapiro-Wilk gives p = 0.003. What do you conclude?",
+     "o": [
+      "The data is normal",
+      "Evidence that the data is not normally distributed",
+      "The test failed",
+      "The mean is 0.003"
+     ],
+     "f": [
+      "A small p-value is evidence against normality.",
+      "Right.",
+      "It worked.",
+      "p-values aren't means."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "`cor(x, y)` = −0.87 means…",
+     "o": [
+      "A strong negative relationship",
+      "A weak relationship",
+      "x causes y to fall",
+      "87% of y is explained"
+     ],
+     "f": [
+      "Right.",
+      "0.87 is strong.",
+      "Correlation isn't causation.",
+      "That would be R² (0.75 here)."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Five-number summary plus mean in R?",
+     "a": "`summary(x)`"
+    },
+    {
+     "t": "recall",
+     "q": "Standard deviation in R?",
+     "a": "`sd(x)`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Five-number summary plus mean in R?",
+     "a": "`summary(x)`"
+    },
+    {
+     "q": "Standard deviation in R?",
+     "a": "`sd(x)`"
+    },
+    {
+     "q": "Correlation in R?",
+     "a": "`cor(x, y)` (or a matrix: `cor(df)`)"
+    },
+    {
+     "q": "Test for normality?",
+     "a": "`shapiro.test(x)`; the null hypothesis is that the data **is normal**."
+    },
+    {
+     "q": "Compare two group means?",
+     "a": "`t.test(value ~ group, data = df)`"
+    },
+    {
+     "q": "Visual normality check?",
+     "a": "**Q-Q plot**: `qqnorm(x); qqline(x)`"
+    }
+   ]
+  },
+  {
+   "id": "r-12",
+   "title": "Regression and clustering in R",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Models in one line",
+     "b": "R's `lm()` gives you a full regression summary with significance stars, and `kmeans()` clusters in one call. The concepts are exactly what you learned in the Regression and Clustering topics; this is how they look in R."
+    },
+    {
+     "t": "ex",
+     "h": "Simple linear regression",
+     "b": "```r\nmodel <- lm(mpg ~ wt, data = mtcars)   # mpg explained by weight\nsummary(model)\n#             Estimate Std. Error t value Pr(>|t|)\n# (Intercept)  37.2851     1.8776  19.858  < 2e-16 ***\n# wt           -5.3445     0.5591  -9.559 1.29e-10 ***\n# Multiple R-squared: 0.7528, Adjusted R-squared: 0.7446\n```\nEach extra 1,000 lbs of weight goes with about **5.3 fewer mpg**. Weight explains **75%** of the variation. The stars show significance (*** means p < 0.001)."
+    },
+    {
+     "t": "ex",
+     "h": "Predict and add predictors",
+     "b": "```r\npredict(model, data.frame(wt = 3))     # 21.25 mpg for a 3,000 lb car\n\nmodel2 <- lm(mpg ~ wt + hp, data = mtcars)\ncoef(model2)            # intercept 37.23, wt -3.88, hp -0.032\nsummary(model2)$adj.r.squared   # 0.815 (up from 0.745)\nplot(model2)            # residual diagnostic plots\n```\nAdding horsepower raises adjusted R² from 0.745 to 0.815. The weight effect shrinks (−5.34 → −3.88) once horsepower is held constant."
+    },
+    {
+     "t": "ex",
+     "h": "k-means in R",
+     "b": "```r\nset.seed(42)                                # reproducible starts\nX <- scale(iris[, c(\"Petal.Length\", \"Petal.Width\")])   # standardise\nkm <- kmeans(X, centers = 3, nstart = 25)   # 25 random starts\nkm$size                                     # 50 48 52\ntable(km$cluster, iris$Species)             # compare clusters with species\n```\nUsing petal sizes alone, k-means finds the 3 iris species almost perfectly: setosa exactly, and only 6 of 100 versicolor/virginica flowers mixed up. Use `km$tot.withinss` across k values for an elbow plot."
+    },
+    {
+     "t": "learn",
+     "h": "Time series",
+     "b": "R is strong for forecasting. Convert dates with `as.Date()` (or lubridate's `ymd()`), create a time series with `ts(sales, frequency = 12, start = c(2024, 1))`, split it with `decompose()` into trend, seasonality and noise, and forecast with ARIMA models (`arima()`, or `auto.arima()` from the forecast package). Remember to test on the **latest** periods, not a random split.",
+     "x": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Which do you prefer, R or Python?\"",
+     "b": "Answer honestly and practically: \"I've used both. Python is my main tool for data cleaning and machine learning with Pandas and scikit-learn, and I like R for statistical analysis and ggplot2 charts. The concepts are the same (filter, group, summarise, model), so I'm comfortable working in whichever the team uses.\" Then give one example of something you've done in each."
+    },
+    {
+     "t": "recall",
+     "q": "Linear regression in R?",
+     "a": "`lm(y ~ x, data = df)`, then `summary(model)`"
+    },
+    {
+     "t": "recall",
+     "q": "Multiple regression formula in R?",
+     "a": "`lm(y ~ x1 + x2, data = df)`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Linear regression in R?",
+     "a": "`lm(y ~ x, data = df)`, then `summary(model)`"
+    },
+    {
+     "q": "Multiple regression formula in R?",
+     "a": "`lm(y ~ x1 + x2, data = df)`"
+    },
+    {
+     "q": "Predict for new data?",
+     "a": "`predict(model, newdata)`"
+    },
+    {
+     "q": "What do *** stars mean in R output?",
+     "a": "**p < 0.001** (** < 0.01, * < 0.05, . < 0.1)"
+    },
+    {
+     "q": "k-means in R?",
+     "a": "`kmeans(scale(X), centers = k, nstart = 25)`"
+    },
+    {
+     "q": "Make R results reproducible?",
+     "a": "`set.seed(42)`"
+    }
+   ]
+  }
+ ]
+}
