@@ -1,0 +1,338 @@
+=== cls-01 | What classification is | 7
+--- why: Yes or no, which group?
+Will this customer leave? Is this transaction fraud? Will this lead buy? These are **classification** questions: predicting a **category** rather than a number. They're some of the most valuable models in business, because they tell teams **who** to act on.
+--- learn: Classification vs regression
+- **Regression** predicts a **number**: next month's sales, a house price.
+- **Classification** predicts a **class (label)**: churn / stay, fraud / genuine, small / medium / large.
+
+**Binary** classification has two classes (usually coded 1 = the event you care about, 0 = not). **Multiclass** has three or more.
+
+Both are **supervised learning**: the training data includes the known answer.
+--- ex: The practice data: customer churn
+```python
+import numpy as np, pandas as pd
+
+rng = np.random.default_rng(7)               # fixed seed: same data every time
+n = 1000
+tenure = rng.integers(1, 61, n)                          # months as a customer
+charge = rng.normal(55, 15, n).round(2).clip(20, 110)    # monthly bill, £
+calls = rng.poisson(1.5, n)                              # support calls last quarter
+contract = rng.choice(['Monthly', 'Annual'], n, p=[0.6, 0.4])
+logit = -1.0 - 0.06*tenure + 0.03*(charge-55) + 0.5*calls + 1.0*(contract=='Monthly')
+churn = (rng.random(n) < 1/(1+np.exp(-logit))).astype(int)   # 1 = left
+df = pd.DataFrame({'tenure': tenure, 'charge': charge, 'calls': calls,
+                   'contract': contract, 'churn': churn})
+```
+1,000 simulated telecom customers, like the course's Telcom National case. Run this once and you can reproduce every number in this topic.
+--- ex: First look at the target
+```python
+df['churn'].value_counts()                  # 0: 734, 1: 266
+df['churn'].mean()                          # 0.266 → 26.6% churned
+df.groupby('contract')['churn'].mean()      # Annual 0.158, Monthly 0.332
+```
+Monthly-contract customers churn at about **twice** the rate of annual ones. Always check the class balance first: it decides which metrics make sense.
+--- learn: The classification workflow
+1. Define the **target** and what 1 means (the outcome you want to predict).
+2. Explore the data and check **class balance**.
+3. Prepare features: dummies for categories, check **multicollinearity**.
+4. **Split** train/test (stratified, so both sets keep the same churn rate).
+5. **Fit** models: logistic regression, decision tree, random forest.
+6. **Evaluate** with a confusion matrix, precision, recall and AUC, not just accuracy.
+7. **Interpret** and recommend an action.
+--- quiz
+Predicting whether a loan will default (yes/no) is…
+* Regression || The outcome is a category.
+*+ Binary classification || Right. Two classes.
+* Multiclass classification || There are only two outcomes.
+* Unsupervised learning || We know past defaults, so it's supervised.
+--- quiz
+26.6% of customers churned. Why check this before modelling?
+*+ Class balance affects which metrics are meaningful and how models behave || Right.
+* Models can't run on unbalanced data || They can, but you must evaluate carefully.
+* It sets the train/test split size || It doesn't decide the split size.
+* It isn't important || It matters a lot for classification.
+--- flash
+Q: Classification vs regression?
+A: **Classification** predicts a **category**. **Regression** predicts a **number**.
+Q: Binary vs multiclass?
+A: **Binary** = two classes. **Multiclass** = three or more.
+Q: How is the target usually coded in binary classification?
+A: **1** = the event of interest (e.g. churn), **0** = not.
+Q: First thing to check about the target?
+A: **Class balance** (`value_counts()`).
+Q: Name three classification algorithms.
+A: **Logistic regression**, **decision tree**, **random forest**.
+
+=== cls-02 | Logistic regression: the idea | 8
+--- why: A probability, not just a label
+Logistic regression doesn't only say "will churn". It says "**31% chance** of churning". That lets a retention team call the riskiest customers first. It's simple, fast, explainable, and often the benchmark every other model has to beat.
+--- learn: Why not linear regression?
+A straight line can predict values below 0 or above 1, which are impossible probabilities. Logistic regression passes the linear equation through the **sigmoid (logistic) function**, an S-shaped curve that squeezes any number into the range **0 to 1**.
+
+**p = 1 / (1 + e^−(b₀ + b₁x₁ + … ))**
+--- learn: Odds and log-odds
+- **Probability** 0.2 → **odds** = 0.2 / 0.8 = **0.25** (1 to 4).
+- Logistic regression is linear in the **log-odds** (the **logit**): log(p / (1 − p)) = b₀ + b₁x₁ + …
+
+So each coefficient is the change in **log-odds** for a 1-unit increase in x. To make it readable, convert it to an **odds ratio** with **e^coef** (`np.exp`).
+--- learn: From probability to class
+The model outputs a probability. A **threshold** turns it into a class:
+- p ≥ 0.5 → predict 1 (churn)
+- p < 0.5 → predict 0 (stay)
+
+0.5 is the default, not a rule. If missing a churner is costly, you might use 0.3 (lesson 8).
+--- learn: Assumptions
+- The target is **binary**, with 1 representing the outcome of interest.
+- Only **meaningful** predictors are included.
+- **Little multicollinearity** between predictors.
+- Predictors are **linearly related to the log-odds**.
+- A **reasonably large** sample, with enough events (1s) to learn from.
+- Observations are **independent**.
+--- quiz
+Why use logistic rather than linear regression for churn?
+* Linear regression is too slow || Speed isn't the reason.
+*+ Logistic keeps predictions between 0 and 1 as probabilities || Right. The sigmoid curve does that.
+* Logistic regression needs no data || It needs data like any model.
+* Linear regression can't use several predictors || It can.
+--- quiz
+A probability of 0.2 equals odds of…
+* 0.2 || That's the probability.
+*+ 0.25 || Right. 0.2 ÷ 0.8.
+* 4 || That's the odds against.
+* 0.8 || That's 1 − p.
+--- flash
+Q: What does the sigmoid function do?
+A: Squeezes any number into **0–1**, so it can be a probability.
+Q: Odds formula?
+A: **p / (1 − p)**
+Q: What is logistic regression linear in?
+A: The **log-odds** (logit).
+Q: How do you turn a coefficient into an odds ratio?
+A: **e^coef** (`np.exp(coef)`).
+Q: Default classification threshold?
+A: **0.5**, but it can be changed to suit the business cost of errors.
+
+=== cls-03 | Preparing data for classification | 8
+--- why: Garbage in, wrong customers out
+Models need numbers, non-overlapping predictors and a fair test. A few preparation steps prevent misleading results, and they're the same for every classification algorithm.
+--- ex: Categories to numbers
+```python
+df['monthly'] = (df['contract'] == 'Monthly').astype(int)   # 1 = monthly, 0 = annual
+
+# For a column with several categories (e.g. a 'region' column):
+df = pd.get_dummies(df, columns=['region'], drop_first=True, dtype=int)
+```
+`drop_first=True` leaves one category as the **baseline** so the dummies don't perfectly predict each other (the "dummy variable trap").
+--- ex: Check multicollinearity
+```python
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+X = sm.add_constant(df[['tenure', 'charge', 'calls', 'monthly']])
+[round(variance_inflation_factor(X.values, i), 2) for i in range(1, X.shape[1])]
+# [1.0, 1.0, 1.0, 1.0]
+```
+All VIFs are about 1, so no overlap. Above 5, investigate; above 10, consider dropping or combining (same rules as in regression).
+--- ex: A stratified split
+```python
+from sklearn.model_selection import train_test_split
+
+X = df[['tenure', 'charge', 'calls', 'monthly']]
+y = df['churn']
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y)   # 750 train, 250 test
+```
+`stratify=y` keeps the churn rate the same (about 26%) in both sets. Without it, a small test set could get too few churners to judge the model fairly. The test set has **66 churners and 184 stayers**.
+--- learn: Imbalanced classes
+When one class is rare (fraud might be 0.5% of transactions), models can just predict the majority class. Options:
+- **Start** by training on the original data and checking recall and precision.
+- **class_weight='balanced'**: tells the model to treat mistakes on the rare class as more costly.
+- **Undersampling** the majority class, or **oversampling** the minority (duplicating, or creating synthetic examples with **SMOTE**).
+- Only rebalance the **training** set, never the test set, which must reflect reality.
+--- quiz
+What does `stratify=y` do in `train_test_split`?
+* Sorts the data by y || It doesn't sort.
+*+ Keeps the class proportions the same in train and test || Right.
+* Removes the minority class || Nothing is removed.
+* Balances classes 50/50 || It preserves the original ratio.
+--- quiz
+You oversample churners to balance the data. Which set should you do it to?
+*+ The training set only || Right. The test set must reflect real-world proportions.
+* The test set only || Then the evaluation is unrealistic.
+* Both sets || Balancing the test set distorts performance.
+* Neither, ever || It can help training.
+--- flash
+Q: Turn a two-value category into a number?
+A: A **0/1 column**, e.g. `(df['contract'] == 'Monthly').astype(int)`
+Q: Why `drop_first=True` with dummies?
+A: Leaves a **baseline** and avoids the **dummy variable trap** (perfect multicollinearity).
+Q: What does stratify do?
+A: Keeps **class proportions** equal in train and test.
+Q: Four ways to handle imbalanced classes?
+A: **class_weight='balanced'**, **undersampling**, **oversampling**, **SMOTE**.
+Q: Should you rebalance the test set?
+A: **No**, only the training set.
+
+=== cls-04 | Logistic regression in statsmodels | 9
+--- why: Which factors drive churn?
+Before predicting, the business wants to know **why** customers leave. statsmodels gives coefficients and p-values, which you turn into odds ratios that make sense to a manager.
+--- ex: Fit the model
+```python
+from statsmodels.formula.api import logit
+
+model = logit('churn ~ tenure + charge + calls + monthly', data=df).fit()
+print(model.summary())
+```
+The summary looks like the OLS one: a coefficient, standard error, z (instead of t), p-value and confidence interval for each predictor. Instead of R² you get a **Pseudo R-squared**, which is only useful for comparing models.
+--- ex: Coefficients and odds ratios
+```python
+model.params            # coefficients (log-odds)
+np.exp(model.params)    # odds ratios
+```
+| Predictor | Coef | Odds ratio | Meaning |
+|---|---|---|---|
+| tenure | −0.053 | 0.95 | each extra month: ~5% lower odds |
+| charge | 0.027 | 1.03 | each extra £1: ~3% higher odds |
+| calls | 0.468 | 1.60 | each support call: ~60% higher odds |
+| monthly | 1.104 | 3.02 | monthly contract: ~3× the odds |
+
+All p-values < 0.001.
+--- learn: Reading odds ratios
+- **Above 1**: raises the odds of the outcome. 1.60 means the odds are multiplied by 1.6 (a 60% increase) for each extra support call.
+- **Below 1**: lowers the odds. 0.95 means 5% lower odds per extra month of tenure.
+- **Exactly 1**: no effect.
+
+Effects are on the **odds**, not the probability, so say "the odds of churning are about 3 times higher", not "3 times as likely".
+--- learn: The business story
+"Customers on monthly contracts, with short tenure, higher bills and repeated support calls are the most likely to leave. The biggest lever is the contract: monthly customers have about three times the odds of churning, so offering them an annual deal could reduce churn. Each support call also raises the odds by around 60%, which suggests fixing problems the first time."
+--- quiz
+An odds ratio of 0.80 for "has loyalty card" means…
+* Card holders are 80% likely to churn || It's an odds ratio, not a probability.
+*+ Card holders have 20% lower odds of churning, other things equal || Right.
+* The card increases churn || Below 1 lowers the odds.
+* No effect || That would be 1.0.
+--- quiz
+How do you convert logistic coefficients into odds ratios?
+* Multiply by 100 || That doesn't give odds ratios.
+*+ `np.exp(model.params)` || Right. e to the power of the coefficient.
+* `np.log(model.params)` || That's the reverse direction.
+* Divide by the intercept || Not how it works.
+--- real: Interview question
+Q: "How do you interpret a logistic regression coefficient?"
+The coefficient is the change in the **log-odds** of the outcome for a one-unit increase in the predictor, holding the others constant. That's hard to explain, so I **exponentiate** it to get an **odds ratio**. For example, an odds ratio of 1.6 for support calls means each extra call multiplies the odds of churning by 1.6, about a 60% increase. I'd check the p-value and confidence interval, and present it as an association rather than proven cause.
+--- flash
+Q: statsmodels logistic regression formula?
+A: `logit('y ~ x1 + x2', data=df).fit()`
+Q: What does a logistic coefficient measure?
+A: Change in **log-odds** per 1-unit increase in x.
+Q: Odds ratio above 1 vs below 1?
+A: **Above 1** raises the odds. **Below 1** lowers them.
+Q: Odds ratio 3.02 for monthly contracts means…?
+A: Monthly customers have about **3× the odds** of churning.
+Q: What replaces R² in a logistic summary?
+A: **Pseudo R-squared** (for comparing models only).
+
+=== cls-05 | Logistic regression in scikit-learn | 7
+--- why: Predict and rank customers
+statsmodels explains; scikit-learn **predicts** and evaluates on the test set. You'll get both a class and a **probability** for each customer, which lets you rank who to contact first.
+--- ex: Fit and predict
+```python
+from sklearn.linear_model import LogisticRegression
+
+lr = LogisticRegression(max_iter=1000)    # more iterations so it converges
+lr.fit(X_train, y_train)
+
+pred = lr.predict(X_test)                 # 0 or 1, using a 0.5 threshold
+proba = lr.predict_proba(X_test)[:, 1]    # probability of churn (class 1)
+proba[:3].round(3)                        # [0.2, 0.309, 0.146]
+```
+`predict_proba` returns two columns: P(class 0) and P(class 1). `[:, 1]` picks the churn probability.
+--- ex: Rank the riskiest
+```python
+risk = X_test.copy()
+risk['churn_prob'] = proba
+risk.sort_values('churn_prob', ascending=False).head(10)   # top 10 to call
+```
+A ranked list is often more useful to the business than yes/no labels: the retention team works down it until they run out of capacity.
+--- learn: Scaling and regularisation [beyond]
+scikit-learn's logistic regression applies **regularisation** by default (`C=1.0`): it gently shrinks coefficients to reduce overfitting. Because of this, coefficients differ slightly from statsmodels, and features on very different scales (pounds vs counts) should ideally be **standardised** with `StandardScaler` first.
+--- quiz
+What does `lr.predict_proba(X_test)[:, 1]` return?
+* The predicted class labels || That's predict().
+*+ Each customer's probability of class 1 (churn) || Right.
+* The accuracy || That's score().
+* The coefficients || That's coef_.
+--- quiz
+Why might a retention team prefer probabilities to 0/1 labels?
+* Probabilities are always more accurate || The model is the same.
+*+ They can rank customers and contact the highest-risk first || Right.
+* Labels can't be exported || They can.
+* Probabilities need no threshold || True, but the real benefit is ranking.
+--- flash
+Q: scikit-learn logistic regression class?
+A: `LogisticRegression()` (from `sklearn.linear_model`)
+Q: Predicted classes vs probabilities?
+A: `.predict()` gives **classes**. `.predict_proba()[:, 1]` gives **P(class 1)**.
+Q: Why set `max_iter=1000`?
+A: So the solver has enough iterations to **converge**.
+Q: Why might sklearn coefficients differ from statsmodels?
+A: sklearn applies **regularisation** by default.
+
+=== cls-06 | The confusion matrix | 8
+--- why: Which mistakes does it make?
+"76% accurate" hides **what kind** of mistakes a model makes. Wrongly flagging a loyal customer costs a discount. Missing a customer about to leave costs their whole revenue. The confusion matrix shows both.
+--- learn: The four outcomes
+| | Predicted 0 | Predicted 1 |
+|---|---|---|
+| **Actual 0** | True negative (TN) | False positive (FP) |
+| **Actual 1** | False negative (FN) | True positive (TP) |
+
+- **TP**: predicted churn, did churn ✓
+- **TN**: predicted stay, did stay ✓
+- **FP**: predicted churn, actually stayed (a false alarm, Type I error)
+- **FN**: predicted stay, actually churned (a miss, Type II error)
+--- ex: Our logistic model
+```python
+from sklearn.metrics import confusion_matrix
+
+confusion_matrix(y_test, pred)
+# [[168  16]
+#  [ 44  22]]
+```
+Rows are **actual**, columns are **predicted** (scikit-learn's layout):
+- 168 stayers correctly predicted (TN), 16 false alarms (FP)
+- **44 churners missed** (FN), only 22 caught (TP)
+
+Accuracy = (168 + 22) / 250 = **76%**. It sounds fine, but the model misses two-thirds of the churners.
+--- warn: The accuracy paradox
+In the test set, 184 of 250 customers stayed. A "model" that always predicts **nobody churns** scores 184 / 250 = **73.6%** accuracy and catches **zero** churners.
+
+With imbalanced classes, accuracy is misleading. Always compare with this **baseline** and look at the confusion matrix.
+--- ex: Spam example: costs differ
+- **FP** (genuine email sent to spam): you might miss an important message. Very costly.
+- **FN** (spam reaches the inbox): mildly annoying.
+
+So a spam filter should keep false positives very low. For **disease screening** or **fraud**, missing a case (FN) is usually worse. The business context decides which error matters more.
+--- quiz
+In churn prediction, a false negative is…
+* A loyal customer flagged as leaving || That's a false positive.
+*+ A customer who leaves but was predicted to stay || Right. A missed churner.
+* A correct prediction of churn || That's a true positive.
+* A missing value || It's a prediction error.
+--- quiz
+92% of transactions are genuine. A model is 92% accurate. What should you check?
+*+ Whether it's just predicting "genuine" for everything, using the confusion matrix || Right. 92% is the baseline.
+* Nothing, 92% is excellent || It may equal doing nothing.
+* The R² || R² is for regression.
+* The VIF || That's about predictors.
+--- flash
+Q: The four cells of a confusion matrix?
+A: **TP, TN, FP, FN**
+Q: False positive vs false negative?
+A: **FP** = false alarm (predicted 1, actually 0). **FN** = miss (predicted 0, actually 1).
+Q: scikit-learn confusion matrix layout?
+A: Rows = **actual**, columns = **predicted**: `[[TN, FP], [FN, TP]]`
+Q: What is the accuracy paradox?
+A: With imbalanced classes, predicting the **majority class** gets high accuracy while catching nothing.
+Q: Accuracy formula?
+A: **(TP + TN) / total**

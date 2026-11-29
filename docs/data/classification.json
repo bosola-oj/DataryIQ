@@ -1,0 +1,1174 @@
+{
+ "id": "classification",
+ "name": "Machine Learning: Classification",
+ "blurb": "Logistic regression, decision trees and random forests: predict who will churn, and judge models with the right metrics.",
+ "lessons": [
+  {
+   "id": "cls-01",
+   "title": "What classification is",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Yes or no, which group?",
+     "b": "Will this customer leave? Is this transaction fraud? Will this lead buy? These are **classification** questions: predicting a **category** rather than a number. They're some of the most valuable models in business, because they tell teams **who** to act on."
+    },
+    {
+     "t": "learn",
+     "h": "Classification vs regression",
+     "b": "- **Regression** predicts a **number**: next month's sales, a house price.\n- **Classification** predicts a **class (label)**: churn / stay, fraud / genuine, small / medium / large.\n\n**Binary** classification has two classes (usually coded 1 = the event you care about, 0 = not). **Multiclass** has three or more.\n\nBoth are **supervised learning**: the training data includes the known answer."
+    },
+    {
+     "t": "ex",
+     "h": "The practice data: customer churn",
+     "b": "```python\nimport numpy as np, pandas as pd\n\nrng = np.random.default_rng(7)               # fixed seed: same data every time\nn = 1000\ntenure = rng.integers(1, 61, n)                          # months as a customer\ncharge = rng.normal(55, 15, n).round(2).clip(20, 110)    # monthly bill, £\ncalls = rng.poisson(1.5, n)                              # support calls last quarter\ncontract = rng.choice(['Monthly', 'Annual'], n, p=[0.6, 0.4])\nlogit = -1.0 - 0.06*tenure + 0.03*(charge-55) + 0.5*calls + 1.0*(contract=='Monthly')\nchurn = (rng.random(n) < 1/(1+np.exp(-logit))).astype(int)   # 1 = left\ndf = pd.DataFrame({'tenure': tenure, 'charge': charge, 'calls': calls,\n                   'contract': contract, 'churn': churn})\n```\n1,000 simulated telecom customers, like the course's Telcom National case. Run this once and you can reproduce every number in this topic."
+    },
+    {
+     "t": "ex",
+     "h": "First look at the target",
+     "b": "```python\ndf['churn'].value_counts()                  # 0: 734, 1: 266\ndf['churn'].mean()                          # 0.266 → 26.6% churned\ndf.groupby('contract')['churn'].mean()      # Annual 0.158, Monthly 0.332\n```\nMonthly-contract customers churn at about **twice** the rate of annual ones. Always check the class balance first: it decides which metrics make sense."
+    },
+    {
+     "t": "learn",
+     "h": "The classification workflow",
+     "b": "1. Define the **target** and what 1 means (the outcome you want to predict).\n2. Explore the data and check **class balance**.\n3. Prepare features: dummies for categories, check **multicollinearity**.\n4. **Split** train/test (stratified, so both sets keep the same churn rate).\n5. **Fit** models: logistic regression, decision tree, random forest.\n6. **Evaluate** with a confusion matrix, precision, recall and AUC, not just accuracy.\n7. **Interpret** and recommend an action."
+    },
+    {
+     "t": "quiz",
+     "q": "Predicting whether a loan will default (yes/no) is…",
+     "o": [
+      "Regression",
+      "Binary classification",
+      "Multiclass classification",
+      "Unsupervised learning"
+     ],
+     "f": [
+      "The outcome is a category.",
+      "Right. Two classes.",
+      "There are only two outcomes.",
+      "We know past defaults, so it's supervised."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "26.6% of customers churned. Why check this before modelling?",
+     "o": [
+      "Class balance affects which metrics are meaningful and how models behave",
+      "Models can't run on unbalanced data",
+      "It sets the train/test split size",
+      "It isn't important"
+     ],
+     "f": [
+      "Right.",
+      "They can, but you must evaluate carefully.",
+      "It doesn't decide the split size.",
+      "It matters a lot for classification."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Classification vs regression?",
+     "a": "**Classification** predicts a **category**. **Regression** predicts a **number**."
+    },
+    {
+     "t": "recall",
+     "q": "Binary vs multiclass?",
+     "a": "**Binary** = two classes. **Multiclass** = three or more."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Classification vs regression?",
+     "a": "**Classification** predicts a **category**. **Regression** predicts a **number**."
+    },
+    {
+     "q": "Binary vs multiclass?",
+     "a": "**Binary** = two classes. **Multiclass** = three or more."
+    },
+    {
+     "q": "How is the target usually coded in binary classification?",
+     "a": "**1** = the event of interest (e.g. churn), **0** = not."
+    },
+    {
+     "q": "First thing to check about the target?",
+     "a": "**Class balance** (`value_counts()`)."
+    },
+    {
+     "q": "Name three classification algorithms.",
+     "a": "**Logistic regression**, **decision tree**, **random forest**."
+    }
+   ]
+  },
+  {
+   "id": "cls-02",
+   "title": "Logistic regression: the idea",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "A probability, not just a label",
+     "b": "Logistic regression doesn't only say \"will churn\". It says \"**31% chance** of churning\". That lets a retention team call the riskiest customers first. It's simple, fast, explainable, and often the benchmark every other model has to beat."
+    },
+    {
+     "t": "learn",
+     "h": "Why not linear regression?",
+     "b": "A straight line can predict values below 0 or above 1, which are impossible probabilities. Logistic regression passes the linear equation through the **sigmoid (logistic) function**, an S-shaped curve that squeezes any number into the range **0 to 1**.\n\n**p = 1 / (1 + e^−(b₀ + b₁x₁ + … ))**"
+    },
+    {
+     "t": "learn",
+     "h": "Odds and log-odds",
+     "b": "- **Probability** 0.2 → **odds** = 0.2 / 0.8 = **0.25** (1 to 4).\n- Logistic regression is linear in the **log-odds** (the **logit**): log(p / (1 − p)) = b₀ + b₁x₁ + …\n\nSo each coefficient is the change in **log-odds** for a 1-unit increase in x. To make it readable, convert it to an **odds ratio** with **e^coef** (`np.exp`)."
+    },
+    {
+     "t": "learn",
+     "h": "From probability to class",
+     "b": "The model outputs a probability. A **threshold** turns it into a class:\n- p ≥ 0.5 → predict 1 (churn)\n- p < 0.5 → predict 0 (stay)\n\n0.5 is the default, not a rule. If missing a churner is costly, you might use 0.3 (lesson 8)."
+    },
+    {
+     "t": "learn",
+     "h": "Assumptions",
+     "b": "- The target is **binary**, with 1 representing the outcome of interest.\n- Only **meaningful** predictors are included.\n- **Little multicollinearity** between predictors.\n- Predictors are **linearly related to the log-odds**.\n- A **reasonably large** sample, with enough events (1s) to learn from.\n- Observations are **independent**."
+    },
+    {
+     "t": "quiz",
+     "q": "Why use logistic rather than linear regression for churn?",
+     "o": [
+      "Linear regression is too slow",
+      "Logistic keeps predictions between 0 and 1 as probabilities",
+      "Logistic regression needs no data",
+      "Linear regression can't use several predictors"
+     ],
+     "f": [
+      "Speed isn't the reason.",
+      "Right. The sigmoid curve does that.",
+      "It needs data like any model.",
+      "It can."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A probability of 0.2 equals odds of…",
+     "o": [
+      "0.2",
+      "0.25",
+      "4",
+      "0.8"
+     ],
+     "f": [
+      "That's the probability.",
+      "Right. 0.2 ÷ 0.8.",
+      "That's the odds against.",
+      "That's 1 − p."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What does the sigmoid function do?",
+     "a": "Squeezes any number into **0–1**, so it can be a probability."
+    },
+    {
+     "t": "recall",
+     "q": "Odds formula?",
+     "a": "**p / (1 − p)**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does the sigmoid function do?",
+     "a": "Squeezes any number into **0–1**, so it can be a probability."
+    },
+    {
+     "q": "Odds formula?",
+     "a": "**p / (1 − p)**"
+    },
+    {
+     "q": "What is logistic regression linear in?",
+     "a": "The **log-odds** (logit)."
+    },
+    {
+     "q": "How do you turn a coefficient into an odds ratio?",
+     "a": "**e^coef** (`np.exp(coef)`)."
+    },
+    {
+     "q": "Default classification threshold?",
+     "a": "**0.5**, but it can be changed to suit the business cost of errors."
+    }
+   ]
+  },
+  {
+   "id": "cls-03",
+   "title": "Preparing data for classification",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Garbage in, wrong customers out",
+     "b": "Models need numbers, non-overlapping predictors and a fair test. A few preparation steps prevent misleading results, and they're the same for every classification algorithm."
+    },
+    {
+     "t": "ex",
+     "h": "Categories to numbers",
+     "b": "```python\ndf['monthly'] = (df['contract'] == 'Monthly').astype(int)   # 1 = monthly, 0 = annual\n\n# For a column with several categories (e.g. a 'region' column):\ndf = pd.get_dummies(df, columns=['region'], drop_first=True, dtype=int)\n```\n`drop_first=True` leaves one category as the **baseline** so the dummies don't perfectly predict each other (the \"dummy variable trap\")."
+    },
+    {
+     "t": "ex",
+     "h": "Check multicollinearity",
+     "b": "```python\nimport statsmodels.api as sm\nfrom statsmodels.stats.outliers_influence import variance_inflation_factor\n\nX = sm.add_constant(df[['tenure', 'charge', 'calls', 'monthly']])\n[round(variance_inflation_factor(X.values, i), 2) for i in range(1, X.shape[1])]\n# [1.0, 1.0, 1.0, 1.0]\n```\nAll VIFs are about 1, so no overlap. Above 5, investigate; above 10, consider dropping or combining (same rules as in regression)."
+    },
+    {
+     "t": "ex",
+     "h": "A stratified split",
+     "b": "```python\nfrom sklearn.model_selection import train_test_split\n\nX = df[['tenure', 'charge', 'calls', 'monthly']]\ny = df['churn']\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=42, stratify=y)   # 750 train, 250 test\n```\n`stratify=y` keeps the churn rate the same (about 26%) in both sets. Without it, a small test set could get too few churners to judge the model fairly. The test set has **66 churners and 184 stayers**."
+    },
+    {
+     "t": "learn",
+     "h": "Imbalanced classes",
+     "b": "When one class is rare (fraud might be 0.5% of transactions), models can just predict the majority class. Options:\n- **Start** by training on the original data and checking recall and precision.\n- **class_weight='balanced'**: tells the model to treat mistakes on the rare class as more costly.\n- **Undersampling** the majority class, or **oversampling** the minority (duplicating, or creating synthetic examples with **SMOTE**).\n- Only rebalance the **training** set, never the test set, which must reflect reality."
+    },
+    {
+     "t": "quiz",
+     "q": "What does `stratify=y` do in `train_test_split`?",
+     "o": [
+      "Sorts the data by y",
+      "Keeps the class proportions the same in train and test",
+      "Removes the minority class",
+      "Balances classes 50/50"
+     ],
+     "f": [
+      "It doesn't sort.",
+      "Right.",
+      "Nothing is removed.",
+      "It preserves the original ratio."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You oversample churners to balance the data. Which set should you do it to?",
+     "o": [
+      "The training set only",
+      "The test set only",
+      "Both sets",
+      "Neither, ever"
+     ],
+     "f": [
+      "Right. The test set must reflect real-world proportions.",
+      "Then the evaluation is unrealistic.",
+      "Balancing the test set distorts performance.",
+      "It can help training."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Turn a two-value category into a number?",
+     "a": "A **0/1 column**, e.g. `(df['contract'] == 'Monthly').astype(int)`"
+    },
+    {
+     "t": "recall",
+     "q": "Why `drop_first=True` with dummies?",
+     "a": "Leaves a **baseline** and avoids the **dummy variable trap** (perfect multicollinearity)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Turn a two-value category into a number?",
+     "a": "A **0/1 column**, e.g. `(df['contract'] == 'Monthly').astype(int)`"
+    },
+    {
+     "q": "Why `drop_first=True` with dummies?",
+     "a": "Leaves a **baseline** and avoids the **dummy variable trap** (perfect multicollinearity)."
+    },
+    {
+     "q": "What does stratify do?",
+     "a": "Keeps **class proportions** equal in train and test."
+    },
+    {
+     "q": "Four ways to handle imbalanced classes?",
+     "a": "**class_weight='balanced'**, **undersampling**, **oversampling**, **SMOTE**."
+    },
+    {
+     "q": "Should you rebalance the test set?",
+     "a": "**No**, only the training set."
+    }
+   ]
+  },
+  {
+   "id": "cls-04",
+   "title": "Logistic regression in statsmodels",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Which factors drive churn?",
+     "b": "Before predicting, the business wants to know **why** customers leave. statsmodels gives coefficients and p-values, which you turn into odds ratios that make sense to a manager."
+    },
+    {
+     "t": "ex",
+     "h": "Fit the model",
+     "b": "```python\nfrom statsmodels.formula.api import logit\n\nmodel = logit('churn ~ tenure + charge + calls + monthly', data=df).fit()\nprint(model.summary())\n```\nThe summary looks like the OLS one: a coefficient, standard error, z (instead of t), p-value and confidence interval for each predictor. Instead of R² you get a **Pseudo R-squared**, which is only useful for comparing models."
+    },
+    {
+     "t": "ex",
+     "h": "Coefficients and odds ratios",
+     "b": "```python\nmodel.params            # coefficients (log-odds)\nnp.exp(model.params)    # odds ratios\n```\n| Predictor | Coef | Odds ratio | Meaning |\n|---|---|---|---|\n| tenure | −0.053 | 0.95 | each extra month: ~5% lower odds |\n| charge | 0.027 | 1.03 | each extra £1: ~3% higher odds |\n| calls | 0.468 | 1.60 | each support call: ~60% higher odds |\n| monthly | 1.104 | 3.02 | monthly contract: ~3× the odds |\n\nAll p-values < 0.001."
+    },
+    {
+     "t": "learn",
+     "h": "Reading odds ratios",
+     "b": "- **Above 1**: raises the odds of the outcome. 1.60 means the odds are multiplied by 1.6 (a 60% increase) for each extra support call.\n- **Below 1**: lowers the odds. 0.95 means 5% lower odds per extra month of tenure.\n- **Exactly 1**: no effect.\n\nEffects are on the **odds**, not the probability, so say \"the odds of churning are about 3 times higher\", not \"3 times as likely\"."
+    },
+    {
+     "t": "learn",
+     "h": "The business story",
+     "b": "\"Customers on monthly contracts, with short tenure, higher bills and repeated support calls are the most likely to leave. The biggest lever is the contract: monthly customers have about three times the odds of churning, so offering them an annual deal could reduce churn. Each support call also raises the odds by around 60%, which suggests fixing problems the first time.\""
+    },
+    {
+     "t": "quiz",
+     "q": "An odds ratio of 0.80 for \"has loyalty card\" means…",
+     "o": [
+      "Card holders are 80% likely to churn",
+      "Card holders have 20% lower odds of churning, other things equal",
+      "The card increases churn",
+      "No effect"
+     ],
+     "f": [
+      "It's an odds ratio, not a probability.",
+      "Right.",
+      "Below 1 lowers the odds.",
+      "That would be 1.0."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "How do you convert logistic coefficients into odds ratios?",
+     "o": [
+      "Multiply by 100",
+      "`np.exp(model.params)`",
+      "`np.log(model.params)`",
+      "Divide by the intercept"
+     ],
+     "f": [
+      "That doesn't give odds ratios.",
+      "Right. e to the power of the coefficient.",
+      "That's the reverse direction.",
+      "Not how it works."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How do you interpret a logistic regression coefficient?\"",
+     "b": "The coefficient is the change in the **log-odds** of the outcome for a one-unit increase in the predictor, holding the others constant. That's hard to explain, so I **exponentiate** it to get an **odds ratio**. For example, an odds ratio of 1.6 for support calls means each extra call multiplies the odds of churning by 1.6, about a 60% increase. I'd check the p-value and confidence interval, and present it as an association rather than proven cause."
+    },
+    {
+     "t": "recall",
+     "q": "statsmodels logistic regression formula?",
+     "a": "`logit('y ~ x1 + x2', data=df).fit()`"
+    },
+    {
+     "t": "recall",
+     "q": "What does a logistic coefficient measure?",
+     "a": "Change in **log-odds** per 1-unit increase in x."
+    }
+   ],
+   "flash": [
+    {
+     "q": "statsmodels logistic regression formula?",
+     "a": "`logit('y ~ x1 + x2', data=df).fit()`"
+    },
+    {
+     "q": "What does a logistic coefficient measure?",
+     "a": "Change in **log-odds** per 1-unit increase in x."
+    },
+    {
+     "q": "Odds ratio above 1 vs below 1?",
+     "a": "**Above 1** raises the odds. **Below 1** lowers them."
+    },
+    {
+     "q": "Odds ratio 3.02 for monthly contracts means…?",
+     "a": "Monthly customers have about **3× the odds** of churning."
+    },
+    {
+     "q": "What replaces R² in a logistic summary?",
+     "a": "**Pseudo R-squared** (for comparing models only)."
+    }
+   ]
+  },
+  {
+   "id": "cls-05",
+   "title": "Logistic regression in scikit-learn",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Predict and rank customers",
+     "b": "statsmodels explains; scikit-learn **predicts** and evaluates on the test set. You'll get both a class and a **probability** for each customer, which lets you rank who to contact first."
+    },
+    {
+     "t": "ex",
+     "h": "Fit and predict",
+     "b": "```python\nfrom sklearn.linear_model import LogisticRegression\n\nlr = LogisticRegression(max_iter=1000)    # more iterations so it converges\nlr.fit(X_train, y_train)\n\npred = lr.predict(X_test)                 # 0 or 1, using a 0.5 threshold\nproba = lr.predict_proba(X_test)[:, 1]    # probability of churn (class 1)\nproba[:3].round(3)                        # [0.2, 0.309, 0.146]\n```\n`predict_proba` returns two columns: P(class 0) and P(class 1). `[:, 1]` picks the churn probability."
+    },
+    {
+     "t": "ex",
+     "h": "Rank the riskiest",
+     "b": "```python\nrisk = X_test.copy()\nrisk['churn_prob'] = proba\nrisk.sort_values('churn_prob', ascending=False).head(10)   # top 10 to call\n```\nA ranked list is often more useful to the business than yes/no labels: the retention team works down it until they run out of capacity."
+    },
+    {
+     "t": "learn",
+     "h": "Scaling and regularisation",
+     "b": "scikit-learn's logistic regression applies **regularisation** by default (`C=1.0`): it gently shrinks coefficients to reduce overfitting. Because of this, coefficients differ slightly from statsmodels, and features on very different scales (pounds vs counts) should ideally be **standardised** with `StandardScaler` first.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does `lr.predict_proba(X_test)[:, 1]` return?",
+     "o": [
+      "The predicted class labels",
+      "Each customer's probability of class 1 (churn)",
+      "The accuracy",
+      "The coefficients"
+     ],
+     "f": [
+      "That's predict().",
+      "Right.",
+      "That's score().",
+      "That's coef_."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why might a retention team prefer probabilities to 0/1 labels?",
+     "o": [
+      "Probabilities are always more accurate",
+      "They can rank customers and contact the highest-risk first",
+      "Labels can't be exported",
+      "Probabilities need no threshold"
+     ],
+     "f": [
+      "The model is the same.",
+      "Right.",
+      "They can.",
+      "True, but the real benefit is ranking."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "scikit-learn logistic regression class?",
+     "a": "`LogisticRegression()` (from `sklearn.linear_model`)"
+    },
+    {
+     "t": "recall",
+     "q": "Predicted classes vs probabilities?",
+     "a": "`.predict()` gives **classes**. `.predict_proba()[:, 1]` gives **P(class 1)**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "scikit-learn logistic regression class?",
+     "a": "`LogisticRegression()` (from `sklearn.linear_model`)"
+    },
+    {
+     "q": "Predicted classes vs probabilities?",
+     "a": "`.predict()` gives **classes**. `.predict_proba()[:, 1]` gives **P(class 1)**."
+    },
+    {
+     "q": "Why set `max_iter=1000`?",
+     "a": "So the solver has enough iterations to **converge**."
+    },
+    {
+     "q": "Why might sklearn coefficients differ from statsmodels?",
+     "a": "sklearn applies **regularisation** by default."
+    }
+   ]
+  },
+  {
+   "id": "cls-06",
+   "title": "The confusion matrix",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Which mistakes does it make?",
+     "b": "\"76% accurate\" hides **what kind** of mistakes a model makes. Wrongly flagging a loyal customer costs a discount. Missing a customer about to leave costs their whole revenue. The confusion matrix shows both."
+    },
+    {
+     "t": "learn",
+     "h": "The four outcomes",
+     "b": "| | Predicted 0 | Predicted 1 |\n|---|---|---|\n| **Actual 0** | True negative (TN) | False positive (FP) |\n| **Actual 1** | False negative (FN) | True positive (TP) |\n\n- **TP**: predicted churn, did churn ✓\n- **TN**: predicted stay, did stay ✓\n- **FP**: predicted churn, actually stayed (a false alarm, Type I error)\n- **FN**: predicted stay, actually churned (a miss, Type II error)"
+    },
+    {
+     "t": "ex",
+     "h": "Our logistic model",
+     "b": "```python\nfrom sklearn.metrics import confusion_matrix\n\nconfusion_matrix(y_test, pred)\n# [[168  16]\n#  [ 44  22]]\n```\nRows are **actual**, columns are **predicted** (scikit-learn's layout):\n- 168 stayers correctly predicted (TN), 16 false alarms (FP)\n- **44 churners missed** (FN), only 22 caught (TP)\n\nAccuracy = (168 + 22) / 250 = **76%**. It sounds fine, but the model misses two-thirds of the churners."
+    },
+    {
+     "t": "warn",
+     "h": "The accuracy paradox",
+     "b": "In the test set, 184 of 250 customers stayed. A \"model\" that always predicts **nobody churns** scores 184 / 250 = **73.6%** accuracy and catches **zero** churners.\n\nWith imbalanced classes, accuracy is misleading. Always compare with this **baseline** and look at the confusion matrix."
+    },
+    {
+     "t": "ex",
+     "h": "Spam example: costs differ",
+     "b": "- **FP** (genuine email sent to spam): you might miss an important message. Very costly.\n- **FN** (spam reaches the inbox): mildly annoying.\n\nSo a spam filter should keep false positives very low. For **disease screening** or **fraud**, missing a case (FN) is usually worse. The business context decides which error matters more."
+    },
+    {
+     "t": "quiz",
+     "q": "In churn prediction, a false negative is…",
+     "o": [
+      "A loyal customer flagged as leaving",
+      "A customer who leaves but was predicted to stay",
+      "A correct prediction of churn",
+      "A missing value"
+     ],
+     "f": [
+      "That's a false positive.",
+      "Right. A missed churner.",
+      "That's a true positive.",
+      "It's a prediction error."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "92% of transactions are genuine. A model is 92% accurate. What should you check?",
+     "o": [
+      "Whether it's just predicting \"genuine\" for everything, using the confusion matrix",
+      "Nothing, 92% is excellent",
+      "The R²",
+      "The VIF"
+     ],
+     "f": [
+      "Right. 92% is the baseline.",
+      "It may equal doing nothing.",
+      "R² is for regression.",
+      "That's about predictors."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "The four cells of a confusion matrix?",
+     "a": "**TP, TN, FP, FN**"
+    },
+    {
+     "t": "recall",
+     "q": "False positive vs false negative?",
+     "a": "**FP** = false alarm (predicted 1, actually 0). **FN** = miss (predicted 0, actually 1)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The four cells of a confusion matrix?",
+     "a": "**TP, TN, FP, FN**"
+    },
+    {
+     "q": "False positive vs false negative?",
+     "a": "**FP** = false alarm (predicted 1, actually 0). **FN** = miss (predicted 0, actually 1)."
+    },
+    {
+     "q": "scikit-learn confusion matrix layout?",
+     "a": "Rows = **actual**, columns = **predicted**: `[[TN, FP], [FN, TP]]`"
+    },
+    {
+     "q": "What is the accuracy paradox?",
+     "a": "With imbalanced classes, predicting the **majority class** gets high accuracy while catching nothing."
+    },
+    {
+     "q": "Accuracy formula?",
+     "a": "**(TP + TN) / total**"
+    }
+   ]
+  },
+  {
+   "id": "cls-07",
+   "title": "Precision, recall and F1",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The metrics that matter",
+     "b": "Precision and recall turn the confusion matrix into two plain questions: \"When the model raises an alarm, is it right?\" and \"Of all the real cases, how many did it catch?\" Interviewers ask about these constantly."
+    },
+    {
+     "t": "learn",
+     "h": "Precision and recall",
+     "b": "- **Precision** = TP / (TP + FP): of the customers we **flagged**, how many really churned? It measures **false alarms**.\n- **Recall** (sensitivity) = TP / (TP + FN): of the customers who **really churned**, how many did we catch? It measures **misses**.\n- **F1 score**: the balance of the two (their harmonic mean): 2 × P × R / (P + R)."
+    },
+    {
+     "t": "ex",
+     "h": "Our logistic model",
+     "b": "From TP 22, FP 16, FN 44:\n- **Precision** = 22 / 38 = **0.58**: when it flags someone, it's right 58% of the time.\n- **Recall** = 22 / 66 = **0.33**: it catches only a third of churners.\n- **F1** = **0.42**\n```python\nfrom sklearn.metrics import classification_report\nprint(classification_report(y_test, pred))   # precision, recall, F1 per class\n```"
+    },
+    {
+     "t": "learn",
+     "h": "Which one should you prioritise?",
+     "b": "- **Recall** when misses are costly: fraud, disease screening, churn of high-value customers.\n- **Precision** when false alarms are costly: spam filters, expensive interventions, accusing someone of fraud.\n- **F1** when you need a balance and classes are imbalanced.\n\nImproving one usually lowers the other. That's the **precision–recall trade-off**."
+    },
+    {
+     "t": "ex",
+     "h": "A memory trick",
+     "b": "- **Precision**: \"Of my **predictions**, how many were right?\"\n- **Recall**: \"Of the **real** cases, how many did I **recall** (find)?\""
+    },
+    {
+     "t": "quiz",
+     "q": "A fraud model flags 100 transactions; 20 are really fraud. There were 25 frauds in total. Precision and recall?",
+     "o": [
+      "Precision 0.80, recall 0.20",
+      "Precision 0.20, recall 0.80",
+      "Precision 0.25, recall 0.20",
+      "Both 0.20"
+     ],
+     "f": [
+      "That swaps the logic.",
+      "Right. 20 of 100 flags were correct; 20 of 25 frauds were caught.",
+      "Check the denominators.",
+      "Recall uses the 25 real frauds."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "For cancer screening, which metric usually matters most?",
+     "o": [
+      "Recall",
+      "Precision",
+      "Accuracy",
+      "R²"
+     ],
+     "f": [
+      "Right. Missing a real case is the costliest error.",
+      "False alarms matter, but follow-up tests catch them.",
+      "It hides misses when cases are rare.",
+      "That's a regression metric."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Explain precision and recall, and when you'd prioritise each.\"",
+     "b": "**Precision** is the share of positive predictions that are correct: of the customers we flagged as likely to churn, how many actually did. **Recall** is the share of actual positives the model catches: of all the customers who churned, how many we flagged. I'd prioritise **recall** when missing a case is expensive, like fraud or losing a high-value customer, and **precision** when acting on a false alarm is expensive or harmful, like blocking a genuine payment. Often you agree the trade-off with the business by looking at the costs of each error."
+    },
+    {
+     "t": "recall",
+     "q": "Precision formula?",
+     "a": "**TP / (TP + FP)**"
+    },
+    {
+     "t": "recall",
+     "q": "Recall formula?",
+     "a": "**TP / (TP + FN)**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Precision formula?",
+     "a": "**TP / (TP + FP)**"
+    },
+    {
+     "q": "Recall formula?",
+     "a": "**TP / (TP + FN)**"
+    },
+    {
+     "q": "Precision in plain English?",
+     "a": "Of the cases we **flagged**, how many were right?"
+    },
+    {
+     "q": "Recall in plain English?",
+     "a": "Of the **real** cases, how many did we catch?"
+    },
+    {
+     "q": "What is F1?",
+     "a": "The **harmonic mean** of precision and recall."
+    },
+    {
+     "q": "When do you prioritise recall?",
+     "a": "When **missing** a case is costly (fraud, disease, churn)."
+    }
+   ]
+  },
+  {
+   "id": "cls-08",
+   "title": "Thresholds and ROC/AUC",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Tune the model to the business",
+     "b": "The 0.5 threshold is just a default. Moving it lets you trade false alarms for catches, to match what the business can afford. AUC tells you how good the model's **ranking** is, whatever threshold you pick."
+    },
+    {
+     "t": "ex",
+     "h": "Lowering the threshold",
+     "b": "```python\nproba = lr.predict_proba(X_test)[:, 1]\npred_30 = (proba >= 0.3).astype(int)       # flag anyone with ≥ 30% risk\n```\n| | Threshold 0.5 | Threshold 0.3 |\n|---|---|---|\n| Churners caught (TP) | 22 | 48 |\n| False alarms (FP) | 16 | 48 |\n| Churners missed (FN) | 44 | 18 |\n| Precision | 0.58 | 0.50 |\n| Recall | 0.33 | 0.73 |\n\nAt 0.3, the model catches **48 of 66** churners instead of 22, at the cost of more false alarms (48 instead of 16)."
+    },
+    {
+     "t": "learn",
+     "h": "Choosing a threshold",
+     "b": "Think in costs. If a retention offer costs £20 and a lost customer costs £600 a year, a false alarm is cheap and a miss is expensive, so use a **lower** threshold. If the action is costly or intrusive, use a **higher** one.\n\n`class_weight='balanced'` has a similar effect: it pushes the model towards catching the minority class. Here it raised recall to 0.77."
+    },
+    {
+     "t": "learn",
+     "h": "ROC curve and AUC",
+     "b": "The **ROC curve** plots the true positive rate (recall) against the false positive rate at **every** threshold.\n\n**AUC** (area under the curve) summarises it:\n- **0.5** = no better than random guessing\n- **0.7–0.8** = acceptable\n- **0.8–0.9** = good\n- **1.0** = perfect ranking\n\nAUC = the chance a random churner gets a **higher** score than a random stayer.\n```python\nfrom sklearn.metrics import roc_auc_score\nroc_auc_score(y_test, proba)     # 0.794\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "Lowering the threshold from 0.5 to 0.3 usually…",
+     "o": [
+      "Raises recall and lowers precision",
+      "Raises both",
+      "Lowers recall",
+      "Changes the AUC"
+     ],
+     "f": [
+      "Right. More customers get flagged.",
+      "There's a trade-off.",
+      "More flags means more catches.",
+      "AUC covers all thresholds, so it stays the same."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "AUC = 0.5 means…",
+     "o": [
+      "Perfect model",
+      "50% accuracy",
+      "The model ranks no better than random",
+      "Half the data was used"
+     ],
+     "f": [
+      "That's 1.0.",
+      "AUC isn't accuracy.",
+      "Right.",
+      "Not related."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "Effect of lowering the threshold?",
+     "a": "**Higher recall**, **lower precision** (more flags)."
+    },
+    {
+     "t": "recall",
+     "q": "How do you choose a threshold?",
+     "a": "By the **business cost** of false positives vs false negatives."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Effect of lowering the threshold?",
+     "a": "**Higher recall**, **lower precision** (more flags)."
+    },
+    {
+     "q": "How do you choose a threshold?",
+     "a": "By the **business cost** of false positives vs false negatives."
+    },
+    {
+     "q": "What does the ROC curve plot?",
+     "a": "**True positive rate vs false positive rate** at every threshold."
+    },
+    {
+     "q": "AUC of 0.5 vs 1.0?",
+     "a": "**0.5** = random. **1.0** = perfect ranking."
+    },
+    {
+     "q": "AUC in plain English?",
+     "a": "The chance a random positive is ranked **above** a random negative."
+    }
+   ]
+  },
+  {
+   "id": "cls-09",
+   "title": "Decision trees",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "A flowchart anyone can read",
+     "b": "A decision tree asks a series of yes/no questions: \"Tenure under 35 months? More than one support call?\" and ends in a prediction. Managers can follow the logic, and it handles non-linear patterns without any maths on your part."
+    },
+    {
+     "t": "learn",
+     "h": "Structure",
+     "b": "- **Root node**: the first split, on the most useful question.\n- **Internal (decision) nodes**: further splits.\n- **Branches**: the yes/no paths.\n- **Leaf (terminal) nodes**: the final predictions.\n- **Depth**: how many questions deep the tree goes.\n\nTrees can do **classification** (predict a class) or **regression** (predict a number, the average of the leaf). This is the **CART** algorithm (Classification And Regression Trees)."
+    },
+    {
+     "t": "learn",
+     "h": "How it picks a split: purity",
+     "b": "At each node the tree tries every possible split and picks the one that makes the groups **purest** (most homogeneous).\n- **Gini index**: 0 = pure (all one class); 0.5 = a 50/50 mix (the worst for two classes). An 80/20 node has Gini 1 − (0.8² + 0.2²) = **0.32**.\n- **Entropy**: 0 = pure, 1 = a 50/50 mix (two classes).\n\nscikit-learn uses Gini by default (`criterion='gini'`)."
+    },
+    {
+     "t": "ex",
+     "h": "Build and read a tree",
+     "b": "```python\nfrom sklearn.tree import DecisionTreeClassifier, export_text, plot_tree\n\ntree = DecisionTreeClassifier(max_depth=3, random_state=42)\ntree.fit(X_train, y_train)\nprint(export_text(tree, feature_names=list(X.columns)))\n```\nThe first split is **tenure ≤ 34.5**. One path to \"churn\": tenure ≤ 34.5 → calls > 1.5 → charge > £47.66. In words: **newer customers with repeated support calls and higher bills** are flagged. `plot_tree(tree, feature_names=X.columns, filled=True)` draws it."
+    },
+    {
+     "t": "learn",
+     "h": "Strengths and weaknesses",
+     "b": "**Strengths**: easy to explain, no scaling needed, captures interactions and non-linear effects, handles mixed data.\n\n**Weaknesses**: **overfits** easily if allowed to grow, **unstable** (small data changes can give a very different tree), and splits are axis-aligned steps rather than smooth curves."
+    },
+    {
+     "t": "quiz",
+     "q": "A node has 50 churners and 50 stayers. Its Gini index is…",
+     "o": [
+      "0",
+      "0.5",
+      "1",
+      "0.25"
+     ],
+     "f": [
+      "0 means pure.",
+      "Right. The maximum for two classes: 1 − (0.5² + 0.5²).",
+      "That's entropy's maximum.",
+      "Recalculate: 1 − 0.25 − 0.25."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What's at the end of each branch of a decision tree?",
+     "o": [
+      "The root node",
+      "A leaf node with the prediction",
+      "The Gini index",
+      "A coefficient"
+     ],
+     "f": [
+      "That's the start.",
+      "Right.",
+      "That's measured at each node.",
+      "Trees don't have coefficients."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Parts of a decision tree?",
+     "a": "**Root node**, **internal nodes**, **branches**, **leaf nodes**."
+    },
+    {
+     "t": "recall",
+     "q": "How does a tree choose a split?",
+     "a": "The split that makes child nodes **purest** (lowest Gini or entropy)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Parts of a decision tree?",
+     "a": "**Root node**, **internal nodes**, **branches**, **leaf nodes**."
+    },
+    {
+     "q": "How does a tree choose a split?",
+     "a": "The split that makes child nodes **purest** (lowest Gini or entropy)."
+    },
+    {
+     "q": "Gini index range for two classes?",
+     "a": "**0** (pure) to **0.5** (50/50)."
+    },
+    {
+     "q": "What does CART stand for?",
+     "a": "**Classification And Regression Trees**."
+    },
+    {
+     "q": "Biggest weakness of a single tree?",
+     "a": "**Overfitting** (and instability)."
+    },
+    {
+     "q": "Print a tree's rules as text?",
+     "a": "`export_text(tree, feature_names=...)`"
+    }
+   ]
+  },
+  {
+   "id": "cls-10",
+   "title": "Overfitting, pruning and tuning",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "A tree that memorises is useless",
+     "b": "Left alone, a tree keeps splitting until every leaf is pure, memorising each training customer. It looks perfect on training data and disappoints on new customers. Pruning and tuning fix this."
+    },
+    {
+     "t": "ex",
+     "h": "The overfitting problem",
+     "b": "```python\nfull = DecisionTreeClassifier(random_state=42).fit(X_train, y_train)\nfull.get_depth(), full.get_n_leaves()     # 18 levels, 197 leaves\nfull.score(X_train, y_train)              # 1.00 train accuracy\nfull.score(X_test, y_test)                # 0.67 test accuracy\n```\n100% on training, 67% on test: **worse than the 73.6% \"predict nobody churns\" baseline**. The depth-3 tree scores 0.775 train and **0.72** test: simpler, more honest, more useful."
+    },
+    {
+     "t": "learn",
+     "h": "Pruning strategies",
+     "b": "- **Pre-pruning** (early stopping): limit growth with `max_depth`, `min_samples_split`, `min_samples_leaf` (e.g. every leaf needs at least 20 customers).\n- **Post-pruning**: grow the full tree, then cut back weak branches. In scikit-learn: **cost complexity pruning** with `ccp_alpha` (bigger = simpler tree).\n\nSimpler trees are also easier to explain to stakeholders."
+    },
+    {
+     "t": "ex",
+     "h": "Cross-validation and grid search",
+     "b": "```python\nfrom sklearn.model_selection import GridSearchCV\n\nparams = {'max_depth': [2, 3, 4, 5, 6], 'min_samples_leaf': [1, 10, 20]}\ngrid = GridSearchCV(DecisionTreeClassifier(random_state=42), params,\n                    cv=5, scoring='f1')        # 5-fold cross-validation\ngrid.fit(X_train, y_train)\ngrid.best_params_       # {'max_depth': 2, 'min_samples_leaf': 1}\n```\n**Cross-validation** splits the training data into 5 parts, trains on 4 and checks on the 5th, five times over. That gives a more reliable score than one split, and the test set stays untouched until the very end."
+    },
+    {
+     "t": "quiz",
+     "q": "A tree scores 100% on training data and 67% on test data. What's happening?",
+     "o": [
+      "Overfitting",
+      "Underfitting",
+      "Perfect model",
+      "Data leakage"
+     ],
+     "f": [
+      "Right. It memorised the training data.",
+      "An underfit tree scores badly on both.",
+      "Test performance says no.",
+      "Leakage usually inflates test scores."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "What does `min_samples_leaf=20` do?",
+     "o": [
+      "Grows 20 trees",
+      "Every leaf must contain at least 20 training rows, limiting overfitting",
+      "Limits the tree to 20 levels",
+      "Uses 20% test data"
+     ],
+     "f": [
+      "That's a random forest setting.",
+      "Right.",
+      "That's max_depth.",
+      "That's test_size."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Pre-pruning vs post-pruning?",
+     "a": "**Pre** = stop growth early (max_depth, min_samples_leaf). **Post** = grow fully, then cut back (ccp_alpha)."
+    },
+    {
+     "t": "recall",
+     "q": "Three pre-pruning settings?",
+     "a": "`max_depth`, `min_samples_split`, `min_samples_leaf`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Pre-pruning vs post-pruning?",
+     "a": "**Pre** = stop growth early (max_depth, min_samples_leaf). **Post** = grow fully, then cut back (ccp_alpha)."
+    },
+    {
+     "q": "Three pre-pruning settings?",
+     "a": "`max_depth`, `min_samples_split`, `min_samples_leaf`"
+    },
+    {
+     "q": "What is k-fold cross-validation?",
+     "a": "Train on k−1 parts and test on the remaining one, **k times**, then average."
+    },
+    {
+     "q": "What does GridSearchCV do?",
+     "a": "Tries every combination of settings with **cross-validation** and picks the best."
+    },
+    {
+     "q": "Sign of an overfit tree?",
+     "a": "**Very high train** score, much **lower test** score."
+    }
+   ]
+  },
+  {
+   "id": "cls-11",
+   "title": "Random forests",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Many trees beat one",
+     "b": "One tree is unstable and overfits. A **random forest** grows hundreds of different trees and lets them **vote**. The errors of individual trees partly cancel out, so it's usually more accurate and stable. It's one of the most widely used models in industry."
+    },
+    {
+     "t": "learn",
+     "h": "How it works",
+     "b": "1. **Bootstrap**: each tree trains on a random sample of rows, drawn **with replacement**.\n2. **Random features**: at each split, a tree only considers a random subset of columns, so the trees differ.\n3. **Vote**: for classification, the forest predicts the **majority vote** (or average probability); for regression, the **average**.\n\nCombining many models this way is called **bagging** (bootstrap aggregating), a type of **ensemble** method."
+    },
+    {
+     "t": "ex",
+     "h": "Fit a forest",
+     "b": "```python\nfrom sklearn.ensemble import RandomForestClassifier\n\nrf = RandomForestClassifier(n_estimators=200, random_state=42)  # 200 trees\nrf.fit(X_train, y_train)\nrf.score(X_test, y_test)                  # 0.724\npd.Series(rf.feature_importances_, index=X.columns).sort_values(ascending=False)\n# charge 0.44, tenure 0.38, calls 0.13, monthly 0.06\n```\nUseful settings: `n_estimators` (number of trees), `max_depth`, `min_samples_leaf`, `class_weight='balanced'`."
+    },
+    {
+     "t": "warn",
+     "h": "Not always the winner, and importance isn't effect",
+     "b": "On this data the forest's AUC (0.74) is **lower** than logistic regression's (0.79), because the true pattern is fairly simple and smooth. Always compare models on the same test set.\n\n**Feature importance** ranks charge first, yet logistic regression showed the monthly contract has the biggest effect on odds. Default importance favours **continuous** columns with many possible split points, and it says nothing about **direction**. Use it as a rough guide, not proof."
+    },
+    {
+     "t": "learn",
+     "h": "Trees vs forests",
+     "b": "| | Decision tree | Random forest |\n|---|---|---|\n| Interpretable | Yes, a flowchart | Hard, hundreds of trees |\n| Overfitting | Prone | Much less |\n| Speed | Fast | Slower |\n| Accuracy | Lower, unstable | Usually higher, stable |"
+    },
+    {
+     "t": "quiz",
+     "q": "How does a random forest make a classification prediction?",
+     "o": [
+      "Uses the single best tree",
+      "Takes the majority vote (or average probability) of all its trees",
+      "Fits a straight line",
+      "Picks a random tree"
+     ],
+     "f": [
+      "It combines all the trees.",
+      "Right.",
+      "That's linear regression.",
+      "The randomness is in training, not prediction."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why does a random forest usually overfit less than one tree?",
+     "o": [
+      "Averaging many different trees cancels out individual trees' errors",
+      "It uses fewer columns overall",
+      "It's always pruned to depth 2",
+      "It ignores the training data"
+     ],
+     "f": [
+      "Right.",
+      "Each split sees a subset, but all columns get used.",
+      "Not by default.",
+      "It learns from it."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "What is a random forest?",
+     "a": "An **ensemble** of many decision trees that **vote**."
+    },
+    {
+     "t": "recall",
+     "q": "Two sources of randomness in a random forest?",
+     "a": "**Bootstrap samples of rows** and **random subsets of features** at each split."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a random forest?",
+     "a": "An **ensemble** of many decision trees that **vote**."
+    },
+    {
+     "q": "Two sources of randomness in a random forest?",
+     "a": "**Bootstrap samples of rows** and **random subsets of features** at each split."
+    },
+    {
+     "q": "What is bagging?",
+     "a": "**Bootstrap aggregating**: train models on resampled data and combine them."
+    },
+    {
+     "q": "Main setting for the number of trees?",
+     "a": "`n_estimators`"
+    },
+    {
+     "q": "Caution with feature importance?",
+     "a": "It favours continuous features and shows **no direction**, so it's not an effect size."
+    },
+    {
+     "q": "Tree vs forest trade-off?",
+     "a": "A forest is **more accurate and stable**, but **less interpretable** and slower."
+    }
+   ]
+  },
+  {
+   "id": "cls-12",
+   "title": "Choosing and explaining a model",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The best model is the one that gets used",
+     "b": "Your job doesn't end at the highest score. The model has to answer the business question, be trusted by the people using it, and lead to an action."
+    },
+    {
+     "t": "ex",
+     "h": "Comparing our models",
+     "b": "| Model | Test accuracy | Recall (churn) | AUC |\n|---|---|---|---|\n| Baseline: nobody churns | 0.736 | 0.00 | 0.50 |\n| Logistic regression | 0.760 | 0.33 | 0.79 |\n| Logistic, threshold 0.3 | 0.736 | 0.73 | 0.79 |\n| Decision tree, depth 3 | 0.720 | 0.36 | – |\n| Random forest | 0.724 | 0.38 | 0.74 |\n\nRecommendation: **logistic regression with a 0.3 threshold**. It catches nearly three-quarters of churners, ranks customers best (highest AUC), and its odds ratios explain **why**."
+    },
+    {
+     "t": "learn",
+     "h": "How to choose",
+     "b": "- **Business metric first**: recall, precision or AUC, agreed with stakeholders.\n- **Beat the baseline**: always compare to \"predict the majority class\".\n- **Explainability**: regulated decisions (credit, insurance, hiring) often need models you can explain.\n- **Simplicity**: if two models perform about the same, choose the simpler one.\n- **Monitor** after deployment: customer behaviour changes, so performance drifts."
+    },
+    {
+     "t": "learn",
+     "h": "Other models to know",
+     "b": "- **Multinomial logistic regression**: three or more classes (e.g. low/medium/high value). `LogisticRegression` handles this automatically.\n- **Regression trees and forests**: `DecisionTreeRegressor` and `RandomForestRegressor` predict numbers.\n- **Gradient boosting** (XGBoost, LightGBM): builds trees one after another, each fixing the last one's errors. Often the top performer on tables of data.\n- **k-nearest neighbours**: classifies by the most common class among the most similar rows.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Two models have the same AUC. One is logistic regression and one is a large random forest. For a credit decision, which do you pick?",
+     "o": [
+      "Logistic regression: equal performance and easier to explain",
+      "The random forest: forests are always better",
+      "Neither",
+      "Whichever trained faster"
+     ],
+     "f": [
+      "Right. Credit decisions need explanations.",
+      "They aren't always, and explanation matters here.",
+      "One of them is fine.",
+      "Speed isn't the main issue here."
+     ],
+     "a": 0
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Walk me through how you'd build a churn model.\"",
+     "b": "I'd agree the definition of churn and how the predictions will be used, for example a weekly call list for the retention team. Then: explore the data and the churn rate, prepare features (dummies, check multicollinearity), and do a stratified train/test split. I'd start with **logistic regression** as an explainable baseline, then try a **decision tree** and a **random forest**, tuning with cross-validation. I'd compare them on the test set using the **confusion matrix, recall, precision and AUC** against a do-nothing baseline, choose a threshold based on the cost of a missed churner versus an unnecessary offer, and present the main drivers (like contract type and support calls) with a recommended action."
+    },
+    {
+     "t": "recall",
+     "q": "First comparison for any classifier?",
+     "a": "The **baseline** of always predicting the majority class."
+    },
+    {
+     "t": "recall",
+     "q": "Why might you choose a simpler model?",
+     "a": "Similar performance, **easier to explain**, more stable, quicker to run."
+    }
+   ],
+   "flash": [
+    {
+     "q": "First comparison for any classifier?",
+     "a": "The **baseline** of always predicting the majority class."
+    },
+    {
+     "q": "Why might you choose a simpler model?",
+     "a": "Similar performance, **easier to explain**, more stable, quicker to run."
+    },
+    {
+     "q": "Model for three or more classes?",
+     "a": "**Multinomial logistic regression** (or trees/forests)."
+    },
+    {
+     "q": "Tree models that predict numbers?",
+     "a": "`DecisionTreeRegressor`, `RandomForestRegressor`"
+    },
+    {
+     "q": "What is gradient boosting?",
+     "a": "Trees built **one after another**, each correcting the previous errors."
+    }
+   ]
+  }
+ ]
+}

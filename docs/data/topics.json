@@ -59,7 +59,8 @@
   "id": "classification",
   "name": "Machine Learning: Classification",
   "icon": "tree",
-  "blurb": "Logistic regression, decision trees and random forests."
+  "blurb": "Logistic regression, decision trees and random forests: predict who will churn, and judge models with the right metrics.",
+  "file": "data/classification.json"
  },
  {
   "id": "clustering",

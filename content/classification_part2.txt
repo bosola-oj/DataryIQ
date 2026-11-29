@@ -1,0 +1,321 @@
+=== cls-07 | Precision, recall and F1 | 8
+--- why: The metrics that matter
+Precision and recall turn the confusion matrix into two plain questions: "When the model raises an alarm, is it right?" and "Of all the real cases, how many did it catch?" Interviewers ask about these constantly.
+--- learn: Precision and recall
+- **Precision** = TP / (TP + FP): of the customers we **flagged**, how many really churned? It measures **false alarms**.
+- **Recall** (sensitivity) = TP / (TP + FN): of the customers who **really churned**, how many did we catch? It measures **misses**.
+- **F1 score**: the balance of the two (their harmonic mean): 2 × P × R / (P + R).
+--- ex: Our logistic model
+From TP 22, FP 16, FN 44:
+- **Precision** = 22 / 38 = **0.58**: when it flags someone, it's right 58% of the time.
+- **Recall** = 22 / 66 = **0.33**: it catches only a third of churners.
+- **F1** = **0.42**
+```python
+from sklearn.metrics import classification_report
+print(classification_report(y_test, pred))   # precision, recall, F1 per class
+```
+--- learn: Which one should you prioritise?
+- **Recall** when misses are costly: fraud, disease screening, churn of high-value customers.
+- **Precision** when false alarms are costly: spam filters, expensive interventions, accusing someone of fraud.
+- **F1** when you need a balance and classes are imbalanced.
+
+Improving one usually lowers the other. That's the **precision–recall trade-off**.
+--- ex: A memory trick
+- **Precision**: "Of my **predictions**, how many were right?"
+- **Recall**: "Of the **real** cases, how many did I **recall** (find)?"
+--- quiz
+A fraud model flags 100 transactions; 20 are really fraud. There were 25 frauds in total. Precision and recall?
+* Precision 0.80, recall 0.20 || That swaps the logic.
+*+ Precision 0.20, recall 0.80 || Right. 20 of 100 flags were correct; 20 of 25 frauds were caught.
+* Precision 0.25, recall 0.20 || Check the denominators.
+* Both 0.20 || Recall uses the 25 real frauds.
+--- quiz
+For cancer screening, which metric usually matters most?
+*+ Recall || Right. Missing a real case is the costliest error.
+* Precision || False alarms matter, but follow-up tests catch them.
+* Accuracy || It hides misses when cases are rare.
+* R² || That's a regression metric.
+--- real: Interview question
+Q: "Explain precision and recall, and when you'd prioritise each."
+**Precision** is the share of positive predictions that are correct: of the customers we flagged as likely to churn, how many actually did. **Recall** is the share of actual positives the model catches: of all the customers who churned, how many we flagged. I'd prioritise **recall** when missing a case is expensive, like fraud or losing a high-value customer, and **precision** when acting on a false alarm is expensive or harmful, like blocking a genuine payment. Often you agree the trade-off with the business by looking at the costs of each error.
+--- flash
+Q: Precision formula?
+A: **TP / (TP + FP)**
+Q: Recall formula?
+A: **TP / (TP + FN)**
+Q: Precision in plain English?
+A: Of the cases we **flagged**, how many were right?
+Q: Recall in plain English?
+A: Of the **real** cases, how many did we catch?
+Q: What is F1?
+A: The **harmonic mean** of precision and recall.
+Q: When do you prioritise recall?
+A: When **missing** a case is costly (fraud, disease, churn).
+
+=== cls-08 | Thresholds and ROC/AUC | 8
+--- why: Tune the model to the business
+The 0.5 threshold is just a default. Moving it lets you trade false alarms for catches, to match what the business can afford. AUC tells you how good the model's **ranking** is, whatever threshold you pick.
+--- ex: Lowering the threshold
+```python
+proba = lr.predict_proba(X_test)[:, 1]
+pred_30 = (proba >= 0.3).astype(int)       # flag anyone with ≥ 30% risk
+```
+| | Threshold 0.5 | Threshold 0.3 |
+|---|---|---|
+| Churners caught (TP) | 22 | 48 |
+| False alarms (FP) | 16 | 48 |
+| Churners missed (FN) | 44 | 18 |
+| Precision | 0.58 | 0.50 |
+| Recall | 0.33 | 0.73 |
+
+At 0.3, the model catches **48 of 66** churners instead of 22, at the cost of more false alarms (48 instead of 16).
+--- learn: Choosing a threshold
+Think in costs. If a retention offer costs £20 and a lost customer costs £600 a year, a false alarm is cheap and a miss is expensive, so use a **lower** threshold. If the action is costly or intrusive, use a **higher** one.
+
+`class_weight='balanced'` has a similar effect: it pushes the model towards catching the minority class. Here it raised recall to 0.77.
+--- learn: ROC curve and AUC
+The **ROC curve** plots the true positive rate (recall) against the false positive rate at **every** threshold.
+
+**AUC** (area under the curve) summarises it:
+- **0.5** = no better than random guessing
+- **0.7–0.8** = acceptable
+- **0.8–0.9** = good
+- **1.0** = perfect ranking
+
+AUC = the chance a random churner gets a **higher** score than a random stayer.
+```python
+from sklearn.metrics import roc_auc_score
+roc_auc_score(y_test, proba)     # 0.794
+```
+--- quiz
+Lowering the threshold from 0.5 to 0.3 usually…
+*+ Raises recall and lowers precision || Right. More customers get flagged.
+* Raises both || There's a trade-off.
+* Lowers recall || More flags means more catches.
+* Changes the AUC || AUC covers all thresholds, so it stays the same.
+--- quiz
+AUC = 0.5 means…
+* Perfect model || That's 1.0.
+* 50% accuracy || AUC isn't accuracy.
+*+ The model ranks no better than random || Right.
+* Half the data was used || Not related.
+--- flash
+Q: Effect of lowering the threshold?
+A: **Higher recall**, **lower precision** (more flags).
+Q: How do you choose a threshold?
+A: By the **business cost** of false positives vs false negatives.
+Q: What does the ROC curve plot?
+A: **True positive rate vs false positive rate** at every threshold.
+Q: AUC of 0.5 vs 1.0?
+A: **0.5** = random. **1.0** = perfect ranking.
+Q: AUC in plain English?
+A: The chance a random positive is ranked **above** a random negative.
+
+=== cls-09 | Decision trees | 9
+--- why: A flowchart anyone can read
+A decision tree asks a series of yes/no questions: "Tenure under 35 months? More than one support call?" and ends in a prediction. Managers can follow the logic, and it handles non-linear patterns without any maths on your part.
+--- learn: Structure
+- **Root node**: the first split, on the most useful question.
+- **Internal (decision) nodes**: further splits.
+- **Branches**: the yes/no paths.
+- **Leaf (terminal) nodes**: the final predictions.
+- **Depth**: how many questions deep the tree goes.
+
+Trees can do **classification** (predict a class) or **regression** (predict a number, the average of the leaf). This is the **CART** algorithm (Classification And Regression Trees).
+--- learn: How it picks a split: purity
+At each node the tree tries every possible split and picks the one that makes the groups **purest** (most homogeneous).
+- **Gini index**: 0 = pure (all one class); 0.5 = a 50/50 mix (the worst for two classes). An 80/20 node has Gini 1 − (0.8² + 0.2²) = **0.32**.
+- **Entropy**: 0 = pure, 1 = a 50/50 mix (two classes).
+
+scikit-learn uses Gini by default (`criterion='gini'`).
+--- ex: Build and read a tree
+```python
+from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
+
+tree = DecisionTreeClassifier(max_depth=3, random_state=42)
+tree.fit(X_train, y_train)
+print(export_text(tree, feature_names=list(X.columns)))
+```
+The first split is **tenure ≤ 34.5**. One path to "churn": tenure ≤ 34.5 → calls > 1.5 → charge > £47.66. In words: **newer customers with repeated support calls and higher bills** are flagged. `plot_tree(tree, feature_names=X.columns, filled=True)` draws it.
+--- learn: Strengths and weaknesses
+**Strengths**: easy to explain, no scaling needed, captures interactions and non-linear effects, handles mixed data.
+
+**Weaknesses**: **overfits** easily if allowed to grow, **unstable** (small data changes can give a very different tree), and splits are axis-aligned steps rather than smooth curves.
+--- quiz
+A node has 50 churners and 50 stayers. Its Gini index is…
+* 0 || 0 means pure.
+*+ 0.5 || Right. The maximum for two classes: 1 − (0.5² + 0.5²).
+* 1 || That's entropy's maximum.
+* 0.25 || Recalculate: 1 − 0.25 − 0.25.
+--- quiz
+What's at the end of each branch of a decision tree?
+* The root node || That's the start.
+*+ A leaf node with the prediction || Right.
+* The Gini index || That's measured at each node.
+* A coefficient || Trees don't have coefficients.
+--- flash
+Q: Parts of a decision tree?
+A: **Root node**, **internal nodes**, **branches**, **leaf nodes**.
+Q: How does a tree choose a split?
+A: The split that makes child nodes **purest** (lowest Gini or entropy).
+Q: Gini index range for two classes?
+A: **0** (pure) to **0.5** (50/50).
+Q: What does CART stand for?
+A: **Classification And Regression Trees**.
+Q: Biggest weakness of a single tree?
+A: **Overfitting** (and instability).
+Q: Print a tree's rules as text?
+A: `export_text(tree, feature_names=...)`
+
+=== cls-10 | Overfitting, pruning and tuning | 8
+--- why: A tree that memorises is useless
+Left alone, a tree keeps splitting until every leaf is pure, memorising each training customer. It looks perfect on training data and disappoints on new customers. Pruning and tuning fix this.
+--- ex: The overfitting problem
+```python
+full = DecisionTreeClassifier(random_state=42).fit(X_train, y_train)
+full.get_depth(), full.get_n_leaves()     # 18 levels, 197 leaves
+full.score(X_train, y_train)              # 1.00 train accuracy
+full.score(X_test, y_test)                # 0.67 test accuracy
+```
+100% on training, 67% on test: **worse than the 73.6% "predict nobody churns" baseline**. The depth-3 tree scores 0.775 train and **0.72** test: simpler, more honest, more useful.
+--- learn: Pruning strategies
+- **Pre-pruning** (early stopping): limit growth with `max_depth`, `min_samples_split`, `min_samples_leaf` (e.g. every leaf needs at least 20 customers).
+- **Post-pruning**: grow the full tree, then cut back weak branches. In scikit-learn: **cost complexity pruning** with `ccp_alpha` (bigger = simpler tree).
+
+Simpler trees are also easier to explain to stakeholders.
+--- ex: Cross-validation and grid search
+```python
+from sklearn.model_selection import GridSearchCV
+
+params = {'max_depth': [2, 3, 4, 5, 6], 'min_samples_leaf': [1, 10, 20]}
+grid = GridSearchCV(DecisionTreeClassifier(random_state=42), params,
+                    cv=5, scoring='f1')        # 5-fold cross-validation
+grid.fit(X_train, y_train)
+grid.best_params_       # {'max_depth': 2, 'min_samples_leaf': 1}
+```
+**Cross-validation** splits the training data into 5 parts, trains on 4 and checks on the 5th, five times over. That gives a more reliable score than one split, and the test set stays untouched until the very end.
+--- quiz
+A tree scores 100% on training data and 67% on test data. What's happening?
+*+ Overfitting || Right. It memorised the training data.
+* Underfitting || An underfit tree scores badly on both.
+* Perfect model || Test performance says no.
+* Data leakage || Leakage usually inflates test scores.
+--- quiz
+What does `min_samples_leaf=20` do?
+* Grows 20 trees || That's a random forest setting.
+*+ Every leaf must contain at least 20 training rows, limiting overfitting || Right.
+* Limits the tree to 20 levels || That's max_depth.
+* Uses 20% test data || That's test_size.
+--- flash
+Q: Pre-pruning vs post-pruning?
+A: **Pre** = stop growth early (max_depth, min_samples_leaf). **Post** = grow fully, then cut back (ccp_alpha).
+Q: Three pre-pruning settings?
+A: `max_depth`, `min_samples_split`, `min_samples_leaf`
+Q: What is k-fold cross-validation?
+A: Train on k−1 parts and test on the remaining one, **k times**, then average.
+Q: What does GridSearchCV do?
+A: Tries every combination of settings with **cross-validation** and picks the best.
+Q: Sign of an overfit tree?
+A: **Very high train** score, much **lower test** score.
+
+=== cls-11 | Random forests | 8
+--- why: Many trees beat one
+One tree is unstable and overfits. A **random forest** grows hundreds of different trees and lets them **vote**. The errors of individual trees partly cancel out, so it's usually more accurate and stable. It's one of the most widely used models in industry.
+--- learn: How it works
+1. **Bootstrap**: each tree trains on a random sample of rows, drawn **with replacement**.
+2. **Random features**: at each split, a tree only considers a random subset of columns, so the trees differ.
+3. **Vote**: for classification, the forest predicts the **majority vote** (or average probability); for regression, the **average**.
+
+Combining many models this way is called **bagging** (bootstrap aggregating), a type of **ensemble** method.
+--- ex: Fit a forest
+```python
+from sklearn.ensemble import RandomForestClassifier
+
+rf = RandomForestClassifier(n_estimators=200, random_state=42)  # 200 trees
+rf.fit(X_train, y_train)
+rf.score(X_test, y_test)                  # 0.724
+pd.Series(rf.feature_importances_, index=X.columns).sort_values(ascending=False)
+# charge 0.44, tenure 0.38, calls 0.13, monthly 0.06
+```
+Useful settings: `n_estimators` (number of trees), `max_depth`, `min_samples_leaf`, `class_weight='balanced'`.
+--- warn: Not always the winner, and importance isn't effect
+On this data the forest's AUC (0.74) is **lower** than logistic regression's (0.79), because the true pattern is fairly simple and smooth. Always compare models on the same test set.
+
+**Feature importance** ranks charge first, yet logistic regression showed the monthly contract has the biggest effect on odds. Default importance favours **continuous** columns with many possible split points, and it says nothing about **direction**. Use it as a rough guide, not proof.
+--- learn: Trees vs forests
+| | Decision tree | Random forest |
+|---|---|---|
+| Interpretable | Yes, a flowchart | Hard, hundreds of trees |
+| Overfitting | Prone | Much less |
+| Speed | Fast | Slower |
+| Accuracy | Lower, unstable | Usually higher, stable |
+--- quiz
+How does a random forest make a classification prediction?
+* Uses the single best tree || It combines all the trees.
+*+ Takes the majority vote (or average probability) of all its trees || Right.
+* Fits a straight line || That's linear regression.
+* Picks a random tree || The randomness is in training, not prediction.
+--- quiz
+Why does a random forest usually overfit less than one tree?
+*+ Averaging many different trees cancels out individual trees' errors || Right.
+* It uses fewer columns overall || Each split sees a subset, but all columns get used.
+* It's always pruned to depth 2 || Not by default.
+* It ignores the training data || It learns from it.
+--- flash
+Q: What is a random forest?
+A: An **ensemble** of many decision trees that **vote**.
+Q: Two sources of randomness in a random forest?
+A: **Bootstrap samples of rows** and **random subsets of features** at each split.
+Q: What is bagging?
+A: **Bootstrap aggregating**: train models on resampled data and combine them.
+Q: Main setting for the number of trees?
+A: `n_estimators`
+Q: Caution with feature importance?
+A: It favours continuous features and shows **no direction**, so it's not an effect size.
+Q: Tree vs forest trade-off?
+A: A forest is **more accurate and stable**, but **less interpretable** and slower.
+
+=== cls-12 | Choosing and explaining a model | 7
+--- why: The best model is the one that gets used
+Your job doesn't end at the highest score. The model has to answer the business question, be trusted by the people using it, and lead to an action.
+--- ex: Comparing our models
+| Model | Test accuracy | Recall (churn) | AUC |
+|---|---|---|---|
+| Baseline: nobody churns | 0.736 | 0.00 | 0.50 |
+| Logistic regression | 0.760 | 0.33 | 0.79 |
+| Logistic, threshold 0.3 | 0.736 | 0.73 | 0.79 |
+| Decision tree, depth 3 | 0.720 | 0.36 | – |
+| Random forest | 0.724 | 0.38 | 0.74 |
+
+Recommendation: **logistic regression with a 0.3 threshold**. It catches nearly three-quarters of churners, ranks customers best (highest AUC), and its odds ratios explain **why**.
+--- learn: How to choose
+- **Business metric first**: recall, precision or AUC, agreed with stakeholders.
+- **Beat the baseline**: always compare to "predict the majority class".
+- **Explainability**: regulated decisions (credit, insurance, hiring) often need models you can explain.
+- **Simplicity**: if two models perform about the same, choose the simpler one.
+- **Monitor** after deployment: customer behaviour changes, so performance drifts.
+--- learn: Other models to know [beyond]
+- **Multinomial logistic regression**: three or more classes (e.g. low/medium/high value). `LogisticRegression` handles this automatically.
+- **Regression trees and forests**: `DecisionTreeRegressor` and `RandomForestRegressor` predict numbers.
+- **Gradient boosting** (XGBoost, LightGBM): builds trees one after another, each fixing the last one's errors. Often the top performer on tables of data.
+- **k-nearest neighbours**: classifies by the most common class among the most similar rows.
+--- quiz
+Two models have the same AUC. One is logistic regression and one is a large random forest. For a credit decision, which do you pick?
+*+ Logistic regression: equal performance and easier to explain || Right. Credit decisions need explanations.
+* The random forest: forests are always better || They aren't always, and explanation matters here.
+* Neither || One of them is fine.
+* Whichever trained faster || Speed isn't the main issue here.
+--- real: Interview question
+Q: "Walk me through how you'd build a churn model."
+I'd agree the definition of churn and how the predictions will be used, for example a weekly call list for the retention team. Then: explore the data and the churn rate, prepare features (dummies, check multicollinearity), and do a stratified train/test split. I'd start with **logistic regression** as an explainable baseline, then try a **decision tree** and a **random forest**, tuning with cross-validation. I'd compare them on the test set using the **confusion matrix, recall, precision and AUC** against a do-nothing baseline, choose a threshold based on the cost of a missed churner versus an unnecessary offer, and present the main drivers (like contract type and support calls) with a recommended action.
+--- flash
+Q: First comparison for any classifier?
+A: The **baseline** of always predicting the majority class.
+Q: Why might you choose a simpler model?
+A: Similar performance, **easier to explain**, more stable, quicker to run.
+Q: Model for three or more classes?
+A: **Multinomial logistic regression** (or trees/forests).
+Q: Tree models that predict numbers?
+A: `DecisionTreeRegressor`, `RandomForestRegressor`
+Q: What is gradient boosting?
+A: Trees built **one after another**, each correcting the previous errors.
