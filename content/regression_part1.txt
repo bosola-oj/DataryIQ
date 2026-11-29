@@ -1,0 +1,304 @@
+=== reg-01 | Predictive analytics and machine learning | 7
+--- why: From "what happened" to "what will happen"
+Most reporting looks backwards. **Predictive analytics** uses past data to estimate what's likely next: next month's sales, which customers will leave, how much a house will sell for. It's where data analysis starts to drive decisions before they happen, and regression is usually the first predictive tool analysts learn.
+--- learn: The four types of analytics
+1. **Descriptive**: what happened? (dashboards, reports)
+2. **Diagnostic**: why did it happen? (drilling down, comparing groups)
+3. **Predictive**: what's likely to happen? (regression, classification)
+4. **Prescriptive**: what should we do? (optimisation, recommendations)
+
+Each step needs more mature data and skills. Organisations move up this ladder as their **data maturity** grows.
+--- learn: AI, machine learning and deep learning
+- **AI**: the broad field of making computers do tasks that seem intelligent.
+- **Machine learning (ML)**: a part of AI where an **algorithm learns patterns from data** instead of following hand-written rules.
+- **Deep learning**: a part of ML using many-layered neural networks, used for images, speech and language.
+
+An **algorithm** is the recipe (e.g. linear regression). A **model** is what you get after the algorithm has learned from your data.
+--- learn: Supervised vs unsupervised
+- **Supervised learning**: the data includes the **answer** you want to predict (the target, or label).
+  - **Regression**: predicts a **number** (sales, price, salary).
+  - **Classification**: predicts a **category** (churn yes/no, spam/not spam).
+- **Unsupervised learning**: no answer column; the algorithm finds structure on its own, e.g. **clustering** customers into segments.
+--- learn: Assumptions behind any prediction
+Every model assumes the **future will behave like the past** and that the data is accurate and representative. Before trusting a prediction, ask:
+- Has anything changed (a new competitor, a pandemic, a price change)?
+- Is the data complete and representative of the people it'll be used on?
+- Are we predicting within the range of data we've seen?
+--- quiz
+Predicting a house's sale price is…
+*+ Supervised learning: regression || Right. The target is a number.
+* Supervised learning: classification || Classification predicts a category.
+* Unsupervised learning || We know the past sale prices, so it's supervised.
+* Descriptive analytics || It's a prediction.
+--- quiz
+Grouping customers into segments without any predefined labels is…
+* Regression || There's no number to predict.
+* Classification || There are no labels.
+*+ Unsupervised learning (clustering) || Right.
+* Prescriptive analytics || It's about finding structure.
+--- flash
+Q: The four types of analytics?
+A: **Descriptive** (what happened), **diagnostic** (why), **predictive** (what will), **prescriptive** (what to do).
+Q: Machine learning in one line?
+A: Algorithms that **learn patterns from data** rather than following hand-written rules.
+Q: Regression vs classification?
+A: **Regression** predicts a **number**. **Classification** predicts a **category**.
+Q: Supervised vs unsupervised?
+A: **Supervised** has a known target to learn from. **Unsupervised** finds structure without one.
+Q: Algorithm vs model?
+A: **Algorithm** = the method. **Model** = the result after it learns from your data.
+
+=== reg-02 | Algorithmic bias and responsible ML | 6
+--- why: Models can be unfair at scale
+A model trained on biased history repeats that bias, automatically and at scale. Famous examples include a hiring tool that downgraded CVs mentioning women's clubs, and credit models that offered different limits to people with similar finances. Analysts are often the first people in a position to spot this.
+--- learn: Where bias comes from
+- **Historical bias**: past decisions were unfair, and the model learns them.
+- **Sampling bias**: some groups are missing or under-represented in the training data.
+- **Measurement bias**: the data is recorded differently for different groups.
+- **Proxy variables**: removing "gender" doesn't help if postcode or first name stands in for it.
+- **Feedback loops**: predictions change behaviour, which then feeds back into new data.
+--- learn: Responsible ML principles
+- **Fairness**: test performance and outcomes across groups (age, sex, ethnicity, region).
+- **Transparency and explainability**: be able to say why the model made a decision.
+- **Accountability**: a named person owns the model and its impact.
+- **Privacy**: use only the data you need, lawfully (UK GDPR: lawful basis, data minimisation, DPIAs for high-risk processing).
+- **Human oversight**: people review high-stakes decisions, and individuals can challenge automated decisions.
+- **Monitoring**: keep checking after launch, because data drifts.
+--- quiz
+A loan model never uses ethnicity, but uses postcode. Why could it still be biased?
+* It can't be; ethnicity was removed || Removing a field doesn't remove its influence.
+*+ Postcode can act as a proxy for ethnicity || Right. Correlated fields can carry the same information.
+* Postcodes are always inaccurate || Accuracy isn't the issue.
+* Loan models can't be biased || They can.
+--- real: Interview question
+Q: "How would you check a model for bias?"
+I'd compare its performance and outcomes across relevant groups, for example approval rates and error rates by age band, sex and region, where it's lawful and appropriate to hold that data. I'd look for proxy variables, check the training data represents everyone the model will be used on, and document the findings. For high-impact decisions I'd make sure there's human review and that people can challenge an outcome, and I'd keep monitoring after launch because data changes over time.
+--- flash
+Q: Name four sources of algorithmic bias.
+A: **Historical**, **sampling**, **measurement**, **proxy variables** (also feedback loops).
+Q: What is a proxy variable?
+A: A field that **stands in for** a sensitive one (e.g. postcode for ethnicity).
+Q: Five responsible-ML principles?
+A: **Fairness, transparency, accountability, privacy, human oversight** (plus monitoring).
+Q: How do you test a model for fairness?
+A: Compare **outcomes and error rates across groups**.
+
+=== reg-03 | Hypothesis testing | 8
+--- why: Real effect or random noise?
+The new website button got more clicks. Is it actually better, or did you get lucky this week? **Hypothesis testing** gives a disciplined way to answer that, and the same ideas (p-values, significance) appear in every regression output you'll read.
+--- learn: The four steps
+1. **State the hypotheses**
+   - **Null (H₀)**: no effect, no difference: "The green button doesn't change click-through rate."
+   - **Alternative (H₁ or Hₐ)**: there is an effect: "The green button changes click-through rate."
+2. **Set the significance level (α)** before looking at results: usually **0.05** (5%).
+3. **Run the test** and get a **p-value**.
+4. **Decide**: if p < α, **reject H₀**. Otherwise, **fail to reject H₀**.
+--- learn: What a p-value means
+The **p-value** is the probability of seeing results **at least this extreme if the null hypothesis were true**.
+
+- p = 0.004 → if there were truly no effect, results like these would happen only 0.4% of the time. That's strong evidence against H₀.
+- p = 0.30 → results like this are common even with no effect. Not convincing.
+
+It's **not** the probability that H₀ is true, and a small p-value doesn't mean the effect is **large** or **important**.
+--- learn: Errors and wording
+- **Type I error**: rejecting H₀ when it's actually true (a **false positive**). Its chance is α.
+- **Type II error**: failing to reject H₀ when there really is an effect (a **false negative**). More likely with small samples.
+
+Say "**fail to reject** H₀", never "accept H₀". Not finding evidence isn't proof there's no effect.
+--- quiz
+α = 0.05 and your test gives p = 0.12. What do you conclude?
+* Reject H₀ || p is above α.
+*+ Fail to reject H₀: not enough evidence of an effect || Right.
+* Accept H₀: there's definitely no effect || Absence of evidence isn't proof.
+* The result is 12% important || p-values don't measure importance.
+--- quiz
+A Type I error is…
+*+ A false positive: concluding there's an effect when there isn't || Right.
+* A false negative: missing a real effect || That's Type II.
+* A coding error || It's a statistical error.
+* Using the wrong chart || Not related.
+--- flash
+Q: Null vs alternative hypothesis?
+A: **Null (H₀)** = no effect/difference. **Alternative** = there is an effect.
+Q: The usual significance level?
+A: **α = 0.05** (5%).
+Q: Decision rule?
+A: **p < α → reject H₀**. Otherwise **fail to reject** H₀.
+Q: What does a p-value mean?
+A: The chance of results **at least this extreme if H₀ were true**.
+Q: Type I vs Type II error?
+A: **Type I** = false positive. **Type II** = false negative.
+Q: Does a tiny p-value mean a big effect?
+A: **No**. It means the effect is unlikely to be chance, not that it's large.
+
+=== reg-04 | A/B testing | 8
+--- why: Test changes before rolling them out
+Should the checkout button be green? Does free delivery over £30 increase orders? Rather than guess, companies show version **A** to some customers and version **B** to others and compare. It's the gold-standard way to prove **cause and effect** in business.
+--- learn: How an A/B test works
+1. Choose **one change** and **one main metric** (e.g. conversion rate).
+2. **Randomly** split users into **control (A)** and **variant (B)**. Randomising balances everything else, so differences come from the change.
+3. Decide the **sample size** and duration **in advance**.
+4. Run it, then use a hypothesis test to see if the difference is **statistically significant**.
+5. Also judge whether it's **practically** significant: is the gain worth the cost?
+--- ex: Testing in Python
+Control: 200 purchases from 5,000 visitors (4.0%). Variant: 260 from 5,000 (5.2%).
+```python
+from statsmodels.stats.proportion import proportions_ztest
+
+purchases = [260, 200]      # variant, control
+visitors = [5000, 5000]
+z, p = proportions_ztest(purchases, visitors)
+print(round(z, 2), round(p, 4))    # 2.86 0.0042
+```
+p = 0.0042 < 0.05, so reject H₀: the variant's higher conversion rate is unlikely to be chance. That's a 1.2 percentage-point lift, or **30%** relative to 4.0%.
+--- warn: Common A/B testing mistakes
+- **Peeking**: stopping the test the moment it looks significant inflates false positives. Stick to the planned sample size.
+- **Too small a sample**: real effects get missed.
+- **Testing many things at once**: test 20 metrics and about 1 will look "significant" by chance at α = 0.05.
+- **Not randomising**: comparing this month (B) with last month (A) mixes in seasonality.
+- **Novelty effect**: users click something just because it's new; run long enough to see it fade.
+--- quiz
+Why must users be assigned to A or B randomly?
+* So the test runs faster || Speed isn't the reason.
+*+ So the groups are alike in every other way, and any difference comes from the change || Right.
+* Because statsmodels requires it || It's a design requirement, not a code one.
+* To get more visitors || Randomisation doesn't add visitors.
+--- quiz
+Conversion goes from 4.0% to 5.2%. What's the relative lift?
+* 1.2% || That's the absolute (percentage-point) change.
+*+ 30% || Right. 1.2 ÷ 4.0 = 0.30.
+* 5.2% || That's the new rate.
+* 130% || 130% is the new rate as a share of the old.
+--- real: Interview question
+Q: "How would you design an A/B test for a new checkout page?"
+I'd define one primary metric (checkout conversion rate) and a few guardrail metrics (average order value, refunds). I'd state H₀ (no difference) and α = 0.05, work out the sample size needed to detect the smallest lift worth having, and randomly split users 50/50. I'd run it for whole weeks to cover weekday patterns, avoid stopping early, then test the difference in proportions and report both the statistical result and the business impact, for example the expected extra revenue per month.
+--- flash
+Q: What is an A/B test?
+A: A **randomised experiment** comparing a control (A) with a variant (B).
+Q: Why randomise?
+A: So the groups are **comparable** and differences are caused by the change.
+Q: Python test for comparing two conversion rates?
+A: `proportions_ztest(successes, totals)` from statsmodels.
+Q: What is "peeking"?
+A: Stopping when results first look significant, which **inflates false positives**.
+Q: Statistical vs practical significance?
+A: **Statistical** = unlikely to be chance. **Practical** = big enough to matter to the business.
+
+=== reg-05 | Simple linear regression: the idea | 8
+--- why: Turn a relationship into a prediction
+A scatterplot shows that more advertising goes with more sales. **Linear regression** draws the best straight line through those points, so you can say **how much** sales rise for each extra £1k of advertising, and predict sales for a budget you're planning.
+--- ex: The practice data
+```python
+import pandas as pd
+
+ads = pd.DataFrame({
+    'spend': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],              # ad spend, £k per week
+    'price': [20, 22, 19, 24, 21, 23, 20, 25, 22, 24, 21, 23],     # average price, £
+    'sales': [14, 17, 22, 21, 27, 28, 34, 33, 38, 40, 45, 46]})    # sales, £k per week
+```
+12 weeks of a shop's data. Used throughout this topic so you can run every example.
+--- learn: The equation of a line
+**ŷ = b₀ + b₁x**
+- **y** is the **dependent variable** (target): what you predict, here sales.
+- **x** is the **independent variable** (predictor or feature): here ad spend.
+- **b₀** is the **intercept**: predicted y when x = 0.
+- **b₁** is the **slope** (coefficient): how much y changes for a **1-unit increase** in x.
+- **ŷ** ("y-hat") is the **predicted** value.
+--- learn: Ordinary least squares (OLS)
+For each point, the **residual** is actual minus predicted (y − ŷ): how far the point sits from the line.
+
+**OLS** picks the line that makes the **sum of squared residuals** as small as possible. Squaring stops positive and negative errors cancelling and punishes big misses more.
+--- ex: Our fitted line
+For the ad data, OLS gives:
+
+**sales = 11.35 + 2.93 × spend**
+
+- **Slope 2.93**: each extra £1k of ad spend goes with about **£2.93k more sales** per week.
+- **Intercept 11.35**: with zero advertising, the model predicts about £11.35k of sales (baseline demand).
+- **Prediction** for £6k of spend: 11.35 + 2.93 × 6 ≈ **£28.9k**.
+--- warn: Regression isn't proof of cause
+The line describes how the variables **move together** in this data. Sales might rise with ad spend because the shop advertises more in busy seasons. Treat a coefficient as an association unless the data comes from an experiment (like an A/B test).
+--- quiz
+In `sales = 11.35 + 2.93 × spend`, what does 2.93 mean?
+* Sales when spend is zero || That's the intercept.
+*+ Each extra £1k of spend goes with about £2.93k more sales || Right. It's the slope.
+* The model is 2.93% accurate || It's not an accuracy measure.
+* Spend causes sales to triple || That's a misreading, and regression alone doesn't prove cause.
+--- quiz
+A residual is…
+*+ Actual value minus predicted value || Right. How far the point sits from the line.
+* Predicted value minus the mean || That's not a residual.
+* The slope || The slope is b₁.
+* An outlier || Outliers have large residuals, but not every residual is an outlier.
+--- flash
+Q: Simple linear regression equation?
+A: **ŷ = b₀ + b₁x**
+Q: Dependent vs independent variable?
+A: **Dependent (y)** = what you predict. **Independent (x)** = the predictor.
+Q: What does the slope mean?
+A: Change in **y** for a **1-unit increase in x**.
+Q: What does the intercept mean?
+A: Predicted y when **x = 0**.
+Q: What does OLS minimise?
+A: The **sum of squared residuals**.
+Q: Residual?
+A: **Actual − predicted** (y − ŷ).
+
+=== reg-06 | Regression with statsmodels (OLS) | 9
+--- why: The full statistical picture
+`statsmodels` gives a detailed **summary table**: coefficients, p-values, confidence intervals and R². It's what you use when you need to **explain** a relationship to a stakeholder, not just predict.
+--- ex: Fit the model
+```python
+from statsmodels.formula.api import ols
+
+model = ols('sales ~ spend', data=ads).fit()   # y ~ x
+print(model.summary())
+```
+The formula `'sales ~ spend'` reads "sales explained by spend". The column names must match the DataFrame (no spaces; rename them first if needed).
+--- learn: Reading the coefficient table
+| | coef | p-value | 95% CI |
+|---|---|---|---|
+| Intercept | 11.35 | 0.000 | 9.40 to 13.30 |
+| spend | 2.93 | 0.000 | 2.67 to 3.20 |
+
+- **coef**: the intercept and slope.
+- **std err** and **t** (also in the output): how uncertain each estimate is, and how many standard errors it sits from 0.
+- **p-value** (labelled P>|t| in the real output): the p-value for "this coefficient is really 0". Below 0.05 → the predictor is **statistically significant**.
+- **95% CI** (labelled [0.025 0.975]): the 95% **confidence interval**. Spend's effect is plausibly between 2.67 and 3.20.
+--- learn: The top of the summary
+- **R-squared: 0.984**: spend explains 98.4% of the variation in weekly sales. (Real business data is rarely this neat.)
+- **Adj. R-squared**: R² adjusted for the number of predictors (more in the multiple-regression lesson).
+- **F-statistic and Prob (F-statistic)**: tests whether the model as a whole explains anything. A tiny p-value means yes.
+- **No. Observations**: 12. Small samples give less reliable estimates.
+--- ex: Pull out values and predict
+```python
+model.params          # Intercept 11.348, spend 2.934
+model.rsquared        # 0.984
+model.pvalues         # p-values
+
+new = pd.DataFrame({'spend': [6]})
+model.predict(new)    # 28.95
+```
+--- quiz
+A predictor's p-value in the summary is 0.41. What does that suggest?
+* It's the strongest predictor || A high p-value means weak evidence.
+*+ There's no convincing evidence its coefficient differs from 0 || Right. It isn't statistically significant at 0.05.
+* It explains 41% of the variation || That would be R².
+* The model is 41% wrong || p-values don't measure that.
+--- quiz
+What does R² = 0.984 mean here?
+*+ Spend explains 98.4% of the variation in sales || Right.
+* Predictions are 98.4% accurate || R² isn't accuracy per prediction.
+* Spend causes 98.4% of sales || R² doesn't measure cause.
+* 98.4% of points are on the line || It's about explained variation.
+--- flash
+Q: statsmodels formula for y explained by x?
+A: `ols('y ~ x', data=df).fit()`
+Q: What does P>|t| show for a coefficient?
+A: The **p-value** for the coefficient being 0. Below 0.05 = **significant**.
+Q: What is the 95% confidence interval for a coefficient?
+A: The **plausible range** for the true effect.
+Q: What does R² measure?
+A: The **share of variation in y explained** by the model (0 to 1).
+Q: How do you get the coefficients from a statsmodels model?
+A: `model.params`

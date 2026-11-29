@@ -52,7 +52,8 @@
   "id": "regression",
   "name": "Regression",
   "icon": "trend",
-  "blurb": "Linear and multiple regression for predicting business outcomes."
+  "blurb": "Hypothesis tests, A/B tests and linear regression in Python: fit, evaluate, interpret and explain predictions.",
+  "file": "data/regression.json"
  },
  {
   "id": "classification",

@@ -1,0 +1,1197 @@
+{
+ "id": "regression",
+ "name": "Regression",
+ "blurb": "Hypothesis tests, A/B tests and linear regression in Python: fit, evaluate, interpret and explain predictions.",
+ "lessons": [
+  {
+   "id": "reg-01",
+   "title": "Predictive analytics and machine learning",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "From \"what happened\" to \"what will happen\"",
+     "b": "Most reporting looks backwards. **Predictive analytics** uses past data to estimate what's likely next: next month's sales, which customers will leave, how much a house will sell for. It's where data analysis starts to drive decisions before they happen, and regression is usually the first predictive tool analysts learn."
+    },
+    {
+     "t": "learn",
+     "h": "The four types of analytics",
+     "b": "1. **Descriptive**: what happened? (dashboards, reports)\n2. **Diagnostic**: why did it happen? (drilling down, comparing groups)\n3. **Predictive**: what's likely to happen? (regression, classification)\n4. **Prescriptive**: what should we do? (optimisation, recommendations)\n\nEach step needs more mature data and skills. Organisations move up this ladder as their **data maturity** grows."
+    },
+    {
+     "t": "learn",
+     "h": "AI, machine learning and deep learning",
+     "b": "- **AI**: the broad field of making computers do tasks that seem intelligent.\n- **Machine learning (ML)**: a part of AI where an **algorithm learns patterns from data** instead of following hand-written rules.\n- **Deep learning**: a part of ML using many-layered neural networks, used for images, speech and language.\n\nAn **algorithm** is the recipe (e.g. linear regression). A **model** is what you get after the algorithm has learned from your data."
+    },
+    {
+     "t": "learn",
+     "h": "Supervised vs unsupervised",
+     "b": "- **Supervised learning**: the data includes the **answer** you want to predict (the target, or label).\n  - **Regression**: predicts a **number** (sales, price, salary).\n  - **Classification**: predicts a **category** (churn yes/no, spam/not spam).\n- **Unsupervised learning**: no answer column; the algorithm finds structure on its own, e.g. **clustering** customers into segments."
+    },
+    {
+     "t": "learn",
+     "h": "Assumptions behind any prediction",
+     "b": "Every model assumes the **future will behave like the past** and that the data is accurate and representative. Before trusting a prediction, ask:\n- Has anything changed (a new competitor, a pandemic, a price change)?\n- Is the data complete and representative of the people it'll be used on?\n- Are we predicting within the range of data we've seen?"
+    },
+    {
+     "t": "quiz",
+     "q": "Predicting a house's sale price is…",
+     "o": [
+      "Supervised learning: regression",
+      "Supervised learning: classification",
+      "Unsupervised learning",
+      "Descriptive analytics"
+     ],
+     "f": [
+      "Right. The target is a number.",
+      "Classification predicts a category.",
+      "We know the past sale prices, so it's supervised.",
+      "It's a prediction."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Grouping customers into segments without any predefined labels is…",
+     "o": [
+      "Regression",
+      "Classification",
+      "Unsupervised learning (clustering)",
+      "Prescriptive analytics"
+     ],
+     "f": [
+      "There's no number to predict.",
+      "There are no labels.",
+      "Right.",
+      "It's about finding structure."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "The four types of analytics?",
+     "a": "**Descriptive** (what happened), **diagnostic** (why), **predictive** (what will), **prescriptive** (what to do)."
+    },
+    {
+     "t": "recall",
+     "q": "Machine learning in one line?",
+     "a": "Algorithms that **learn patterns from data** rather than following hand-written rules."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The four types of analytics?",
+     "a": "**Descriptive** (what happened), **diagnostic** (why), **predictive** (what will), **prescriptive** (what to do)."
+    },
+    {
+     "q": "Machine learning in one line?",
+     "a": "Algorithms that **learn patterns from data** rather than following hand-written rules."
+    },
+    {
+     "q": "Regression vs classification?",
+     "a": "**Regression** predicts a **number**. **Classification** predicts a **category**."
+    },
+    {
+     "q": "Supervised vs unsupervised?",
+     "a": "**Supervised** has a known target to learn from. **Unsupervised** finds structure without one."
+    },
+    {
+     "q": "Algorithm vs model?",
+     "a": "**Algorithm** = the method. **Model** = the result after it learns from your data."
+    }
+   ]
+  },
+  {
+   "id": "reg-02",
+   "title": "Algorithmic bias and responsible ML",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Models can be unfair at scale",
+     "b": "A model trained on biased history repeats that bias, automatically and at scale. Famous examples include a hiring tool that downgraded CVs mentioning women's clubs, and credit models that offered different limits to people with similar finances. Analysts are often the first people in a position to spot this."
+    },
+    {
+     "t": "learn",
+     "h": "Where bias comes from",
+     "b": "- **Historical bias**: past decisions were unfair, and the model learns them.\n- **Sampling bias**: some groups are missing or under-represented in the training data.\n- **Measurement bias**: the data is recorded differently for different groups.\n- **Proxy variables**: removing \"gender\" doesn't help if postcode or first name stands in for it.\n- **Feedback loops**: predictions change behaviour, which then feeds back into new data."
+    },
+    {
+     "t": "learn",
+     "h": "Responsible ML principles",
+     "b": "- **Fairness**: test performance and outcomes across groups (age, sex, ethnicity, region).\n- **Transparency and explainability**: be able to say why the model made a decision.\n- **Accountability**: a named person owns the model and its impact.\n- **Privacy**: use only the data you need, lawfully (UK GDPR: lawful basis, data minimisation, DPIAs for high-risk processing).\n- **Human oversight**: people review high-stakes decisions, and individuals can challenge automated decisions.\n- **Monitoring**: keep checking after launch, because data drifts."
+    },
+    {
+     "t": "quiz",
+     "q": "A loan model never uses ethnicity, but uses postcode. Why could it still be biased?",
+     "o": [
+      "It can't be; ethnicity was removed",
+      "Postcode can act as a proxy for ethnicity",
+      "Postcodes are always inaccurate",
+      "Loan models can't be biased"
+     ],
+     "f": [
+      "Removing a field doesn't remove its influence.",
+      "Right. Correlated fields can carry the same information.",
+      "Accuracy isn't the issue.",
+      "They can."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you check a model for bias?\"",
+     "b": "I'd compare its performance and outcomes across relevant groups, for example approval rates and error rates by age band, sex and region, where it's lawful and appropriate to hold that data. I'd look for proxy variables, check the training data represents everyone the model will be used on, and document the findings. For high-impact decisions I'd make sure there's human review and that people can challenge an outcome, and I'd keep monitoring after launch because data changes over time."
+    },
+    {
+     "t": "recall",
+     "q": "Name four sources of algorithmic bias.",
+     "a": "**Historical**, **sampling**, **measurement**, **proxy variables** (also feedback loops)."
+    },
+    {
+     "t": "recall",
+     "q": "What is a proxy variable?",
+     "a": "A field that **stands in for** a sensitive one (e.g. postcode for ethnicity)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Name four sources of algorithmic bias.",
+     "a": "**Historical**, **sampling**, **measurement**, **proxy variables** (also feedback loops)."
+    },
+    {
+     "q": "What is a proxy variable?",
+     "a": "A field that **stands in for** a sensitive one (e.g. postcode for ethnicity)."
+    },
+    {
+     "q": "Five responsible-ML principles?",
+     "a": "**Fairness, transparency, accountability, privacy, human oversight** (plus monitoring)."
+    },
+    {
+     "q": "How do you test a model for fairness?",
+     "a": "Compare **outcomes and error rates across groups**."
+    }
+   ]
+  },
+  {
+   "id": "reg-03",
+   "title": "Hypothesis testing",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Real effect or random noise?",
+     "b": "The new website button got more clicks. Is it actually better, or did you get lucky this week? **Hypothesis testing** gives a disciplined way to answer that, and the same ideas (p-values, significance) appear in every regression output you'll read."
+    },
+    {
+     "t": "learn",
+     "h": "The four steps",
+     "b": "1. **State the hypotheses**\n   - **Null (H₀)**: no effect, no difference: \"The green button doesn't change click-through rate.\"\n   - **Alternative (H₁ or Hₐ)**: there is an effect: \"The green button changes click-through rate.\"\n2. **Set the significance level (α)** before looking at results: usually **0.05** (5%).\n3. **Run the test** and get a **p-value**.\n4. **Decide**: if p < α, **reject H₀**. Otherwise, **fail to reject H₀**."
+    },
+    {
+     "t": "learn",
+     "h": "What a p-value means",
+     "b": "The **p-value** is the probability of seeing results **at least this extreme if the null hypothesis were true**.\n\n- p = 0.004 → if there were truly no effect, results like these would happen only 0.4% of the time. That's strong evidence against H₀.\n- p = 0.30 → results like this are common even with no effect. Not convincing.\n\nIt's **not** the probability that H₀ is true, and a small p-value doesn't mean the effect is **large** or **important**."
+    },
+    {
+     "t": "learn",
+     "h": "Errors and wording",
+     "b": "- **Type I error**: rejecting H₀ when it's actually true (a **false positive**). Its chance is α.\n- **Type II error**: failing to reject H₀ when there really is an effect (a **false negative**). More likely with small samples.\n\nSay \"**fail to reject** H₀\", never \"accept H₀\". Not finding evidence isn't proof there's no effect."
+    },
+    {
+     "t": "quiz",
+     "q": "α = 0.05 and your test gives p = 0.12. What do you conclude?",
+     "o": [
+      "Reject H₀",
+      "Fail to reject H₀: not enough evidence of an effect",
+      "Accept H₀: there's definitely no effect",
+      "The result is 12% important"
+     ],
+     "f": [
+      "p is above α.",
+      "Right.",
+      "Absence of evidence isn't proof.",
+      "p-values don't measure importance."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A Type I error is…",
+     "o": [
+      "A false positive: concluding there's an effect when there isn't",
+      "A false negative: missing a real effect",
+      "A coding error",
+      "Using the wrong chart"
+     ],
+     "f": [
+      "Right.",
+      "That's Type II.",
+      "It's a statistical error.",
+      "Not related."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Null vs alternative hypothesis?",
+     "a": "**Null (H₀)** = no effect/difference. **Alternative** = there is an effect."
+    },
+    {
+     "t": "recall",
+     "q": "The usual significance level?",
+     "a": "**α = 0.05** (5%)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Null vs alternative hypothesis?",
+     "a": "**Null (H₀)** = no effect/difference. **Alternative** = there is an effect."
+    },
+    {
+     "q": "The usual significance level?",
+     "a": "**α = 0.05** (5%)."
+    },
+    {
+     "q": "Decision rule?",
+     "a": "**p < α → reject H₀**. Otherwise **fail to reject** H₀."
+    },
+    {
+     "q": "What does a p-value mean?",
+     "a": "The chance of results **at least this extreme if H₀ were true**."
+    },
+    {
+     "q": "Type I vs Type II error?",
+     "a": "**Type I** = false positive. **Type II** = false negative."
+    },
+    {
+     "q": "Does a tiny p-value mean a big effect?",
+     "a": "**No**. It means the effect is unlikely to be chance, not that it's large."
+    }
+   ]
+  },
+  {
+   "id": "reg-04",
+   "title": "A/B testing",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Test changes before rolling them out",
+     "b": "Should the checkout button be green? Does free delivery over £30 increase orders? Rather than guess, companies show version **A** to some customers and version **B** to others and compare. It's the gold-standard way to prove **cause and effect** in business."
+    },
+    {
+     "t": "learn",
+     "h": "How an A/B test works",
+     "b": "1. Choose **one change** and **one main metric** (e.g. conversion rate).\n2. **Randomly** split users into **control (A)** and **variant (B)**. Randomising balances everything else, so differences come from the change.\n3. Decide the **sample size** and duration **in advance**.\n4. Run it, then use a hypothesis test to see if the difference is **statistically significant**.\n5. Also judge whether it's **practically** significant: is the gain worth the cost?"
+    },
+    {
+     "t": "ex",
+     "h": "Testing in Python",
+     "b": "Control: 200 purchases from 5,000 visitors (4.0%). Variant: 260 from 5,000 (5.2%).\n```python\nfrom statsmodels.stats.proportion import proportions_ztest\n\npurchases = [260, 200]      # variant, control\nvisitors = [5000, 5000]\nz, p = proportions_ztest(purchases, visitors)\nprint(round(z, 2), round(p, 4))    # 2.86 0.0042\n```\np = 0.0042 < 0.05, so reject H₀: the variant's higher conversion rate is unlikely to be chance. That's a 1.2 percentage-point lift, or **30%** relative to 4.0%."
+    },
+    {
+     "t": "warn",
+     "h": "Common A/B testing mistakes",
+     "b": "- **Peeking**: stopping the test the moment it looks significant inflates false positives. Stick to the planned sample size.\n- **Too small a sample**: real effects get missed.\n- **Testing many things at once**: test 20 metrics and about 1 will look \"significant\" by chance at α = 0.05.\n- **Not randomising**: comparing this month (B) with last month (A) mixes in seasonality.\n- **Novelty effect**: users click something just because it's new; run long enough to see it fade."
+    },
+    {
+     "t": "quiz",
+     "q": "Why must users be assigned to A or B randomly?",
+     "o": [
+      "So the test runs faster",
+      "So the groups are alike in every other way, and any difference comes from the change",
+      "Because statsmodels requires it",
+      "To get more visitors"
+     ],
+     "f": [
+      "Speed isn't the reason.",
+      "Right.",
+      "It's a design requirement, not a code one.",
+      "Randomisation doesn't add visitors."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Conversion goes from 4.0% to 5.2%. What's the relative lift?",
+     "o": [
+      "1.2%",
+      "30%",
+      "5.2%",
+      "130%"
+     ],
+     "f": [
+      "That's the absolute (percentage-point) change.",
+      "Right. 1.2 ÷ 4.0 = 0.30.",
+      "That's the new rate.",
+      "130% is the new rate as a share of the old."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you design an A/B test for a new checkout page?\"",
+     "b": "I'd define one primary metric (checkout conversion rate) and a few guardrail metrics (average order value, refunds). I'd state H₀ (no difference) and α = 0.05, work out the sample size needed to detect the smallest lift worth having, and randomly split users 50/50. I'd run it for whole weeks to cover weekday patterns, avoid stopping early, then test the difference in proportions and report both the statistical result and the business impact, for example the expected extra revenue per month."
+    },
+    {
+     "t": "recall",
+     "q": "What is an A/B test?",
+     "a": "A **randomised experiment** comparing a control (A) with a variant (B)."
+    },
+    {
+     "t": "recall",
+     "q": "Why randomise?",
+     "a": "So the groups are **comparable** and differences are caused by the change."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is an A/B test?",
+     "a": "A **randomised experiment** comparing a control (A) with a variant (B)."
+    },
+    {
+     "q": "Why randomise?",
+     "a": "So the groups are **comparable** and differences are caused by the change."
+    },
+    {
+     "q": "Python test for comparing two conversion rates?",
+     "a": "`proportions_ztest(successes, totals)` from statsmodels."
+    },
+    {
+     "q": "What is \"peeking\"?",
+     "a": "Stopping when results first look significant, which **inflates false positives**."
+    },
+    {
+     "q": "Statistical vs practical significance?",
+     "a": "**Statistical** = unlikely to be chance. **Practical** = big enough to matter to the business."
+    }
+   ]
+  },
+  {
+   "id": "reg-05",
+   "title": "Simple linear regression: the idea",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Turn a relationship into a prediction",
+     "b": "A scatterplot shows that more advertising goes with more sales. **Linear regression** draws the best straight line through those points, so you can say **how much** sales rise for each extra £1k of advertising, and predict sales for a budget you're planning."
+    },
+    {
+     "t": "ex",
+     "h": "The practice data",
+     "b": "```python\nimport pandas as pd\n\nads = pd.DataFrame({\n    'spend': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],              # ad spend, £k per week\n    'price': [20, 22, 19, 24, 21, 23, 20, 25, 22, 24, 21, 23],     # average price, £\n    'sales': [14, 17, 22, 21, 27, 28, 34, 33, 38, 40, 45, 46]})    # sales, £k per week\n```\n12 weeks of a shop's data. Used throughout this topic so you can run every example."
+    },
+    {
+     "t": "learn",
+     "h": "The equation of a line",
+     "b": "**ŷ = b₀ + b₁x**\n- **y** is the **dependent variable** (target): what you predict, here sales.\n- **x** is the **independent variable** (predictor or feature): here ad spend.\n- **b₀** is the **intercept**: predicted y when x = 0.\n- **b₁** is the **slope** (coefficient): how much y changes for a **1-unit increase** in x.\n- **ŷ** (\"y-hat\") is the **predicted** value."
+    },
+    {
+     "t": "learn",
+     "h": "Ordinary least squares (OLS)",
+     "b": "For each point, the **residual** is actual minus predicted (y − ŷ): how far the point sits from the line.\n\n**OLS** picks the line that makes the **sum of squared residuals** as small as possible. Squaring stops positive and negative errors cancelling and punishes big misses more."
+    },
+    {
+     "t": "ex",
+     "h": "Our fitted line",
+     "b": "For the ad data, OLS gives:\n\n**sales = 11.35 + 2.93 × spend**\n\n- **Slope 2.93**: each extra £1k of ad spend goes with about **£2.93k more sales** per week.\n- **Intercept 11.35**: with zero advertising, the model predicts about £11.35k of sales (baseline demand).\n- **Prediction** for £6k of spend: 11.35 + 2.93 × 6 ≈ **£28.9k**."
+    },
+    {
+     "t": "warn",
+     "h": "Regression isn't proof of cause",
+     "b": "The line describes how the variables **move together** in this data. Sales might rise with ad spend because the shop advertises more in busy seasons. Treat a coefficient as an association unless the data comes from an experiment (like an A/B test)."
+    },
+    {
+     "t": "quiz",
+     "q": "In `sales = 11.35 + 2.93 × spend`, what does 2.93 mean?",
+     "o": [
+      "Sales when spend is zero",
+      "Each extra £1k of spend goes with about £2.93k more sales",
+      "The model is 2.93% accurate",
+      "Spend causes sales to triple"
+     ],
+     "f": [
+      "That's the intercept.",
+      "Right. It's the slope.",
+      "It's not an accuracy measure.",
+      "That's a misreading, and regression alone doesn't prove cause."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A residual is…",
+     "o": [
+      "Actual value minus predicted value",
+      "Predicted value minus the mean",
+      "The slope",
+      "An outlier"
+     ],
+     "f": [
+      "Right. How far the point sits from the line.",
+      "That's not a residual.",
+      "The slope is b₁.",
+      "Outliers have large residuals, but not every residual is an outlier."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Simple linear regression equation?",
+     "a": "**ŷ = b₀ + b₁x**"
+    },
+    {
+     "t": "recall",
+     "q": "Dependent vs independent variable?",
+     "a": "**Dependent (y)** = what you predict. **Independent (x)** = the predictor."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Simple linear regression equation?",
+     "a": "**ŷ = b₀ + b₁x**"
+    },
+    {
+     "q": "Dependent vs independent variable?",
+     "a": "**Dependent (y)** = what you predict. **Independent (x)** = the predictor."
+    },
+    {
+     "q": "What does the slope mean?",
+     "a": "Change in **y** for a **1-unit increase in x**."
+    },
+    {
+     "q": "What does the intercept mean?",
+     "a": "Predicted y when **x = 0**."
+    },
+    {
+     "q": "What does OLS minimise?",
+     "a": "The **sum of squared residuals**."
+    },
+    {
+     "q": "Residual?",
+     "a": "**Actual − predicted** (y − ŷ)."
+    }
+   ]
+  },
+  {
+   "id": "reg-06",
+   "title": "Regression with statsmodels (OLS)",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The full statistical picture",
+     "b": "`statsmodels` gives a detailed **summary table**: coefficients, p-values, confidence intervals and R². It's what you use when you need to **explain** a relationship to a stakeholder, not just predict."
+    },
+    {
+     "t": "ex",
+     "h": "Fit the model",
+     "b": "```python\nfrom statsmodels.formula.api import ols\n\nmodel = ols('sales ~ spend', data=ads).fit()   # y ~ x\nprint(model.summary())\n```\nThe formula `'sales ~ spend'` reads \"sales explained by spend\". The column names must match the DataFrame (no spaces; rename them first if needed)."
+    },
+    {
+     "t": "learn",
+     "h": "Reading the coefficient table",
+     "b": "| | coef | p-value | 95% CI |\n|---|---|---|---|\n| Intercept | 11.35 | 0.000 | 9.40 to 13.30 |\n| spend | 2.93 | 0.000 | 2.67 to 3.20 |\n\n- **coef**: the intercept and slope.\n- **std err** and **t** (also in the output): how uncertain each estimate is, and how many standard errors it sits from 0.\n- **p-value** (labelled P>|t| in the real output): the p-value for \"this coefficient is really 0\". Below 0.05 → the predictor is **statistically significant**.\n- **95% CI** (labelled [0.025 0.975]): the 95% **confidence interval**. Spend's effect is plausibly between 2.67 and 3.20."
+    },
+    {
+     "t": "learn",
+     "h": "The top of the summary",
+     "b": "- **R-squared: 0.984**: spend explains 98.4% of the variation in weekly sales. (Real business data is rarely this neat.)\n- **Adj. R-squared**: R² adjusted for the number of predictors (more in the multiple-regression lesson).\n- **F-statistic and Prob (F-statistic)**: tests whether the model as a whole explains anything. A tiny p-value means yes.\n- **No. Observations**: 12. Small samples give less reliable estimates."
+    },
+    {
+     "t": "ex",
+     "h": "Pull out values and predict",
+     "b": "```python\nmodel.params          # Intercept 11.348, spend 2.934\nmodel.rsquared        # 0.984\nmodel.pvalues         # p-values\n\nnew = pd.DataFrame({'spend': [6]})\nmodel.predict(new)    # 28.95\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "A predictor's p-value in the summary is 0.41. What does that suggest?",
+     "o": [
+      "It's the strongest predictor",
+      "There's no convincing evidence its coefficient differs from 0",
+      "It explains 41% of the variation",
+      "The model is 41% wrong"
+     ],
+     "f": [
+      "A high p-value means weak evidence.",
+      "Right. It isn't statistically significant at 0.05.",
+      "That would be R².",
+      "p-values don't measure that."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does R² = 0.984 mean here?",
+     "o": [
+      "Spend explains 98.4% of the variation in sales",
+      "Predictions are 98.4% accurate",
+      "Spend causes 98.4% of sales",
+      "98.4% of points are on the line"
+     ],
+     "f": [
+      "Right.",
+      "R² isn't accuracy per prediction.",
+      "R² doesn't measure cause.",
+      "It's about explained variation."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "statsmodels formula for y explained by x?",
+     "a": "`ols('y ~ x', data=df).fit()`"
+    },
+    {
+     "t": "recall",
+     "q": "What does P>|t| show for a coefficient?",
+     "a": "The **p-value** for the coefficient being 0. Below 0.05 = **significant**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "statsmodels formula for y explained by x?",
+     "a": "`ols('y ~ x', data=df).fit()`"
+    },
+    {
+     "q": "What does P>|t| show for a coefficient?",
+     "a": "The **p-value** for the coefficient being 0. Below 0.05 = **significant**."
+    },
+    {
+     "q": "What is the 95% confidence interval for a coefficient?",
+     "a": "The **plausible range** for the true effect."
+    },
+    {
+     "q": "What does R² measure?",
+     "a": "The **share of variation in y explained** by the model (0 to 1)."
+    },
+    {
+     "q": "How do you get the coefficients from a statsmodels model?",
+     "a": "`model.params`"
+    }
+   ]
+  },
+  {
+   "id": "reg-07",
+   "title": "Scikit-learn and the train/test split",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Will it work on new data?",
+     "b": "A model can fit the data it learned from beautifully and still predict new cases badly. The only honest test is to keep some data **hidden** during training and check predictions on it. Scikit-learn is the standard Python library for this machine-learning workflow."
+    },
+    {
+     "t": "learn",
+     "h": "Train, validation and test sets",
+     "b": "- **Training set**: the model learns from this.\n- **Validation set**: used to tune and compare model choices (optional for simple models).\n- **Test set**: held back until the end to estimate performance on **unseen** data.\n\nA common split is **70–80% train / 20–30% test**. The rows must not overlap."
+    },
+    {
+     "t": "ex",
+     "h": "Split and fit",
+     "b": "```python\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\n\nX = ads[['spend']]          # features: a 2D table (double brackets)\ny = ads['sales']            # target: one column\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=42)   # 9 train rows, 3 test rows\n\nlm = LinearRegression()\nlm.fit(X_train, y_train)    # learn from training data only\nprint(lm.intercept_, lm.coef_)    # 11.73 [2.865]\n```\n`random_state` fixes the random shuffle so you get the same split every time, which makes results reproducible."
+    },
+    {
+     "t": "ex",
+     "h": "Predict and score",
+     "b": "```python\ny_pred = lm.predict(X_test)        # predictions for the 3 hidden weeks\nlm.score(X_train, y_train)         # R² on training data: 0.974\nlm.score(X_test, y_test)           # R² on test data: 0.994\n```\nWith only 12 rows, which 3 weeks land in the test set changes the scores a lot. Real projects use far more data, and the test score is the one you report."
+    },
+    {
+     "t": "warn",
+     "h": "Overfitting and data leakage",
+     "b": "- **Overfitting**: the model memorises noise in the training data. The sign is a high **train** score with a much lower **test** score.\n- **Underfitting**: the model is too simple and scores badly on both.\n- **Data leakage**: information from the test set (or the future) sneaks into training, e.g. cleaning or scaling with statistics from the whole data set. It makes scores look better than reality."
+    },
+    {
+     "t": "learn",
+     "h": "statsmodels vs scikit-learn",
+     "b": "- **statsmodels**: statistical **explanation**: p-values, confidence intervals, a full summary table.\n- **scikit-learn**: **prediction** workflow: splitting, fitting, scoring, and the same `.fit()` / `.predict()` pattern for dozens of algorithms.\n\nAnalysts often use both: statsmodels to understand the drivers, scikit-learn to test predictive performance."
+    },
+    {
+     "t": "quiz",
+     "q": "Train R² = 0.95, test R² = 0.52. What's most likely?",
+     "o": [
+      "Underfitting",
+      "Overfitting",
+      "A perfect model",
+      "Data leakage, definitely"
+     ],
+     "f": [
+      "An underfit model scores badly on both.",
+      "Right. It learned the training data too closely.",
+      "The drop on test data says otherwise.",
+      "Leakage usually makes test scores look too good."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why use `X = ads[['spend']]` with double brackets?",
+     "o": [
+      "Scikit-learn expects features as a 2D table, even with one column",
+      "It's faster",
+      "It removes missing values",
+      "Single brackets select two columns"
+     ],
+     "f": [
+      "Right.",
+      "It's about shape, not speed.",
+      "It doesn't.",
+      "Single brackets give a 1D Series."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Why split into train and test sets?",
+     "a": "To check performance on **unseen data**."
+    },
+    {
+     "t": "recall",
+     "q": "Typical split?",
+     "a": "**70–80% train / 20–30% test**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Why split into train and test sets?",
+     "a": "To check performance on **unseen data**."
+    },
+    {
+     "q": "Typical split?",
+     "a": "**70–80% train / 20–30% test**."
+    },
+    {
+     "q": "What does `random_state` do?",
+     "a": "Fixes the shuffle so results are **reproducible**."
+    },
+    {
+     "q": "Sign of overfitting?",
+     "a": "High **train** score, much lower **test** score."
+    },
+    {
+     "q": "What is data leakage?",
+     "a": "Test or future information sneaking into training, making scores look **too good**."
+    },
+    {
+     "q": "statsmodels vs scikit-learn?",
+     "a": "**statsmodels** = explanation (p-values, summary). **scikit-learn** = prediction workflow."
+    }
+   ]
+  },
+  {
+   "id": "reg-08",
+   "title": "How good is the model?",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Put a number on \"how wrong\"",
+     "b": "\"The model's good\" means nothing to a stakeholder. \"Predictions are typically within £1.1k of actual weekly sales\" does. Evaluation metrics tell you, and others, how much to trust a model."
+    },
+    {
+     "t": "learn",
+     "h": "R², the share explained",
+     "b": "**R²** runs from 0 to 1 (it can be negative on test data for a terrible model).\n- **1** = predictions match perfectly.\n- **0** = no better than always predicting the average.\n\nWhat counts as \"good\" depends on the field: 0.3 can be useful for human behaviour; physical processes often reach 0.9+. R² says nothing about the **size** of errors in pounds."
+    },
+    {
+     "t": "learn",
+     "h": "Error metrics in the target's units",
+     "b": "- **MAE** (mean absolute error): the average size of errors. Easy to explain.\n- **MSE** (mean squared error): the average squared error. Punishes big misses; units are squared, so it's hard to explain.\n- **RMSE** (root MSE): the square root of MSE, back in the target's units. Larger than MAE when there are some big errors.\n\nLower is better for all three. Compare them between models on the **same** data."
+    },
+    {
+     "t": "ex",
+     "h": "Calculating them",
+     "b": "```python\nfrom sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score\nimport numpy as np\n\npred = model.predict(ads)                       # statsmodels model on all 12 weeks\nmae = mean_absolute_error(ads['sales'], pred)   # 1.10\nmse = mean_squared_error(ads['sales'], pred)    # 1.69\nrmse = np.sqrt(mse)                             # 1.30\nr2 = r2_score(ads['sales'], pred)               # 0.984\n```\nIn plain English: weekly sales predictions are typically about **£1.1k** off."
+    },
+    {
+     "t": "ex",
+     "h": "Residuals in action",
+     "b": "Week 3: spend £3k, actual sales £22k. Predicted: 11.35 + 2.93 × 3 = **£20.15k**. Residual: 22 − 20.15 = **+£1.85k** (the model under-predicted).\n\nResiduals from OLS always **average zero**, so look at their **spread** and **pattern**, not their mean."
+    },
+    {
+     "t": "quiz",
+     "q": "Which metric is in the target's units and easiest to explain to a manager?",
+     "o": [
+      "MSE",
+      "MAE",
+      "R²",
+      "p-value"
+     ],
+     "f": [
+      "MSE is in squared units.",
+      "Right. \"On average, predictions are £X off.\"",
+      "R² is a proportion, not in units.",
+      "That's about significance, not error size."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "RMSE is noticeably bigger than MAE. What does that suggest?",
+     "o": [
+      "The model is perfect",
+      "There are some large errors",
+      "The data has no outliers",
+      "R² is negative"
+     ],
+     "f": [
+      "Not at all.",
+      "Right. Squaring makes big misses count more.",
+      "Larger RMSE hints at outliers or big misses.",
+      "That's unrelated."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What does R² = 0 mean?",
+     "a": "The model is **no better than predicting the average**."
+    },
+    {
+     "t": "recall",
+     "q": "MAE in words?",
+     "a": "The **average size** of prediction errors."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does R² = 0 mean?",
+     "a": "The model is **no better than predicting the average**."
+    },
+    {
+     "q": "MAE in words?",
+     "a": "The **average size** of prediction errors."
+    },
+    {
+     "q": "Why use RMSE over MSE?",
+     "a": "RMSE is in the **same units** as the target."
+    },
+    {
+     "q": "RMSE much bigger than MAE suggests…?",
+     "a": "Some **large errors** (outliers or big misses)."
+    },
+    {
+     "q": "For error metrics, is higher or lower better?",
+     "a": "**Lower**."
+    },
+    {
+     "q": "Average of OLS residuals?",
+     "a": "**Zero**, so check their spread and pattern instead."
+    }
+   ]
+  },
+  {
+   "id": "reg-09",
+   "title": "Multiple linear regression",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Real outcomes have several drivers",
+     "b": "Sales depend on advertising **and** price **and** season. **Multiple linear regression (MLR)** includes several predictors at once, so you can separate their effects and usually predict better."
+    },
+    {
+     "t": "learn",
+     "h": "The equation",
+     "b": "**ŷ = b₀ + b₁x₁ + b₂x₂ + … + bₖxₖ**\n\nEach coefficient is the change in y for a 1-unit increase in that predictor, **holding the other predictors constant**. That last phrase is the key to interpreting MLR."
+    },
+    {
+     "t": "ex",
+     "h": "Adding price",
+     "b": "```python\nmodel2 = ols('sales ~ spend + price', data=ads).fit()\nmodel2.params      # Intercept 26.85, spend 3.086, price -0.750\nmodel2.rsquared    # 0.998\n```\n**sales = 26.85 + 3.09 × spend − 0.75 × price**\n- Holding price constant, each extra **£1k of ad spend** goes with **£3.09k more sales**.\n- Holding spend constant, each **£1 price rise** goes with **£0.75k less sales**.\n- Both p-values < 0.001, so both are significant.\n\nNotice spend's coefficient changed (2.93 → 3.09) once price was accounted for."
+    },
+    {
+     "t": "learn",
+     "h": "Adjusted R²",
+     "b": "Adding **any** predictor, even random noise, never lowers R². **Adjusted R²** penalises extra predictors, so it only rises if the new variable genuinely helps.\n\nHere: simple model adjusted R² 0.982, with price 0.998. Price earns its place. Use adjusted R² (and test-set error) to compare models with different numbers of predictors."
+    },
+    {
+     "t": "ex",
+     "h": "Category predictors",
+     "b": "Regression needs numbers. Turn a category such as region into **dummy (0/1) columns**:\n```python\ndf = pd.get_dummies(df, columns=['region'], drop_first=True, dtype=int)\n```\n`drop_first=True` leaves one category as the **baseline**; each dummy's coefficient is the difference from it. (statsmodels formulas do this for you: `'sales ~ spend + C(region)'`.)",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "In MLR, the price coefficient is −0.75. What does it mean?",
+     "o": [
+      "Price has no effect",
+      "Each £1 price rise goes with £0.75k less sales, holding spend constant",
+      "Sales fall by 75%",
+      "Price causes 75% of sales"
+     ],
+     "f": [
+      "−0.75 is an effect.",
+      "Right.",
+      "It's in units of the target, not a percentage.",
+      "That's not what a coefficient means."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "You add 5 random columns to a model. What happens?",
+     "o": [
+      "R² falls",
+      "R² rises a little, but adjusted R² probably falls",
+      "Adjusted R² rises sharply",
+      "Nothing changes"
+     ],
+     "f": [
+      "R² can't fall when you add predictors.",
+      "Right. Adjusted R² penalises useless predictors.",
+      "Random noise doesn't help.",
+      "R² will creep up."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How do you interpret a coefficient in a multiple regression?\"",
+     "b": "It's the expected change in the target for a one-unit increase in that predictor, **holding all the other predictors constant**. For example, a price coefficient of −0.75 means each £1 increase in price goes with £0.75k lower weekly sales when ad spend is held the same. I'd add that it's an **association** unless the data comes from an experiment, and check its p-value and confidence interval before relying on it."
+    },
+    {
+     "t": "recall",
+     "q": "MLR equation?",
+     "a": "**ŷ = b₀ + b₁x₁ + b₂x₂ + … + bₖxₖ**"
+    },
+    {
+     "t": "recall",
+     "q": "Key phrase for interpreting MLR coefficients?",
+     "a": "\"**Holding the other predictors constant**.\""
+    }
+   ],
+   "flash": [
+    {
+     "q": "MLR equation?",
+     "a": "**ŷ = b₀ + b₁x₁ + b₂x₂ + … + bₖxₖ**"
+    },
+    {
+     "q": "Key phrase for interpreting MLR coefficients?",
+     "a": "\"**Holding the other predictors constant**.\""
+    },
+    {
+     "q": "Why use adjusted R²?",
+     "a": "It **penalises extra predictors**, so it only rises when a variable genuinely helps."
+    },
+    {
+     "q": "How do you use a categorical predictor in regression?",
+     "a": "Convert it to **dummy (0/1) variables**, e.g. `pd.get_dummies(..., drop_first=True)`."
+    },
+    {
+     "q": "statsmodels formula with two predictors?",
+     "a": "`ols('y ~ x1 + x2', data=df).fit()`"
+    }
+   ]
+  },
+  {
+   "id": "reg-10",
+   "title": "Multicollinearity",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "When predictors overlap",
+     "b": "Put \"ad spend in £\" and \"ad spend in £k\" in the same model and the model can't tell which one deserves the credit. Coefficients go haywire. That's **multicollinearity**, and it's a classic interview question."
+    },
+    {
+     "t": "learn",
+     "h": "What it is and what it does",
+     "b": "**Multicollinearity**: one predictor can be largely explained by the others.\n\nEffects:\n- **Unstable** coefficients that change a lot when you add or remove a variable\n- **Large standard errors** and wide confidence intervals\n- Coefficients with **surprising signs**\n- Hard to say which predictor matters\n\nIt doesn't necessarily hurt **predictions**. It mainly hurts **interpretation**."
+    },
+    {
+     "t": "ex",
+     "h": "Detecting it with VIF",
+     "b": "```python\nimport statsmodels.api as sm\nfrom statsmodels.stats.outliers_influence import variance_inflation_factor\n\nX = sm.add_constant(ads[['spend', 'price']])\nfor i, col in enumerate(X.columns):\n    if col != 'const':                       # skip the constant\n        print(col, round(variance_inflation_factor(X.values, i), 2))\n# spend 1.18, price 1.18\n```\n**VIF** (variance inflation factor) rules of thumb: about 1 = no problem, **above 5** = investigate, **above 10** = serious. Here 1.18 is fine. Adding a near-copy of spend in a different unit pushed the VIF above **1,600**."
+    },
+    {
+     "t": "learn",
+     "h": "Fixing it",
+     "b": "Common causes: two measures of the same thing, a total plus its parts, the same measure in different units, variables that move together because of how the business runs.\n\nOptions:\n- **Drop** one of the overlapping variables\n- **Combine** them (e.g. an average or a ratio)\n- Keep them if you only need **prediction** and test performance is good\n\nA high VIF is a reason to **investigate**, not an automatic instruction to delete a column."
+    },
+    {
+     "t": "quiz",
+     "q": "A predictor has VIF = 14. What does that suggest?",
+     "o": [
+      "Serious multicollinearity: it's largely explained by other predictors",
+      "It's the most important predictor",
+      "The model is overfitting",
+      "Nothing, VIF should be high"
+     ],
+     "f": [
+      "Right. Above 10 is serious.",
+      "VIF measures overlap, not importance.",
+      "That's a different issue.",
+      "Low is good."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Main harm of multicollinearity?",
+     "o": [
+      "It always ruins predictions",
+      "It makes individual coefficients unstable and hard to interpret",
+      "It makes R² zero",
+      "It deletes data"
+     ],
+     "f": [
+      "Predictions can still be fine.",
+      "Right.",
+      "It doesn't.",
+      "It doesn't."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What is multicollinearity?",
+     "a": "When predictors are **strongly correlated with each other**."
+    },
+    {
+     "t": "recall",
+     "q": "How do you detect it?",
+     "a": "**VIF** (variance inflation factor), or a correlation matrix of predictors."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is multicollinearity?",
+     "a": "When predictors are **strongly correlated with each other**."
+    },
+    {
+     "q": "How do you detect it?",
+     "a": "**VIF** (variance inflation factor), or a correlation matrix of predictors."
+    },
+    {
+     "q": "VIF rules of thumb?",
+     "a": "~1 fine, **>5** investigate, **>10** serious."
+    },
+    {
+     "q": "Does multicollinearity ruin predictions?",
+     "a": "**Not necessarily**. It mainly harms **interpreting** coefficients."
+    },
+    {
+     "q": "Three fixes?",
+     "a": "**Drop** a variable, **combine** variables, or accept it if only predicting."
+    }
+   ]
+  },
+  {
+   "id": "reg-11",
+   "title": "Checking the assumptions",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Is the model trustworthy?",
+     "b": "Linear regression's p-values and confidence intervals are only valid if certain conditions hold. Checking them takes a few lines of code and separates a careful analyst from someone who just ran `.fit()`."
+    },
+    {
+     "t": "learn",
+     "h": "The assumptions (LINE)",
+     "b": "- **L**inearity: the relationship between each predictor and y is roughly a straight line.\n- **I**ndependence: residuals aren't related to each other (often broken in time-series data).\n- **N**ormality: residuals are roughly normally distributed.\n- **E**qual variance (**homoscedasticity**): residuals have the same spread at all predicted values.\n\nPlus: residuals average zero (automatic with OLS) and no severe multicollinearity."
+    },
+    {
+     "t": "ex",
+     "h": "The residual plot",
+     "b": "```python\nimport matplotlib.pyplot as plt\n\nplt.scatter(model.fittedvalues, model.resid)    # predicted vs residual\nplt.axhline(0, color='grey')\nplt.xlabel('Predicted sales'); plt.ylabel('Residual')\nplt.show()\n```\n**Good**: a random cloud around zero.\n**Curve**: the relationship isn't linear (try a transformation or another term).\n**Funnel** (spread grows): heteroscedasticity."
+    },
+    {
+     "t": "ex",
+     "h": "Testing equal variance: Breusch-Pagan",
+     "b": "```python\nimport statsmodels.stats.api as sms\n\nbp = sms.het_breuschpagan(model.resid, model.model.exog)\nprint(round(bp[1], 3))     # LM test p-value: 0.757\n```\nH₀ is **equal variance**. p = 0.757 > 0.05, so there's no evidence of heteroscedasticity. If p < 0.05, consider transforming y (e.g. a log) or using robust standard errors."
+    },
+    {
+     "t": "learn",
+     "h": "Normality and independence",
+     "b": "- **Normality**: a histogram of residuals or a **Q-Q plot** (`sm.qqplot(model.resid, line='s')`): points should follow the line. It matters most for small samples.\n- **Independence** [beyond]: the **Durbin-Watson** statistic in the summary. Around **2** is good; well below 2 means residuals are linked over time."
+    },
+    {
+     "t": "warn",
+     "h": "Outliers and influential points",
+     "b": "One extreme point can drag the whole line. Scatter the data before fitting, look at the largest residuals, and investigate rather than delete: is it an error, or a genuinely unusual week (a sale, a stock-out)? Report results with and without it if it changes the conclusion."
+    },
+    {
+     "t": "quiz",
+     "q": "The residual plot shows a funnel: spread grows as predictions increase. Which assumption fails?",
+     "o": [
+      "Linearity",
+      "Equal variance (homoscedasticity)",
+      "Independence",
+      "Residual mean of zero"
+     ],
+     "f": [
+      "A curve suggests non-linearity.",
+      "Right. That's heteroscedasticity.",
+      "That's about residuals over time.",
+      "OLS guarantees that."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Breusch-Pagan p-value = 0.01. Conclusion?",
+     "o": [
+      "Evidence of heteroscedasticity (unequal variance)",
+      "Residuals are perfectly normal",
+      "No problem",
+      "Multicollinearity is present"
+     ],
+     "f": [
+      "Right. Reject H₀ of equal variance.",
+      "It doesn't test normality.",
+      "p < 0.05 indicates a problem.",
+      "It doesn't test that."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "The LINE assumptions?",
+     "a": "**Linearity, Independence, Normality, Equal variance**."
+    },
+    {
+     "t": "recall",
+     "q": "What is homoscedasticity?",
+     "a": "Residuals have **constant spread** across predicted values."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The LINE assumptions?",
+     "a": "**Linearity, Independence, Normality, Equal variance**."
+    },
+    {
+     "q": "What is homoscedasticity?",
+     "a": "Residuals have **constant spread** across predicted values."
+    },
+    {
+     "q": "Funnel-shaped residual plot means?",
+     "a": "**Heteroscedasticity** (unequal variance)."
+    },
+    {
+     "q": "Test for equal variance?",
+     "a": "**Breusch-Pagan**: `sms.het_breuschpagan(model.resid, model.model.exog)`"
+    },
+    {
+     "q": "How do you check residual normality?",
+     "a": "Histogram or **Q-Q plot**."
+    },
+    {
+     "q": "Durbin-Watson around 2 means?",
+     "a": "Residuals are **independent** (no autocorrelation)."
+    }
+   ]
+  },
+  {
+   "id": "reg-12",
+   "title": "Forecasting, limits and telling the story",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Predictions people can act on",
+     "b": "A model only matters when it changes a decision. That means knowing what it **can't** do, presenting it plainly, and being honest about uncertainty."
+    },
+    {
+     "t": "learn",
+     "h": "Predictive modelling vs forecasting",
+     "b": "- **Predictive modelling** predicts an outcome from **features** (sales from spend and price). Rows can be shuffled and split randomly.\n- **Forecasting** predicts **future values over time** from past patterns (trend, seasonality). Order matters, so you **don't shuffle**: train on earlier periods and test on the most recent ones."
+    },
+    {
+     "t": "warn",
+     "h": "Don't extrapolate",
+     "b": "Our data covers ad spend of £1k–£12k. The model predicts £55.4k of sales at £15k, but nothing says the straight line continues: the market may saturate. Predictions **outside the range** of the training data are guesses. Say so, or test it with a small experiment first."
+    },
+    {
+     "t": "learn",
+     "h": "Limits of linear regression",
+     "b": "- Assumes **straight-line** relationships (use transformations, polynomial terms or other models if not).\n- **Sensitive to outliers**.\n- Shows **association, not causation**.\n- Can't predict categories. For yes/no outcomes you need **logistic regression** (next topic).\n- Only as good as the data: missing drivers (omitted variables) can bias the coefficients."
+    },
+    {
+     "t": "ex",
+     "h": "Explaining it to a stakeholder",
+     "b": "Weak: \"R² is 0.998, the spend coefficient is 3.09 with p < 0.001.\"\n\nStrong: \"In the last 12 weeks, every extra £1k of advertising went with about £3.1k more weekly sales, once price is taken into account. Predictions are usually within about £1k. This is based on our usual spend range of £1k–£12k, so before going above that I'd test a bigger budget in one region first.\""
+    },
+    {
+     "t": "quiz",
+     "q": "Your model was trained on prices from £10 to £30. Someone asks for predicted sales at £60. What should you say?",
+     "o": [
+      "Give the number confidently",
+      "It's outside the data's range, so the prediction is unreliable, and suggest testing it",
+      "Refuse to discuss it",
+      "Retrain on the same data"
+     ],
+     "f": [
+      "That's extrapolation.",
+      "Right.",
+      "Explain the limit and offer a way forward.",
+      "The same data still won't cover £60."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why don't you randomly shuffle data for a time-series forecast?",
+     "o": [
+      "Shuffling is slow",
+      "The model would learn from the future to predict the past (leakage)",
+      "statsmodels can't shuffle",
+      "Forecasts don't need testing"
+     ],
+     "f": [
+      "Speed isn't the issue.",
+      "Right. Train on earlier data and test on later data.",
+      "It's about validity, not the tool.",
+      "They do."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Explain linear regression to a non-technical manager.\"",
+     "b": "It finds the straight line that best describes how one thing changes with another, for example how sales change as we spend more on advertising. That line lets us estimate the effect (\"each extra £1k of ads goes with about £3k more sales\") and make predictions for a planned budget. I'd also explain how accurate it typically is, that it shows a relationship rather than proof of cause, and that it's only reliable within the range of what we've seen before."
+    },
+    {
+     "t": "recall",
+     "q": "Predictive modelling vs forecasting?",
+     "a": "**Predictive** = outcome from features (random split OK). **Forecasting** = future values over time (keep time order)."
+    },
+    {
+     "t": "recall",
+     "q": "What is extrapolation?",
+     "a": "Predicting **outside the range** of the training data, which is unreliable."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Predictive modelling vs forecasting?",
+     "a": "**Predictive** = outcome from features (random split OK). **Forecasting** = future values over time (keep time order)."
+    },
+    {
+     "q": "What is extrapolation?",
+     "a": "Predicting **outside the range** of the training data, which is unreliable."
+    },
+    {
+     "q": "How do you split time-series data?",
+     "a": "Train on **earlier** periods, test on the **latest** ones."
+    },
+    {
+     "q": "Four limits of linear regression?",
+     "a": "Assumes **linearity**, **sensitive to outliers**, **association not causation**, can't predict **categories**."
+    },
+    {
+     "q": "Model for yes/no outcomes?",
+     "a": "**Logistic regression** (classification)."
+    }
+   ]
+  }
+ ]
+}

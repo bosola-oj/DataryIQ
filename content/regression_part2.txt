@@ -1,0 +1,343 @@
+=== reg-07 | Scikit-learn and the train/test split | 9
+--- why: Will it work on new data?
+A model can fit the data it learned from beautifully and still predict new cases badly. The only honest test is to keep some data **hidden** during training and check predictions on it. Scikit-learn is the standard Python library for this machine-learning workflow.
+--- learn: Train, validation and test sets
+- **Training set**: the model learns from this.
+- **Validation set**: used to tune and compare model choices (optional for simple models).
+- **Test set**: held back until the end to estimate performance on **unseen** data.
+
+A common split is **70–80% train / 20–30% test**. The rows must not overlap.
+--- ex: Split and fit
+```python
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+X = ads[['spend']]          # features: a 2D table (double brackets)
+y = ads['sales']            # target: one column
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42)   # 9 train rows, 3 test rows
+
+lm = LinearRegression()
+lm.fit(X_train, y_train)    # learn from training data only
+print(lm.intercept_, lm.coef_)    # 11.73 [2.865]
+```
+`random_state` fixes the random shuffle so you get the same split every time, which makes results reproducible.
+--- ex: Predict and score
+```python
+y_pred = lm.predict(X_test)        # predictions for the 3 hidden weeks
+lm.score(X_train, y_train)         # R² on training data: 0.974
+lm.score(X_test, y_test)           # R² on test data: 0.994
+```
+With only 12 rows, which 3 weeks land in the test set changes the scores a lot. Real projects use far more data, and the test score is the one you report.
+--- warn: Overfitting and data leakage
+- **Overfitting**: the model memorises noise in the training data. The sign is a high **train** score with a much lower **test** score.
+- **Underfitting**: the model is too simple and scores badly on both.
+- **Data leakage**: information from the test set (or the future) sneaks into training, e.g. cleaning or scaling with statistics from the whole data set. It makes scores look better than reality.
+--- learn: statsmodels vs scikit-learn
+- **statsmodels**: statistical **explanation**: p-values, confidence intervals, a full summary table.
+- **scikit-learn**: **prediction** workflow: splitting, fitting, scoring, and the same `.fit()` / `.predict()` pattern for dozens of algorithms.
+
+Analysts often use both: statsmodels to understand the drivers, scikit-learn to test predictive performance.
+--- quiz
+Train R² = 0.95, test R² = 0.52. What's most likely?
+* Underfitting || An underfit model scores badly on both.
+*+ Overfitting || Right. It learned the training data too closely.
+* A perfect model || The drop on test data says otherwise.
+* Data leakage, definitely || Leakage usually makes test scores look too good.
+--- quiz
+Why use `X = ads[['spend']]` with double brackets?
+*+ Scikit-learn expects features as a 2D table, even with one column || Right.
+* It's faster || It's about shape, not speed.
+* It removes missing values || It doesn't.
+* Single brackets select two columns || Single brackets give a 1D Series.
+--- flash
+Q: Why split into train and test sets?
+A: To check performance on **unseen data**.
+Q: Typical split?
+A: **70–80% train / 20–30% test**.
+Q: What does `random_state` do?
+A: Fixes the shuffle so results are **reproducible**.
+Q: Sign of overfitting?
+A: High **train** score, much lower **test** score.
+Q: What is data leakage?
+A: Test or future information sneaking into training, making scores look **too good**.
+Q: statsmodels vs scikit-learn?
+A: **statsmodels** = explanation (p-values, summary). **scikit-learn** = prediction workflow.
+
+=== reg-08 | How good is the model? | 8
+--- why: Put a number on "how wrong"
+"The model's good" means nothing to a stakeholder. "Predictions are typically within £1.1k of actual weekly sales" does. Evaluation metrics tell you, and others, how much to trust a model.
+--- learn: R², the share explained
+**R²** runs from 0 to 1 (it can be negative on test data for a terrible model).
+- **1** = predictions match perfectly.
+- **0** = no better than always predicting the average.
+
+What counts as "good" depends on the field: 0.3 can be useful for human behaviour; physical processes often reach 0.9+. R² says nothing about the **size** of errors in pounds.
+--- learn: Error metrics in the target's units
+- **MAE** (mean absolute error): the average size of errors. Easy to explain.
+- **MSE** (mean squared error): the average squared error. Punishes big misses; units are squared, so it's hard to explain.
+- **RMSE** (root MSE): the square root of MSE, back in the target's units. Larger than MAE when there are some big errors.
+
+Lower is better for all three. Compare them between models on the **same** data.
+--- ex: Calculating them
+```python
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+import numpy as np
+
+pred = model.predict(ads)                       # statsmodels model on all 12 weeks
+mae = mean_absolute_error(ads['sales'], pred)   # 1.10
+mse = mean_squared_error(ads['sales'], pred)    # 1.69
+rmse = np.sqrt(mse)                             # 1.30
+r2 = r2_score(ads['sales'], pred)               # 0.984
+```
+In plain English: weekly sales predictions are typically about **£1.1k** off.
+--- ex: Residuals in action
+Week 3: spend £3k, actual sales £22k. Predicted: 11.35 + 2.93 × 3 = **£20.15k**. Residual: 22 − 20.15 = **+£1.85k** (the model under-predicted).
+
+Residuals from OLS always **average zero**, so look at their **spread** and **pattern**, not their mean.
+--- quiz
+Which metric is in the target's units and easiest to explain to a manager?
+* MSE || MSE is in squared units.
+*+ MAE || Right. "On average, predictions are £X off."
+* R² || R² is a proportion, not in units.
+* p-value || That's about significance, not error size.
+--- quiz
+RMSE is noticeably bigger than MAE. What does that suggest?
+* The model is perfect || Not at all.
+*+ There are some large errors || Right. Squaring makes big misses count more.
+* The data has no outliers || Larger RMSE hints at outliers or big misses.
+* R² is negative || That's unrelated.
+--- flash
+Q: What does R² = 0 mean?
+A: The model is **no better than predicting the average**.
+Q: MAE in words?
+A: The **average size** of prediction errors.
+Q: Why use RMSE over MSE?
+A: RMSE is in the **same units** as the target.
+Q: RMSE much bigger than MAE suggests…?
+A: Some **large errors** (outliers or big misses).
+Q: For error metrics, is higher or lower better?
+A: **Lower**.
+Q: Average of OLS residuals?
+A: **Zero**, so check their spread and pattern instead.
+
+=== reg-09 | Multiple linear regression | 9
+--- why: Real outcomes have several drivers
+Sales depend on advertising **and** price **and** season. **Multiple linear regression (MLR)** includes several predictors at once, so you can separate their effects and usually predict better.
+--- learn: The equation
+**ŷ = b₀ + b₁x₁ + b₂x₂ + … + bₖxₖ**
+
+Each coefficient is the change in y for a 1-unit increase in that predictor, **holding the other predictors constant**. That last phrase is the key to interpreting MLR.
+--- ex: Adding price
+```python
+model2 = ols('sales ~ spend + price', data=ads).fit()
+model2.params      # Intercept 26.85, spend 3.086, price -0.750
+model2.rsquared    # 0.998
+```
+**sales = 26.85 + 3.09 × spend − 0.75 × price**
+- Holding price constant, each extra **£1k of ad spend** goes with **£3.09k more sales**.
+- Holding spend constant, each **£1 price rise** goes with **£0.75k less sales**.
+- Both p-values < 0.001, so both are significant.
+
+Notice spend's coefficient changed (2.93 → 3.09) once price was accounted for.
+--- learn: Adjusted R²
+Adding **any** predictor, even random noise, never lowers R². **Adjusted R²** penalises extra predictors, so it only rises if the new variable genuinely helps.
+
+Here: simple model adjusted R² 0.982, with price 0.998. Price earns its place. Use adjusted R² (and test-set error) to compare models with different numbers of predictors.
+--- ex: Category predictors [beyond]
+Regression needs numbers. Turn a category such as region into **dummy (0/1) columns**:
+```python
+df = pd.get_dummies(df, columns=['region'], drop_first=True, dtype=int)
+```
+`drop_first=True` leaves one category as the **baseline**; each dummy's coefficient is the difference from it. (statsmodels formulas do this for you: `'sales ~ spend + C(region)'`.)
+--- quiz
+In MLR, the price coefficient is −0.75. What does it mean?
+* Price has no effect || −0.75 is an effect.
+*+ Each £1 price rise goes with £0.75k less sales, holding spend constant || Right.
+* Sales fall by 75% || It's in units of the target, not a percentage.
+* Price causes 75% of sales || That's not what a coefficient means.
+--- quiz
+You add 5 random columns to a model. What happens?
+* R² falls || R² can't fall when you add predictors.
+*+ R² rises a little, but adjusted R² probably falls || Right. Adjusted R² penalises useless predictors.
+* Adjusted R² rises sharply || Random noise doesn't help.
+* Nothing changes || R² will creep up.
+--- real: Interview question
+Q: "How do you interpret a coefficient in a multiple regression?"
+It's the expected change in the target for a one-unit increase in that predictor, **holding all the other predictors constant**. For example, a price coefficient of −0.75 means each £1 increase in price goes with £0.75k lower weekly sales when ad spend is held the same. I'd add that it's an **association** unless the data comes from an experiment, and check its p-value and confidence interval before relying on it.
+--- flash
+Q: MLR equation?
+A: **ŷ = b₀ + b₁x₁ + b₂x₂ + … + bₖxₖ**
+Q: Key phrase for interpreting MLR coefficients?
+A: "**Holding the other predictors constant**."
+Q: Why use adjusted R²?
+A: It **penalises extra predictors**, so it only rises when a variable genuinely helps.
+Q: How do you use a categorical predictor in regression?
+A: Convert it to **dummy (0/1) variables**, e.g. `pd.get_dummies(..., drop_first=True)`.
+Q: statsmodels formula with two predictors?
+A: `ols('y ~ x1 + x2', data=df).fit()`
+
+=== reg-10 | Multicollinearity | 7
+--- why: When predictors overlap
+Put "ad spend in £" and "ad spend in £k" in the same model and the model can't tell which one deserves the credit. Coefficients go haywire. That's **multicollinearity**, and it's a classic interview question.
+--- learn: What it is and what it does
+**Multicollinearity**: one predictor can be largely explained by the others.
+
+Effects:
+- **Unstable** coefficients that change a lot when you add or remove a variable
+- **Large standard errors** and wide confidence intervals
+- Coefficients with **surprising signs**
+- Hard to say which predictor matters
+
+It doesn't necessarily hurt **predictions**. It mainly hurts **interpretation**.
+--- ex: Detecting it with VIF
+```python
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+X = sm.add_constant(ads[['spend', 'price']])
+for i, col in enumerate(X.columns):
+    if col != 'const':                       # skip the constant
+        print(col, round(variance_inflation_factor(X.values, i), 2))
+# spend 1.18, price 1.18
+```
+**VIF** (variance inflation factor) rules of thumb: about 1 = no problem, **above 5** = investigate, **above 10** = serious. Here 1.18 is fine. Adding a near-copy of spend in a different unit pushed the VIF above **1,600**.
+--- learn: Fixing it
+Common causes: two measures of the same thing, a total plus its parts, the same measure in different units, variables that move together because of how the business runs.
+
+Options:
+- **Drop** one of the overlapping variables
+- **Combine** them (e.g. an average or a ratio)
+- Keep them if you only need **prediction** and test performance is good
+
+A high VIF is a reason to **investigate**, not an automatic instruction to delete a column.
+--- quiz
+A predictor has VIF = 14. What does that suggest?
+*+ Serious multicollinearity: it's largely explained by other predictors || Right. Above 10 is serious.
+* It's the most important predictor || VIF measures overlap, not importance.
+* The model is overfitting || That's a different issue.
+* Nothing, VIF should be high || Low is good.
+--- quiz
+Main harm of multicollinearity?
+* It always ruins predictions || Predictions can still be fine.
+*+ It makes individual coefficients unstable and hard to interpret || Right.
+* It makes R² zero || It doesn't.
+* It deletes data || It doesn't.
+--- flash
+Q: What is multicollinearity?
+A: When predictors are **strongly correlated with each other**.
+Q: How do you detect it?
+A: **VIF** (variance inflation factor), or a correlation matrix of predictors.
+Q: VIF rules of thumb?
+A: ~1 fine, **>5** investigate, **>10** serious.
+Q: Does multicollinearity ruin predictions?
+A: **Not necessarily**. It mainly harms **interpreting** coefficients.
+Q: Three fixes?
+A: **Drop** a variable, **combine** variables, or accept it if only predicting.
+
+=== reg-11 | Checking the assumptions | 9
+--- why: Is the model trustworthy?
+Linear regression's p-values and confidence intervals are only valid if certain conditions hold. Checking them takes a few lines of code and separates a careful analyst from someone who just ran `.fit()`.
+--- learn: The assumptions (LINE)
+- **L**inearity: the relationship between each predictor and y is roughly a straight line.
+- **I**ndependence: residuals aren't related to each other (often broken in time-series data).
+- **N**ormality: residuals are roughly normally distributed.
+- **E**qual variance (**homoscedasticity**): residuals have the same spread at all predicted values.
+
+Plus: residuals average zero (automatic with OLS) and no severe multicollinearity.
+--- ex: The residual plot
+```python
+import matplotlib.pyplot as plt
+
+plt.scatter(model.fittedvalues, model.resid)    # predicted vs residual
+plt.axhline(0, color='grey')
+plt.xlabel('Predicted sales'); plt.ylabel('Residual')
+plt.show()
+```
+**Good**: a random cloud around zero.
+**Curve**: the relationship isn't linear (try a transformation or another term).
+**Funnel** (spread grows): heteroscedasticity.
+--- ex: Testing equal variance: Breusch-Pagan
+```python
+import statsmodels.stats.api as sms
+
+bp = sms.het_breuschpagan(model.resid, model.model.exog)
+print(round(bp[1], 3))     # LM test p-value: 0.757
+```
+H₀ is **equal variance**. p = 0.757 > 0.05, so there's no evidence of heteroscedasticity. If p < 0.05, consider transforming y (e.g. a log) or using robust standard errors.
+--- learn: Normality and independence
+- **Normality**: a histogram of residuals or a **Q-Q plot** (`sm.qqplot(model.resid, line='s')`): points should follow the line. It matters most for small samples.
+- **Independence** [beyond]: the **Durbin-Watson** statistic in the summary. Around **2** is good; well below 2 means residuals are linked over time.
+--- warn: Outliers and influential points
+One extreme point can drag the whole line. Scatter the data before fitting, look at the largest residuals, and investigate rather than delete: is it an error, or a genuinely unusual week (a sale, a stock-out)? Report results with and without it if it changes the conclusion.
+--- quiz
+The residual plot shows a funnel: spread grows as predictions increase. Which assumption fails?
+* Linearity || A curve suggests non-linearity.
+*+ Equal variance (homoscedasticity) || Right. That's heteroscedasticity.
+* Independence || That's about residuals over time.
+* Residual mean of zero || OLS guarantees that.
+--- quiz
+Breusch-Pagan p-value = 0.01. Conclusion?
+*+ Evidence of heteroscedasticity (unequal variance) || Right. Reject H₀ of equal variance.
+* Residuals are perfectly normal || It doesn't test normality.
+* No problem || p < 0.05 indicates a problem.
+* Multicollinearity is present || It doesn't test that.
+--- flash
+Q: The LINE assumptions?
+A: **Linearity, Independence, Normality, Equal variance**.
+Q: What is homoscedasticity?
+A: Residuals have **constant spread** across predicted values.
+Q: Funnel-shaped residual plot means?
+A: **Heteroscedasticity** (unequal variance).
+Q: Test for equal variance?
+A: **Breusch-Pagan**: `sms.het_breuschpagan(model.resid, model.model.exog)`
+Q: How do you check residual normality?
+A: Histogram or **Q-Q plot**.
+Q: Durbin-Watson around 2 means?
+A: Residuals are **independent** (no autocorrelation).
+
+=== reg-12 | Forecasting, limits and telling the story | 7
+--- why: Predictions people can act on
+A model only matters when it changes a decision. That means knowing what it **can't** do, presenting it plainly, and being honest about uncertainty.
+--- learn: Predictive modelling vs forecasting
+- **Predictive modelling** predicts an outcome from **features** (sales from spend and price). Rows can be shuffled and split randomly.
+- **Forecasting** predicts **future values over time** from past patterns (trend, seasonality). Order matters, so you **don't shuffle**: train on earlier periods and test on the most recent ones.
+--- warn: Don't extrapolate
+Our data covers ad spend of £1k–£12k. The model predicts £55.4k of sales at £15k, but nothing says the straight line continues: the market may saturate. Predictions **outside the range** of the training data are guesses. Say so, or test it with a small experiment first.
+--- learn: Limits of linear regression
+- Assumes **straight-line** relationships (use transformations, polynomial terms or other models if not).
+- **Sensitive to outliers**.
+- Shows **association, not causation**.
+- Can't predict categories. For yes/no outcomes you need **logistic regression** (next topic).
+- Only as good as the data: missing drivers (omitted variables) can bias the coefficients.
+--- ex: Explaining it to a stakeholder
+Weak: "R² is 0.998, the spend coefficient is 3.09 with p < 0.001."
+
+Strong: "In the last 12 weeks, every extra £1k of advertising went with about £3.1k more weekly sales, once price is taken into account. Predictions are usually within about £1k. This is based on our usual spend range of £1k–£12k, so before going above that I'd test a bigger budget in one region first."
+--- quiz
+Your model was trained on prices from £10 to £30. Someone asks for predicted sales at £60. What should you say?
+* Give the number confidently || That's extrapolation.
+*+ It's outside the data's range, so the prediction is unreliable, and suggest testing it || Right.
+* Refuse to discuss it || Explain the limit and offer a way forward.
+* Retrain on the same data || The same data still won't cover £60.
+--- quiz
+Why don't you randomly shuffle data for a time-series forecast?
+* Shuffling is slow || Speed isn't the issue.
+*+ The model would learn from the future to predict the past (leakage) || Right. Train on earlier data and test on later data.
+* statsmodels can't shuffle || It's about validity, not the tool.
+* Forecasts don't need testing || They do.
+--- real: Interview question
+Q: "Explain linear regression to a non-technical manager."
+It finds the straight line that best describes how one thing changes with another, for example how sales change as we spend more on advertising. That line lets us estimate the effect ("each extra £1k of ads goes with about £3k more sales") and make predictions for a planned budget. I'd also explain how accurate it typically is, that it shows a relationship rather than proof of cause, and that it's only reliable within the range of what we've seen before.
+--- flash
+Q: Predictive modelling vs forecasting?
+A: **Predictive** = outcome from features (random split OK). **Forecasting** = future values over time (keep time order).
+Q: What is extrapolation?
+A: Predicting **outside the range** of the training data, which is unreliable.
+Q: How do you split time-series data?
+A: Train on **earlier** periods, test on the **latest** ones.
+Q: Four limits of linear regression?
+A: Assumes **linearity**, **sensitive to outliers**, **association not causation**, can't predict **categories**.
+Q: Model for yes/no outcomes?
+A: **Logistic regression** (classification).
