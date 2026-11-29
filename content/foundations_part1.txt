@@ -1,0 +1,289 @@
+=== fnd-01 | What a data analyst does | 6
+--- why: Turning data into decisions
+Businesses collect more data than ever, but raw data on its own decides nothing. A data analyst turns it into **clear, actionable insight** that helps people make better decisions. It's a role that sits between the numbers and the people who act on them.
+--- learn: The day-to-day
+- **Clarify** what the business needs to know.
+- **Collect** data from databases, files, APIs and tools.
+- **Clean** and prepare it (often the biggest part of the job).
+- **Analyse**: find trends, compare groups, test ideas, build simple models.
+- **Visualise and report**: dashboards, charts, slides.
+- **Communicate and recommend**: explain what it means and what to do.
+--- learn: Skills that matter
+**Technical**
+- **SQL**: the most requested skill in analyst job ads
+- **Excel**: still everywhere
+- **A BI tool** (Tableau or Power BI)
+- **Python or R**
+- **Statistics** fundamentals
+
+**Human**
+- **Curiosity**
+- **Communication** and storytelling
+- **Business understanding**
+- **Critical thinking**
+- **Stakeholder management**
+- **Attention to detail**
+
+Interviewers often say the human skills separate good analysts from great ones.
+--- learn: Career paths
+Common titles: data analyst, business analyst, BI analyst, insights analyst, reporting analyst, product analyst, marketing/financial/operations analyst.
+
+Routes onward: **senior/lead analyst**, **analytics manager**, **analytics engineer** (building data models), **data scientist** (more modelling and ML), **data engineer** (pipelines), or **product manager** (using data to shape products).
+--- real: Interview question
+Q: "Why do you want to be a data analyst?"
+Link your past to the role: what you've done with data before (even if it wasn't called analysis: reconciliations, reports, audits, compliance checks), what you enjoy about it (finding the story, fixing the root cause), and what you've built to prove it (projects, a portfolio). Finish with why **this** company or sector interests you. Keep it to about a minute.
+--- quiz
+Which skill appears most often in data analyst job adverts?
+* Deep learning || That's more for data science roles.
+*+ SQL || Right. It's the core way to get data out of databases.
+* Web design || Not an analyst skill.
+* Accounting || Useful in finance, but not the most common.
+--- flash
+Q: Six stages of an analyst's work?
+A: **Clarify, collect, clean, analyse, visualise, communicate/recommend.**
+Q: Core technical skills for analysts?
+A: **SQL, Excel, a BI tool (Tableau/Power BI), Python or R, statistics.**
+Q: Key human skills?
+A: **Curiosity, communication, business understanding, critical thinking, stakeholder management.**
+Q: Name three roles analysts can progress to.
+A: **Senior analyst/manager**, **analytics engineer**, **data scientist** (also data engineer, product manager).
+
+=== fnd-02 | What data is | 7
+--- why: Know what you're working with
+"Data" covers everything from a till receipt to a tweet. Knowing the type of each column decides which charts, statistics and methods are valid, and stops mistakes like averaging customer IDs.
+--- learn: The data table
+- A **row** is one **record** (an observation or instance): one order, one customer.
+- A **column** is one **field** (a variable or attribute): order date, amount.
+- A **cell** is one **value**.
+- The **granularity** is what one row represents. Always check it first: one row per order, or per order **line**?
+--- learn: Types of data
+**Qualitative (categorical)**: labels and groups.
+- **Nominal**: no order. Colour, region, product type.
+- **Ordinal**: a meaningful order. Satisfaction (poor/fair/good), T-shirt size.
+
+**Quantitative (numeric)**: measured or counted amounts.
+- **Discrete**: whole counts. Number of orders, children, complaints.
+- **Continuous**: any value in a range. Height, time, temperature, price.
+--- warn: Numbers that aren't numbers
+Customer IDs, phone numbers and postcodes **look** numeric but are **labels**: averaging them is meaningless, and leading zeros get lost if they're stored as numbers. Store them as text.
+--- quiz
+"Customer satisfaction: very poor / poor / neutral / good / very good" is…
+* Nominal || The categories have an order.
+*+ Ordinal || Right. Ordered categories.
+* Continuous || It's categorical, not a measurement.
+* Discrete numeric || It's labels, not counts.
+--- quiz
+What does each row usually represent in a data table?
+*+ One record (observation), such as one order || Right.
+* One variable || That's a column.
+* One value || That's a cell.
+* The whole data set || That's the table.
+--- flash
+Q: Row vs column?
+A: **Row** = a record (observation). **Column** = a field (variable).
+Q: Nominal vs ordinal?
+A: **Nominal** = no order (region). **Ordinal** = ordered (satisfaction rating).
+Q: Discrete vs continuous?
+A: **Discrete** = whole counts. **Continuous** = any value in a range.
+Q: Why store customer IDs as text?
+A: They're **labels**, not quantities (and leading zeros matter).
+Q: What is granularity?
+A: **What one row represents.**
+
+=== fnd-03 | Data structures and sources | 7
+--- why: Where it lives shapes how you use it
+A spreadsheet, a database, a pile of emails and a stream of sensor readings all need different tools. Knowing a data set's structure and source tells you how to access it, how much to trust it and what you may legally do with it.
+--- learn: Structured, semi-structured, unstructured
+- **Structured**: follows a fixed **data model** of tables, columns and types. Spreadsheets, SQL databases. Easiest to analyse.
+- **Semi-structured**: labelled but flexible: JSON, XML, emails (structured header, free-text body).
+- **Unstructured**: no predefined format: documents, images, audio, video, social posts. Most of the world's data, and the hardest to analyse.
+--- learn: Sources
+- **Internal**: the organisation's own data (sales, CRM, HR, finance, web analytics).
+- **External**: from outside (government statistics like the ONS, market research, weather, social media).
+- **First-party**: collected directly from your own customers.
+- **Second-party**: another organisation's first-party data, shared with you (e.g. a partner retailer).
+- **Third-party**: aggregated and sold by a data provider. Check its quality and legality carefully.
+- **Primary** data is collected for your question (a survey); **secondary** data was collected for another purpose (existing sales records).
+--- learn: Big data: the Vs
+**Big data** is too large, fast or varied for traditional tools. It's usually described with:
+- **Volume**: huge amounts.
+- **Velocity**: arriving fast, often in real time (sensor feeds, clicks).
+- **Variety**: many formats (structured and unstructured).
+- **Veracity**: uncertain quality and accuracy.
+- **Value**: the business benefit that justifies the effort.
+
+Example: Spotify uses billions of listening events to personalise recommendations.
+--- quiz
+A partner hotel chain shares its own customer data with your travel company. That's…
+* First-party || First-party is collected by you.
+*+ Second-party || Right. Another organisation's first-party data.
+* Third-party || That's bought from an aggregator.
+* Unstructured || The source type, not the structure, is the point here.
+--- quiz
+Which "V" of big data is about trustworthiness and accuracy?
+* Volume || That's size.
+* Velocity || That's speed.
+*+ Veracity || Right.
+* Variety || That's the range of formats.
+--- flash
+Q: Three data structures?
+A: **Structured**, **semi-structured** (JSON, email), **unstructured** (text, images).
+Q: First-, second-, third-party data?
+A: **First** = collected by you. **Second** = a partner's own data. **Third** = bought from an aggregator.
+Q: Primary vs secondary data?
+A: **Primary** = collected for your question. **Secondary** = collected for another purpose.
+Q: The five Vs of big data?
+A: **Volume, velocity, variety, veracity, value.**
+
+=== fnd-04 | The data analytics process | 7
+--- why: A route through any project
+Every analysis, from a quick Excel check to a machine learning model, follows the same broad journey. Knowing it keeps you from jumping straight to charts before the question is clear, which is the most common beginner mistake.
+--- learn: The steps
+1. **Define the question**: what decision does this support?
+2. **Collect the data**: find, access and combine sources.
+3. **Clean** the data: errors, duplicates, missing values, formats.
+4. **Explore and analyse**: patterns, comparisons, statistics, models.
+5. **Visualise and share**: tell the story with clear charts and a recommendation.
+6. **Embrace failure and iterate**: dead ends, new questions and surprises are normal; refine and go round again.
+
+Steps 3–4 especially loop back and forth: exploring often reveals more cleaning to do.
+--- learn: Three phases
+- **Pre-analysis**: define, collect, clean. Often **most** of the time (people quote 60–80%).
+- **Analysis**: exploring and analysing.
+- **Post-analysis**: communicating, then learning from what worked and what didn't.
+
+**Exploratory data analysis (EDA)** summarises the data, spots patterns and anomalies, and checks assumptions, usually with charts, before formal analysis.
+--- learn: Where analysis adds value
+- **Better decisions**: evidence instead of gut feeling.
+- **Efficiency**: spotting waste, delays and bottlenecks.
+- **Customers**: understanding needs, reducing churn, personalising.
+- **Risk**: fraud, compliance, forecasting problems early.
+- **New opportunities**: products, markets, pricing.
+--- quiz
+What's the first step in the data analytics process?
+* Collect data || You need to know what to collect first.
+*+ Define the question || Right.
+* Build a dashboard || That comes much later.
+* Clean the data || That comes after collecting.
+--- quiz
+"Embrace failure" as a step means…
+*+ Treat dead ends as learning, then refine the question or approach and iterate || Right.
+* Accept wrong results || You correct and learn.
+* Skip testing || The opposite.
+* Stop the project || You iterate rather than stop.
+--- flash
+Q: The six steps of the data analytics process?
+A: **Define → collect → clean → explore/analyse → visualise/share → embrace failure/iterate.**
+Q: The three phases?
+A: **Pre-analysis**, **analysis**, **post-analysis**.
+Q: What is EDA?
+A: **Exploratory data analysis**: summarising data and spotting patterns, anomalies and issues, often with charts.
+Q: Which phase usually takes the most time?
+A: **Pre-analysis**, especially cleaning.
+
+=== fnd-05 | Defining the business problem | 8
+--- why: The right answer to the wrong question is useless
+A manager asks for "a dashboard of sales". What they actually need to know is why sales fell in the North. Analysts who dig for the real problem save days of wasted work and deliver what matters.
+--- learn: Business problems
+A **business problem** is a gap between where the business is and where it wants to be: falling sales, rising costs, customer complaints, a missed target.
+- **Known problems**: already visible ("returns have doubled").
+- **Unknown problems**: not yet noticed. Analysts find them through exploration, anomaly spotting, benchmarking and curiosity ("why is this region's repeat rate half the others'?").
+--- learn: Ask effective questions
+Clarify before you start:
+- What **decision** will this inform, and who makes it?
+- What does **success** look like? How will we measure it?
+- What's the **timeframe**, scope and level of detail?
+- What's been tried already? What do people **assume** is the cause?
+- What data exists, and what are the **constraints** (deadline, access, privacy)?
+
+Use **open** questions ("What's prompting this?") and confirm your understanding back in writing.
+--- learn: SMART questions [beyond]
+Good analysis questions are:
+- **S**pecific: not "improve sales" but "why did repeat orders fall in the North?"
+- **M**easurable: tied to a metric.
+- **A**ction-oriented: the answer leads to a decision.
+- **R**elevant to the business goal.
+- **T**ime-bound: a defined period.
+--- ex: From business problem to analytics questions
+A bank wants to "reduce bad loans". The analyst breaks it into smaller questions:
+- **Risk**: which past loans became bad debts, and what did they have in common?
+- **Loan profile**: how do default rates differ by purpose, amount and term?
+- **Applicant profile**: which applicant characteristics go with higher risk, and are there anomalies?
+- **Insight**: what patterns cut across all three?
+
+Each question points to specific data and a method.
+--- quiz
+A director asks for "a report on customer satisfaction". What do you do first?
+* Build a dashboard of every satisfaction metric || You don't yet know what decision it supports.
+*+ Ask what decision it will inform and what's prompting the request || Right.
+* Send a survey to all customers || Too early.
+* Calculate the average rating and send it || You may answer the wrong question.
+--- quiz
+Which is the most SMART question?
+* "How can we improve the business?" || Too broad.
+* "What do customers think?" || Not specific or measurable.
+*+ "Why did repeat purchases in the North fall 15% between Q1 and Q3 2026?" || Right.
+* "Is our data good?" || Vague.
+--- flash
+Q: What is a business problem?
+A: A **gap** between where the business is and where it wants to be.
+Q: Known vs unknown problems?
+A: **Known** = already visible. **Unknown** = found by exploration and curiosity.
+Q: First question to ask a stakeholder?
+A: **What decision will this inform?**
+Q: SMART questions?
+A: **Specific, measurable, action-oriented, relevant, time-bound.**
+Q: How do you handle a big, vague problem?
+A: **Break it into smaller analytics questions**, each tied to data and a method.
+
+=== fnd-06 | Structured thinking | 8
+--- why: Find the root cause, not the symptom
+"Sales are down" is a symptom. Structured thinking breaks a messy problem into parts you can test, so your analysis targets the real cause. It's also exactly what case-study interviews look for.
+--- learn: The Five Whys
+Keep asking "why?" until you reach a root cause you can act on:
+1. **Why** did online sales fall? → Fewer visitors completed checkout.
+2. **Why?** → Checkout abandonment jumped in March.
+3. **Why?** → Payment errors increased.
+4. **Why?** → A new payment provider rejects some UK debit cards.
+5. **Why?** → It wasn't tested with all card types before launch.
+
+**Root cause**: a testing gap, not "marketing" or "the economy". Five is a guide, not a rule: stop when you reach something actionable, and **check each answer with data**.
+--- learn: Other frameworks
+- **Drill-down**: break a big problem into smaller ones, and those into smaller ones, until each part is solvable.
+- **MECE** (mutually exclusive, collectively exhaustive): split a problem into parts that **don't overlap** and together **cover everything**. Revenue = customers × orders per customer × average order value.
+- **Fishbone (Ishikawa) diagram**: list possible causes under headings (people, process, technology, materials, environment, measurement).
+- **8D (eight disciplines)**: a step-by-step team method from manufacturing for fixing and preventing recurring problems.
+- **Six-step problem solving**: define, analyse, generate options, choose, implement, evaluate.
+--- ex: A MECE issue tree
+Revenue fell 10%. Revenue = **customers × orders per customer × average order value**. Check each branch with data:
+- Customers: new acquisition down? Churn up?
+- Orders per customer: frequency down?
+- Order value: price changes? Product mix? Discounts?
+
+Only one branch is down sharply (say, orders per customer), so that's where to dig.
+--- quiz
+What does MECE mean?
+*+ Parts that don't overlap and together cover everything || Right. Mutually exclusive, collectively exhaustive.
+* Measure every customer every week || Not it.
+* A type of chart || It's a framework.
+* Mean, error, correlation, estimate || Not it.
+--- quiz
+Why check each "why" with data?
+* It isn't necessary || Assumptions can lead you astray.
+*+ So you follow evidence rather than assumptions to the real root cause || Right.
+* To make the report longer || Not the purpose.
+* The framework requires exactly five data sets || Five is a guide.
+--- real: Interview question
+Q: "Revenue dropped 10% last month. How would you investigate?"
+First I'd **confirm** the drop is real (data issues, time period, a one-off last year). Then I'd break revenue down MECE: **customers × orders per customer × average order value**, and compare each with the previous period and last year. Then I'd segment the branch that moved: by region, channel, product and customer type, to locate it. Finally I'd look for causes in that segment (price changes, stock-outs, a website issue, a competitor), check them with data, and present the root cause with a recommendation.
+--- flash
+Q: What is the Five Whys?
+A: Repeatedly asking **"why?"** to get from a symptom to a **root cause**.
+Q: MECE?
+A: **Mutually exclusive, collectively exhaustive**: no overlaps, nothing missing.
+Q: Fishbone diagram?
+A: Groups possible **causes** under headings (people, process, technology…).
+Q: A MECE breakdown of revenue?
+A: **Customers × orders per customer × average order value.**
+Q: Drill-down approach?
+A: Break a problem into **smaller and smaller** parts until each is solvable.

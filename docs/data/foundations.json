@@ -1,0 +1,987 @@
+{
+ "id": "foundations",
+ "name": "Data Analytics Foundations",
+ "blurb": "The analyst role, types and sources of data, the analytics process, problem framing, stakeholders, data quality and GDPR.",
+ "lessons": [
+  {
+   "id": "fnd-01",
+   "title": "What a data analyst does",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Turning data into decisions",
+     "b": "Businesses collect more data than ever, but raw data on its own decides nothing. A data analyst turns it into **clear, actionable insight** that helps people make better decisions. It's a role that sits between the numbers and the people who act on them."
+    },
+    {
+     "t": "learn",
+     "h": "The day-to-day",
+     "b": "- **Clarify** what the business needs to know.\n- **Collect** data from databases, files, APIs and tools.\n- **Clean** and prepare it (often the biggest part of the job).\n- **Analyse**: find trends, compare groups, test ideas, build simple models.\n- **Visualise and report**: dashboards, charts, slides.\n- **Communicate and recommend**: explain what it means and what to do."
+    },
+    {
+     "t": "learn",
+     "h": "Skills that matter",
+     "b": "**Technical**\n- **SQL**: the most requested skill in analyst job ads\n- **Excel**: still everywhere\n- **A BI tool** (Tableau or Power BI)\n- **Python or R**\n- **Statistics** fundamentals\n\n**Human**\n- **Curiosity**\n- **Communication** and storytelling\n- **Business understanding**\n- **Critical thinking**\n- **Stakeholder management**\n- **Attention to detail**\n\nInterviewers often say the human skills separate good analysts from great ones."
+    },
+    {
+     "t": "learn",
+     "h": "Career paths",
+     "b": "Common titles: data analyst, business analyst, BI analyst, insights analyst, reporting analyst, product analyst, marketing/financial/operations analyst.\n\nRoutes onward: **senior/lead analyst**, **analytics manager**, **analytics engineer** (building data models), **data scientist** (more modelling and ML), **data engineer** (pipelines), or **product manager** (using data to shape products)."
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Why do you want to be a data analyst?\"",
+     "b": "Link your past to the role: what you've done with data before (even if it wasn't called analysis: reconciliations, reports, audits, compliance checks), what you enjoy about it (finding the story, fixing the root cause), and what you've built to prove it (projects, a portfolio). Finish with why **this** company or sector interests you. Keep it to about a minute."
+    },
+    {
+     "t": "quiz",
+     "q": "Which skill appears most often in data analyst job adverts?",
+     "o": [
+      "Deep learning",
+      "SQL",
+      "Web design",
+      "Accounting"
+     ],
+     "f": [
+      "That's more for data science roles.",
+      "Right. It's the core way to get data out of databases.",
+      "Not an analyst skill.",
+      "Useful in finance, but not the most common."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Six stages of an analyst's work?",
+     "a": "**Clarify, collect, clean, analyse, visualise, communicate/recommend.**"
+    },
+    {
+     "t": "recall",
+     "q": "Core technical skills for analysts?",
+     "a": "**SQL, Excel, a BI tool (Tableau/Power BI), Python or R, statistics.**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Six stages of an analyst's work?",
+     "a": "**Clarify, collect, clean, analyse, visualise, communicate/recommend.**"
+    },
+    {
+     "q": "Core technical skills for analysts?",
+     "a": "**SQL, Excel, a BI tool (Tableau/Power BI), Python or R, statistics.**"
+    },
+    {
+     "q": "Key human skills?",
+     "a": "**Curiosity, communication, business understanding, critical thinking, stakeholder management.**"
+    },
+    {
+     "q": "Name three roles analysts can progress to.",
+     "a": "**Senior analyst/manager**, **analytics engineer**, **data scientist** (also data engineer, product manager)."
+    }
+   ]
+  },
+  {
+   "id": "fnd-02",
+   "title": "What data is",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Know what you're working with",
+     "b": "\"Data\" covers everything from a till receipt to a tweet. Knowing the type of each column decides which charts, statistics and methods are valid, and stops mistakes like averaging customer IDs."
+    },
+    {
+     "t": "learn",
+     "h": "The data table",
+     "b": "- A **row** is one **record** (an observation or instance): one order, one customer.\n- A **column** is one **field** (a variable or attribute): order date, amount.\n- A **cell** is one **value**.\n- The **granularity** is what one row represents. Always check it first: one row per order, or per order **line**?"
+    },
+    {
+     "t": "learn",
+     "h": "Types of data",
+     "b": "**Qualitative (categorical)**: labels and groups.\n- **Nominal**: no order. Colour, region, product type.\n- **Ordinal**: a meaningful order. Satisfaction (poor/fair/good), T-shirt size.\n\n**Quantitative (numeric)**: measured or counted amounts.\n- **Discrete**: whole counts. Number of orders, children, complaints.\n- **Continuous**: any value in a range. Height, time, temperature, price."
+    },
+    {
+     "t": "warn",
+     "h": "Numbers that aren't numbers",
+     "b": "Customer IDs, phone numbers and postcodes **look** numeric but are **labels**: averaging them is meaningless, and leading zeros get lost if they're stored as numbers. Store them as text."
+    },
+    {
+     "t": "quiz",
+     "q": "\"Customer satisfaction: very poor / poor / neutral / good / very good\" is…",
+     "o": [
+      "Nominal",
+      "Ordinal",
+      "Continuous",
+      "Discrete numeric"
+     ],
+     "f": [
+      "The categories have an order.",
+      "Right. Ordered categories.",
+      "It's categorical, not a measurement.",
+      "It's labels, not counts."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "What does each row usually represent in a data table?",
+     "o": [
+      "One record (observation), such as one order",
+      "One variable",
+      "One value",
+      "The whole data set"
+     ],
+     "f": [
+      "Right.",
+      "That's a column.",
+      "That's a cell.",
+      "That's the table."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Row vs column?",
+     "a": "**Row** = a record (observation). **Column** = a field (variable)."
+    },
+    {
+     "t": "recall",
+     "q": "Nominal vs ordinal?",
+     "a": "**Nominal** = no order (region). **Ordinal** = ordered (satisfaction rating)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Row vs column?",
+     "a": "**Row** = a record (observation). **Column** = a field (variable)."
+    },
+    {
+     "q": "Nominal vs ordinal?",
+     "a": "**Nominal** = no order (region). **Ordinal** = ordered (satisfaction rating)."
+    },
+    {
+     "q": "Discrete vs continuous?",
+     "a": "**Discrete** = whole counts. **Continuous** = any value in a range."
+    },
+    {
+     "q": "Why store customer IDs as text?",
+     "a": "They're **labels**, not quantities (and leading zeros matter)."
+    },
+    {
+     "q": "What is granularity?",
+     "a": "**What one row represents.**"
+    }
+   ]
+  },
+  {
+   "id": "fnd-03",
+   "title": "Data structures and sources",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Where it lives shapes how you use it",
+     "b": "A spreadsheet, a database, a pile of emails and a stream of sensor readings all need different tools. Knowing a data set's structure and source tells you how to access it, how much to trust it and what you may legally do with it."
+    },
+    {
+     "t": "learn",
+     "h": "Structured, semi-structured, unstructured",
+     "b": "- **Structured**: follows a fixed **data model** of tables, columns and types. Spreadsheets, SQL databases. Easiest to analyse.\n- **Semi-structured**: labelled but flexible: JSON, XML, emails (structured header, free-text body).\n- **Unstructured**: no predefined format: documents, images, audio, video, social posts. Most of the world's data, and the hardest to analyse."
+    },
+    {
+     "t": "learn",
+     "h": "Sources",
+     "b": "- **Internal**: the organisation's own data (sales, CRM, HR, finance, web analytics).\n- **External**: from outside (government statistics like the ONS, market research, weather, social media).\n- **First-party**: collected directly from your own customers.\n- **Second-party**: another organisation's first-party data, shared with you (e.g. a partner retailer).\n- **Third-party**: aggregated and sold by a data provider. Check its quality and legality carefully.\n- **Primary** data is collected for your question (a survey); **secondary** data was collected for another purpose (existing sales records)."
+    },
+    {
+     "t": "learn",
+     "h": "Big data: the Vs",
+     "b": "**Big data** is too large, fast or varied for traditional tools. It's usually described with:\n- **Volume**: huge amounts.\n- **Velocity**: arriving fast, often in real time (sensor feeds, clicks).\n- **Variety**: many formats (structured and unstructured).\n- **Veracity**: uncertain quality and accuracy.\n- **Value**: the business benefit that justifies the effort.\n\nExample: Spotify uses billions of listening events to personalise recommendations."
+    },
+    {
+     "t": "quiz",
+     "q": "A partner hotel chain shares its own customer data with your travel company. That's…",
+     "o": [
+      "First-party",
+      "Second-party",
+      "Third-party",
+      "Unstructured"
+     ],
+     "f": [
+      "First-party is collected by you.",
+      "Right. Another organisation's first-party data.",
+      "That's bought from an aggregator.",
+      "The source type, not the structure, is the point here."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which \"V\" of big data is about trustworthiness and accuracy?",
+     "o": [
+      "Volume",
+      "Velocity",
+      "Veracity",
+      "Variety"
+     ],
+     "f": [
+      "That's size.",
+      "That's speed.",
+      "Right.",
+      "That's the range of formats."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "Three data structures?",
+     "a": "**Structured**, **semi-structured** (JSON, email), **unstructured** (text, images)."
+    },
+    {
+     "t": "recall",
+     "q": "First-, second-, third-party data?",
+     "a": "**First** = collected by you. **Second** = a partner's own data. **Third** = bought from an aggregator."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Three data structures?",
+     "a": "**Structured**, **semi-structured** (JSON, email), **unstructured** (text, images)."
+    },
+    {
+     "q": "First-, second-, third-party data?",
+     "a": "**First** = collected by you. **Second** = a partner's own data. **Third** = bought from an aggregator."
+    },
+    {
+     "q": "Primary vs secondary data?",
+     "a": "**Primary** = collected for your question. **Secondary** = collected for another purpose."
+    },
+    {
+     "q": "The five Vs of big data?",
+     "a": "**Volume, velocity, variety, veracity, value.**"
+    }
+   ]
+  },
+  {
+   "id": "fnd-04",
+   "title": "The data analytics process",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "A route through any project",
+     "b": "Every analysis, from a quick Excel check to a machine learning model, follows the same broad journey. Knowing it keeps you from jumping straight to charts before the question is clear, which is the most common beginner mistake."
+    },
+    {
+     "t": "learn",
+     "h": "The steps",
+     "b": "1. **Define the question**: what decision does this support?\n2. **Collect the data**: find, access and combine sources.\n3. **Clean** the data: errors, duplicates, missing values, formats.\n4. **Explore and analyse**: patterns, comparisons, statistics, models.\n5. **Visualise and share**: tell the story with clear charts and a recommendation.\n6. **Embrace failure and iterate**: dead ends, new questions and surprises are normal; refine and go round again.\n\nSteps 3–4 especially loop back and forth: exploring often reveals more cleaning to do."
+    },
+    {
+     "t": "learn",
+     "h": "Three phases",
+     "b": "- **Pre-analysis**: define, collect, clean. Often **most** of the time (people quote 60–80%).\n- **Analysis**: exploring and analysing.\n- **Post-analysis**: communicating, then learning from what worked and what didn't.\n\n**Exploratory data analysis (EDA)** summarises the data, spots patterns and anomalies, and checks assumptions, usually with charts, before formal analysis."
+    },
+    {
+     "t": "learn",
+     "h": "Where analysis adds value",
+     "b": "- **Better decisions**: evidence instead of gut feeling.\n- **Efficiency**: spotting waste, delays and bottlenecks.\n- **Customers**: understanding needs, reducing churn, personalising.\n- **Risk**: fraud, compliance, forecasting problems early.\n- **New opportunities**: products, markets, pricing."
+    },
+    {
+     "t": "quiz",
+     "q": "What's the first step in the data analytics process?",
+     "o": [
+      "Collect data",
+      "Define the question",
+      "Build a dashboard",
+      "Clean the data"
+     ],
+     "f": [
+      "You need to know what to collect first.",
+      "Right.",
+      "That comes much later.",
+      "That comes after collecting."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "\"Embrace failure\" as a step means…",
+     "o": [
+      "Treat dead ends as learning, then refine the question or approach and iterate",
+      "Accept wrong results",
+      "Skip testing",
+      "Stop the project"
+     ],
+     "f": [
+      "Right.",
+      "You correct and learn.",
+      "The opposite.",
+      "You iterate rather than stop."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "The six steps of the data analytics process?",
+     "a": "**Define → collect → clean → explore/analyse → visualise/share → embrace failure/iterate.**"
+    },
+    {
+     "t": "recall",
+     "q": "The three phases?",
+     "a": "**Pre-analysis**, **analysis**, **post-analysis**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The six steps of the data analytics process?",
+     "a": "**Define → collect → clean → explore/analyse → visualise/share → embrace failure/iterate.**"
+    },
+    {
+     "q": "The three phases?",
+     "a": "**Pre-analysis**, **analysis**, **post-analysis**."
+    },
+    {
+     "q": "What is EDA?",
+     "a": "**Exploratory data analysis**: summarising data and spotting patterns, anomalies and issues, often with charts."
+    },
+    {
+     "q": "Which phase usually takes the most time?",
+     "a": "**Pre-analysis**, especially cleaning."
+    }
+   ]
+  },
+  {
+   "id": "fnd-05",
+   "title": "Defining the business problem",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The right answer to the wrong question is useless",
+     "b": "A manager asks for \"a dashboard of sales\". What they actually need to know is why sales fell in the North. Analysts who dig for the real problem save days of wasted work and deliver what matters."
+    },
+    {
+     "t": "learn",
+     "h": "Business problems",
+     "b": "A **business problem** is a gap between where the business is and where it wants to be: falling sales, rising costs, customer complaints, a missed target.\n- **Known problems**: already visible (\"returns have doubled\").\n- **Unknown problems**: not yet noticed. Analysts find them through exploration, anomaly spotting, benchmarking and curiosity (\"why is this region's repeat rate half the others'?\")."
+    },
+    {
+     "t": "learn",
+     "h": "Ask effective questions",
+     "b": "Clarify before you start:\n- What **decision** will this inform, and who makes it?\n- What does **success** look like? How will we measure it?\n- What's the **timeframe**, scope and level of detail?\n- What's been tried already? What do people **assume** is the cause?\n- What data exists, and what are the **constraints** (deadline, access, privacy)?\n\nUse **open** questions (\"What's prompting this?\") and confirm your understanding back in writing."
+    },
+    {
+     "t": "learn",
+     "h": "SMART questions",
+     "b": "Good analysis questions are:\n- **S**pecific: not \"improve sales\" but \"why did repeat orders fall in the North?\"\n- **M**easurable: tied to a metric.\n- **A**ction-oriented: the answer leads to a decision.\n- **R**elevant to the business goal.\n- **T**ime-bound: a defined period.",
+     "x": 1
+    },
+    {
+     "t": "ex",
+     "h": "From business problem to analytics questions",
+     "b": "A bank wants to \"reduce bad loans\". The analyst breaks it into smaller questions:\n- **Risk**: which past loans became bad debts, and what did they have in common?\n- **Loan profile**: how do default rates differ by purpose, amount and term?\n- **Applicant profile**: which applicant characteristics go with higher risk, and are there anomalies?\n- **Insight**: what patterns cut across all three?\n\nEach question points to specific data and a method."
+    },
+    {
+     "t": "quiz",
+     "q": "A director asks for \"a report on customer satisfaction\". What do you do first?",
+     "o": [
+      "Build a dashboard of every satisfaction metric",
+      "Ask what decision it will inform and what's prompting the request",
+      "Send a survey to all customers",
+      "Calculate the average rating and send it"
+     ],
+     "f": [
+      "You don't yet know what decision it supports.",
+      "Right.",
+      "Too early.",
+      "You may answer the wrong question."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which is the most SMART question?",
+     "o": [
+      "\"How can we improve the business?\"",
+      "\"What do customers think?\"",
+      "\"Why did repeat purchases in the North fall 15% between Q1 and Q3 2026?\"",
+      "\"Is our data good?\""
+     ],
+     "f": [
+      "Too broad.",
+      "Not specific or measurable.",
+      "Right.",
+      "Vague."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "What is a business problem?",
+     "a": "A **gap** between where the business is and where it wants to be."
+    },
+    {
+     "t": "recall",
+     "q": "Known vs unknown problems?",
+     "a": "**Known** = already visible. **Unknown** = found by exploration and curiosity."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a business problem?",
+     "a": "A **gap** between where the business is and where it wants to be."
+    },
+    {
+     "q": "Known vs unknown problems?",
+     "a": "**Known** = already visible. **Unknown** = found by exploration and curiosity."
+    },
+    {
+     "q": "First question to ask a stakeholder?",
+     "a": "**What decision will this inform?**"
+    },
+    {
+     "q": "SMART questions?",
+     "a": "**Specific, measurable, action-oriented, relevant, time-bound.**"
+    },
+    {
+     "q": "How do you handle a big, vague problem?",
+     "a": "**Break it into smaller analytics questions**, each tied to data and a method."
+    }
+   ]
+  },
+  {
+   "id": "fnd-06",
+   "title": "Structured thinking",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Find the root cause, not the symptom",
+     "b": "\"Sales are down\" is a symptom. Structured thinking breaks a messy problem into parts you can test, so your analysis targets the real cause. It's also exactly what case-study interviews look for."
+    },
+    {
+     "t": "learn",
+     "h": "The Five Whys",
+     "b": "Keep asking \"why?\" until you reach a root cause you can act on:\n1. **Why** did online sales fall? → Fewer visitors completed checkout.\n2. **Why?** → Checkout abandonment jumped in March.\n3. **Why?** → Payment errors increased.\n4. **Why?** → A new payment provider rejects some UK debit cards.\n5. **Why?** → It wasn't tested with all card types before launch.\n\n**Root cause**: a testing gap, not \"marketing\" or \"the economy\". Five is a guide, not a rule: stop when you reach something actionable, and **check each answer with data**."
+    },
+    {
+     "t": "learn",
+     "h": "Other frameworks",
+     "b": "- **Drill-down**: break a big problem into smaller ones, and those into smaller ones, until each part is solvable.\n- **MECE** (mutually exclusive, collectively exhaustive): split a problem into parts that **don't overlap** and together **cover everything**. Revenue = customers × orders per customer × average order value.\n- **Fishbone (Ishikawa) diagram**: list possible causes under headings (people, process, technology, materials, environment, measurement).\n- **8D (eight disciplines)**: a step-by-step team method from manufacturing for fixing and preventing recurring problems.\n- **Six-step problem solving**: define, analyse, generate options, choose, implement, evaluate."
+    },
+    {
+     "t": "ex",
+     "h": "A MECE issue tree",
+     "b": "Revenue fell 10%. Revenue = **customers × orders per customer × average order value**. Check each branch with data:\n- Customers: new acquisition down? Churn up?\n- Orders per customer: frequency down?\n- Order value: price changes? Product mix? Discounts?\n\nOnly one branch is down sharply (say, orders per customer), so that's where to dig."
+    },
+    {
+     "t": "quiz",
+     "q": "What does MECE mean?",
+     "o": [
+      "Parts that don't overlap and together cover everything",
+      "Measure every customer every week",
+      "A type of chart",
+      "Mean, error, correlation, estimate"
+     ],
+     "f": [
+      "Right. Mutually exclusive, collectively exhaustive.",
+      "Not it.",
+      "It's a framework.",
+      "Not it."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Why check each \"why\" with data?",
+     "o": [
+      "It isn't necessary",
+      "So you follow evidence rather than assumptions to the real root cause",
+      "To make the report longer",
+      "The framework requires exactly five data sets"
+     ],
+     "f": [
+      "Assumptions can lead you astray.",
+      "Right.",
+      "Not the purpose.",
+      "Five is a guide."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Revenue dropped 10% last month. How would you investigate?\"",
+     "b": "First I'd **confirm** the drop is real (data issues, time period, a one-off last year). Then I'd break revenue down MECE: **customers × orders per customer × average order value**, and compare each with the previous period and last year. Then I'd segment the branch that moved: by region, channel, product and customer type, to locate it. Finally I'd look for causes in that segment (price changes, stock-outs, a website issue, a competitor), check them with data, and present the root cause with a recommendation."
+    },
+    {
+     "t": "recall",
+     "q": "What is the Five Whys?",
+     "a": "Repeatedly asking **\"why?\"** to get from a symptom to a **root cause**."
+    },
+    {
+     "t": "recall",
+     "q": "MECE?",
+     "a": "**Mutually exclusive, collectively exhaustive**: no overlaps, nothing missing."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is the Five Whys?",
+     "a": "Repeatedly asking **\"why?\"** to get from a symptom to a **root cause**."
+    },
+    {
+     "q": "MECE?",
+     "a": "**Mutually exclusive, collectively exhaustive**: no overlaps, nothing missing."
+    },
+    {
+     "q": "Fishbone diagram?",
+     "a": "Groups possible **causes** under headings (people, process, technology…)."
+    },
+    {
+     "q": "A MECE breakdown of revenue?",
+     "a": "**Customers × orders per customer × average order value.**"
+    },
+    {
+     "q": "Drill-down approach?",
+     "a": "Break a problem into **smaller and smaller** parts until each is solvable."
+    }
+   ]
+  },
+  {
+   "id": "fnd-07",
+   "title": "Data-driven decisions and culture",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Evidence over opinion",
+     "b": "Without data, the loudest or most senior voice usually wins. **Data-driven decision-making (DDDM)** means using evidence to choose, then checking the results. Analysts only create value if the organisation actually uses what they produce."
+    },
+    {
+     "t": "learn",
+     "h": "How a data-driven decision happens",
+     "b": "1. Start from a **business objective**.\n2. Identify the **data and metrics** that inform it.\n3. **Analyse** and draw insights.\n4. **Decide and act**.\n5. **Measure** the outcome and learn.\n\nData **informs** judgement rather than replacing it: experience and context still matter, especially when data is incomplete."
+    },
+    {
+     "t": "learn",
+     "h": "Building a data-driven culture",
+     "b": "- **A single source of truth**: one agreed version of key figures, so meetings don't argue about whose spreadsheet is right.\n- **A data dictionary**: agreed definitions (\"active customer = bought in the last 12 months\").\n- **Accessible data**: self-service dashboards, with the right security.\n- **Data literacy**: training people to read and question data.\n- **Experimentation**: test ideas (A/B tests) and treat failures as learning.\n- **Leadership buy-in**: leaders who ask \"what does the data say?\""
+    },
+    {
+     "t": "learn",
+     "h": "Context is everything",
+     "b": "The same number means different things in different contexts. A 5% fall in sales is alarming in a growing market and impressive in a collapsing one. Always consider:\n- **Business objectives**: growth, profit, retention?\n- **Market**: competitors, customer trends, economy.\n- **Industry and sector**: regulation, seasonality, norms (NHS waiting times vs retail margins).\n- **History**: compared with last year, the target, peers."
+    },
+    {
+     "t": "quiz",
+     "q": "Two departments report different \"customer\" counts for the same month. What would fix this long-term?",
+     "o": [
+      "A single source of truth and an agreed data dictionary definition",
+      "Average the two numbers",
+      "Use whichever is higher",
+      "Stop counting customers"
+     ],
+     "f": [
+      "Right.",
+      "That hides the problem.",
+      "Not a fix.",
+      "Not helpful."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Sales fell 5%. Why do you need context before calling it bad?",
+     "o": [
+      "You don't",
+      "If the whole market fell 20%, a 5% fall is actually outperforming",
+      "Percentages are unreliable",
+      "Sales always fall in winter"
+     ],
+     "f": [
+      "Context changes the meaning.",
+      "Right.",
+      "They're fine with context.",
+      "Seasonality is one possible context, not a rule."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What is DDDM?",
+     "a": "**Data-driven decision-making**: using evidence to make, and then evaluate, decisions."
+    },
+    {
+     "t": "recall",
+     "q": "What is a single source of truth?",
+     "a": "**One agreed version** of key data that everyone uses."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is DDDM?",
+     "a": "**Data-driven decision-making**: using evidence to make, and then evaluate, decisions."
+    },
+    {
+     "q": "What is a single source of truth?",
+     "a": "**One agreed version** of key data that everyone uses."
+    },
+    {
+     "q": "What is a data dictionary?",
+     "a": "Agreed **definitions** of fields and metrics."
+    },
+    {
+     "q": "Five parts of a data-driven culture?",
+     "a": "**Single source of truth, data dictionary, accessible data, data literacy, experimentation** (plus leadership buy-in)."
+    },
+    {
+     "q": "Four kinds of context?",
+     "a": "**Business objectives, market, industry/sector, history/benchmarks.**"
+    }
+   ]
+  },
+  {
+   "id": "fnd-08",
+   "title": "Working with stakeholders",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Analysis is a team sport",
+     "b": "A **stakeholder** is anyone affected by, or able to influence, your work: the manager who asked the question, the team who'll act on it, IT who own the data, legal who check compliance. Managing them well is often the difference between analysis that's used and analysis that's ignored."
+    },
+    {
+     "t": "learn",
+     "h": "The power–interest matrix",
+     "b": "Map each stakeholder by **power** (influence over the project) and **interest** (how much it affects them):\n- **High power, high interest → manage closely**: involve them in decisions and keep them updated often (e.g. the sponsoring director).\n- **High power, low interest → keep satisfied**: brief, high-level updates; don't overload them (e.g. the CFO).\n- **Low power, high interest → keep informed**: regular updates; they're often great sources of detail (e.g. front-line team leads).\n- **Low power, low interest → monitor**: minimal communication."
+    },
+    {
+     "t": "learn",
+     "h": "Managing stakeholders well",
+     "b": "- **Tailor communication**: detail for a technical sponsor, headlines for an executive.\n- **Identify champions and blockers**, and remember they can change.\n- **Agree scope and success measures** early, in writing.\n- **Update regularly**, including bad news and delays, early.\n- **Listen**: front-line staff often know the cause before the data shows it.\n- **Balance** keeping people happy with doing what's right for the project."
+    },
+    {
+     "t": "quiz",
+     "q": "The finance director has a lot of influence but little day-to-day interest in your churn project. How should you treat them?",
+     "o": [
+      "Manage closely",
+      "Keep satisfied: brief, high-level updates",
+      "Keep informed with detailed weekly reports",
+      "Ignore them"
+     ],
+     "f": [
+      "That's high power, high interest.",
+      "Right.",
+      "Too much for low interest.",
+      "High-power stakeholders can block a project."
+     ],
+     "a": 1
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"Tell me about a time you managed a difficult stakeholder.\"",
+     "b": "Use **STAR**: the **Situation** (who they were and why it was difficult: unclear requests, shifting priorities, disagreement with findings), the **Task** (what you had to deliver), the **Action** (how you listened to understand their concern, agreed scope and success measures in writing, gave regular updates, and used data to resolve disagreement respectfully) and the **Result** (the outcome, ideally with a number, and the improved relationship). Show empathy, not blame."
+    },
+    {
+     "t": "recall",
+     "q": "What is a stakeholder?",
+     "a": "Anyone **affected by** or **able to influence** your work."
+    },
+    {
+     "t": "recall",
+     "q": "Power–interest matrix: four strategies?",
+     "a": "**Manage closely** (high/high), **keep satisfied** (high power), **keep informed** (high interest), **monitor** (low/low)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a stakeholder?",
+     "a": "Anyone **affected by** or **able to influence** your work."
+    },
+    {
+     "q": "Power–interest matrix: four strategies?",
+     "a": "**Manage closely** (high/high), **keep satisfied** (high power), **keep informed** (high interest), **monitor** (low/low)."
+    },
+    {
+     "q": "How should communication differ for an executive?",
+     "a": "**Headlines and impact**, not technical detail."
+    },
+    {
+     "q": "STAR stands for?",
+     "a": "**Situation, Task, Action, Result.**"
+    }
+   ]
+  },
+  {
+   "id": "fnd-09",
+   "title": "Types of analytics and maturity",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Know what level you're working at",
+     "b": "Some questions need a simple count; others need a forecast or an optimised plan. Knowing the four types of analytics helps you pitch your work, and see where an organisation could go next."
+    },
+    {
+     "t": "learn",
+     "h": "The four types",
+     "b": "| Type | Question | Example |\n|---|---|---|\n| Descriptive | What happened? | Monthly sales dashboard |\n| Diagnostic | Why did it happen? | Drill into the fall in the North |\n| Predictive | What will happen? | Forecast demand, predict churn |\n| Prescriptive | What should we do? | Optimise prices or staffing |\n\nEach step adds **complexity** and **value**. Most organisations do plenty of descriptive analytics, and fewer get to prescriptive."
+    },
+    {
+     "t": "learn",
+     "h": "Analytical maturity",
+     "b": "Organisations progress roughly from:\n1. **Ad hoc**: data scattered in spreadsheets; decisions on gut feeling.\n2. **Descriptive**: regular reports and dashboards.\n3. **Diagnostic**: analysts investigate causes; data is joined up.\n4. **Predictive**: models forecast outcomes.\n5. **Prescriptive / data-driven culture**: analytics guide and even automate decisions.\n\nWhen you join a company, gauge its maturity: it tells you what's realistic and where you can add quick wins."
+    },
+    {
+     "t": "quiz",
+     "q": "\"Which customers are likely to cancel next month?\" is…",
+     "o": [
+      "Descriptive",
+      "Diagnostic",
+      "Predictive",
+      "Prescriptive"
+     ],
+     "f": [
+      "That's what happened.",
+      "That's why it happened.",
+      "Right. It's about the future.",
+      "That would recommend what to do."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "A model that recommends the best price for each product to maximise profit is…",
+     "o": [
+      "Descriptive",
+      "Diagnostic",
+      "Predictive",
+      "Prescriptive"
+     ],
+     "f": [
+      "It does more than describe.",
+      "It recommends an action.",
+      "It goes beyond prediction.",
+      "Right. It tells you what to do."
+     ],
+     "a": 3
+    },
+    {
+     "t": "recall",
+     "q": "The four types of analytics?",
+     "a": "**Descriptive** (what), **diagnostic** (why), **predictive** (what will), **prescriptive** (what to do)."
+    },
+    {
+     "t": "recall",
+     "q": "Which is most common in organisations?",
+     "a": "**Descriptive**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "The four types of analytics?",
+     "a": "**Descriptive** (what), **diagnostic** (why), **predictive** (what will), **prescriptive** (what to do)."
+    },
+    {
+     "q": "Which is most common in organisations?",
+     "a": "**Descriptive**"
+    },
+    {
+     "q": "What is analytical maturity?",
+     "a": "How advanced an organisation's **use of data** is, from ad hoc to data-driven."
+    }
+   ]
+  },
+  {
+   "id": "fnd-10",
+   "title": "Data quality, governance and ethics",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Trust is everything",
+     "b": "One wrong number in a board report can undo months of credibility. And mishandled personal data can mean fines, harm to people, and headlines. Quality and governance are part of the analyst's job, not someone else's."
+    },
+    {
+     "t": "learn",
+     "h": "Dimensions of data quality",
+     "b": "- **Accuracy**: does it reflect reality?\n- **Completeness**: is anything missing?\n- **Consistency**: does it match across systems and formats?\n- **Timeliness**: is it up to date enough for the decision?\n- **Validity**: does it follow rules (valid dates, allowed values)?\n- **Uniqueness**: no unintended duplicates.\n\nCheck these **before** analysing, and state known limitations in your findings."
+    },
+    {
+     "t": "learn",
+     "h": "Data governance",
+     "b": "**Governance** is how an organisation manages data: who owns each data set, who can access it, the definitions (data dictionary), quality standards, and retention rules.\n\nKey roles: **data owner** (accountable for a data set), **data steward** (maintains its quality and definitions), **data protection officer (DPO)** (oversees compliance with privacy law)."
+    },
+    {
+     "t": "learn",
+     "h": "UK GDPR principles",
+     "b": "Personal data must be:\n1. Processed **lawfully, fairly and transparently**.\n2. Collected for **specified purposes** (purpose limitation).\n3. **Adequate, relevant and limited** to what's needed (data minimisation).\n4. **Accurate** and kept up to date.\n5. Kept **no longer than necessary** (storage limitation).\n6. Kept **secure** (integrity and confidentiality).\n7. With the organisation able to show it complies (**accountability**).\n\nFor analysts in practice: use the minimum data needed, **pseudonymise or anonymise** where possible, follow access rules, and flag new high-risk uses (they may need a **DPIA**)."
+    },
+    {
+     "t": "learn",
+     "h": "Ethics beyond the law",
+     "b": "- **Bias**: does the data represent everyone the decision affects?\n- **Fairness**: could the analysis disadvantage a group?\n- **Transparency**: could you explain your method to the people affected?\n- **Honest presentation**: no cherry-picking, misleading charts or hidden caveats."
+    },
+    {
+     "t": "quiz",
+     "q": "A customer appears twice with slightly different spellings. Which quality dimension fails?",
+     "o": [
+      "Timeliness",
+      "Uniqueness",
+      "Validity",
+      "Accuracy"
+     ],
+     "f": [
+      "It's about duplicates.",
+      "Right. Unintended duplicate records.",
+      "The values may be valid individually.",
+      "Possibly, but uniqueness is the direct issue."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which UK GDPR principle says use only the personal data you need?",
+     "o": [
+      "Accountability",
+      "Data minimisation",
+      "Storage limitation",
+      "Accuracy"
+     ],
+     "f": [
+      "That's demonstrating compliance.",
+      "Right.",
+      "That's about how long you keep it.",
+      "That's correctness."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Six dimensions of data quality?",
+     "a": "**Accuracy, completeness, consistency, timeliness, validity, uniqueness.**"
+    },
+    {
+     "t": "recall",
+     "q": "What is data governance?",
+     "a": "How data is **owned, accessed, defined, quality-checked and retained**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Six dimensions of data quality?",
+     "a": "**Accuracy, completeness, consistency, timeliness, validity, uniqueness.**"
+    },
+    {
+     "q": "What is data governance?",
+     "a": "How data is **owned, accessed, defined, quality-checked and retained**."
+    },
+    {
+     "q": "Data owner vs data steward?",
+     "a": "**Owner** = accountable. **Steward** = maintains quality and definitions day to day."
+    },
+    {
+     "q": "Seven UK GDPR principles?",
+     "a": "**Lawfulness/fairness/transparency, purpose limitation, data minimisation, accuracy, storage limitation, security, accountability.**"
+    },
+    {
+     "q": "Anonymised vs pseudonymised?",
+     "a": "**Anonymised** = can't identify anyone. **Pseudonymised** = identifiers replaced, but re-identifiable with extra information (still personal data)."
+    }
+   ]
+  },
+  {
+   "id": "fnd-11",
+   "title": "Visualisation and dashboards",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Insight people can see",
+     "b": "Even the best analysis is wasted if nobody understands it. Visualisation turns findings into something people grasp in seconds, and dashboards keep everyone looking at the same up-to-date picture."
+    },
+    {
+     "t": "learn",
+     "h": "Why visualise",
+     "b": "- The brain spots **patterns, trends and outliers** in pictures far faster than in tables.\n- Charts make findings **memorable and persuasive**.\n- They reveal data problems during exploration.\n\nCategories: **comparison** (bar), **trend** (line), **distribution** (histogram, box plot), **relationship** (scatter), **composition** (stacked bar, sparingly pie), **geographic** (maps). The Python and Tableau topics go into depth."
+    },
+    {
+     "t": "learn",
+     "h": "Types of dashboard",
+     "b": "- **Operational**: real-time or daily monitoring for front-line teams (orders today, open tickets, call waiting times).\n- **Analytical**: exploring trends and causes, for analysts and managers, with filters and drill-downs.\n- **Strategic**: high-level KPIs against goals for executives, often monthly or quarterly.\n\nA good dashboard is **accurate**, **clear** (key numbers first, little clutter) and **relevant** to its users' decisions."
+    },
+    {
+     "t": "learn",
+     "h": "Business metrics by team",
+     "b": "- **Sales**: conversion rate, sales cycle length, revenue vs target.\n- **Marketing**: click-through rate (CTR), cost per acquisition, return on ad spend.\n- **Customer service**: first-contact resolution, satisfaction, average handling time.\n- **IT**: open tickets, time to resolve, uptime.\n- **Finance**: margin, cash flow, cost per unit."
+    },
+    {
+     "t": "quiz",
+     "q": "A screen in a warehouse showing orders waiting to be picked right now is…",
+     "o": [
+      "An operational dashboard",
+      "A strategic dashboard",
+      "An analytical dashboard",
+      "A data dictionary"
+     ],
+     "f": [
+      "Right. Real-time monitoring.",
+      "That's for long-term executive KPIs.",
+      "That's for investigating causes.",
+      "Not a dashboard."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Which chart category suits \"how has revenue changed each month this year?\"",
+     "o": [
+      "Composition",
+      "Trend: a line chart",
+      "Distribution",
+      "Geographic"
+     ],
+     "f": [
+      "That's parts of a whole.",
+      "Right.",
+      "That's the spread of values.",
+      "There's no location element."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Three types of dashboard?",
+     "a": "**Operational** (real-time), **analytical** (investigate), **strategic** (executive KPIs)."
+    },
+    {
+     "t": "recall",
+     "q": "Three qualities of a good dashboard?",
+     "a": "**Accurate, clear, relevant.**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Three types of dashboard?",
+     "a": "**Operational** (real-time), **analytical** (investigate), **strategic** (executive KPIs)."
+    },
+    {
+     "q": "Three qualities of a good dashboard?",
+     "a": "**Accurate, clear, relevant.**"
+    },
+    {
+     "q": "Six chart categories?",
+     "a": "**Comparison, trend, distribution, relationship, composition, geographic.**"
+    },
+    {
+     "q": "A marketing metric for engagement with links?",
+     "a": "**Click-through rate (CTR)**"
+    }
+   ]
+  }
+ ]
+}

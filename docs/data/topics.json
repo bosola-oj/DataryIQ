@@ -94,7 +94,8 @@
   "id": "foundations",
   "name": "Data Analytics Foundations",
   "icon": "compass",
-  "blurb": "The analyst's role, data types, the analytics process and asking the right questions."
+  "blurb": "The analyst role, types and sources of data, the analytics process, problem framing, stakeholders, data quality and GDPR.",
+  "file": "data/foundations.json"
  },
  {
   "id": "storytelling",

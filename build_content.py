@@ -61,6 +61,7 @@ TOPICS = {
     'clustering': dict(name='Clustering & Segmentation', blurb='Group similar customers with k-means, hierarchical clustering and RFM, choose k, and turn segments into actions. Plus SVMs.', files='content/clustering_part*.txt'),
     'nlp': dict(name='Text Analytics & NLP', blurb='Clean and explore text, score sentiment with VADER and TextBlob, train a Naive Bayes classifier, and use LLMs responsibly.', files='content/nlp_part*.txt'),
     'r': dict(name='R Programming', blurb='R from zero: vectors, data frames, dplyr, stringr and ggplot2, then statistics, regression and k-means in R.', files='content/r_part*.txt'),
+    'apis': dict(name='APIs & Web Data', blurb='Get data from web pages, APIs and databases with Python: Beautiful Soup, requests, JSON, API keys and SQL.', files='content/apis_part*.txt'),
 }
 
 for tid, cfg in TOPICS.items():

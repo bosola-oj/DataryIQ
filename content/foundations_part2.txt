@@ -1,0 +1,222 @@
+=== fnd-07 | Data-driven decisions and culture | 7
+--- why: Evidence over opinion
+Without data, the loudest or most senior voice usually wins. **Data-driven decision-making (DDDM)** means using evidence to choose, then checking the results. Analysts only create value if the organisation actually uses what they produce.
+--- learn: How a data-driven decision happens
+1. Start from a **business objective**.
+2. Identify the **data and metrics** that inform it.
+3. **Analyse** and draw insights.
+4. **Decide and act**.
+5. **Measure** the outcome and learn.
+
+Data **informs** judgement rather than replacing it: experience and context still matter, especially when data is incomplete.
+--- learn: Building a data-driven culture
+- **A single source of truth**: one agreed version of key figures, so meetings don't argue about whose spreadsheet is right.
+- **A data dictionary**: agreed definitions ("active customer = bought in the last 12 months").
+- **Accessible data**: self-service dashboards, with the right security.
+- **Data literacy**: training people to read and question data.
+- **Experimentation**: test ideas (A/B tests) and treat failures as learning.
+- **Leadership buy-in**: leaders who ask "what does the data say?"
+--- learn: Context is everything
+The same number means different things in different contexts. A 5% fall in sales is alarming in a growing market and impressive in a collapsing one. Always consider:
+- **Business objectives**: growth, profit, retention?
+- **Market**: competitors, customer trends, economy.
+- **Industry and sector**: regulation, seasonality, norms (NHS waiting times vs retail margins).
+- **History**: compared with last year, the target, peers.
+--- quiz
+Two departments report different "customer" counts for the same month. What would fix this long-term?
+*+ A single source of truth and an agreed data dictionary definition || Right.
+* Average the two numbers || That hides the problem.
+* Use whichever is higher || Not a fix.
+* Stop counting customers || Not helpful.
+--- quiz
+Sales fell 5%. Why do you need context before calling it bad?
+* You don't || Context changes the meaning.
+*+ If the whole market fell 20%, a 5% fall is actually outperforming || Right.
+* Percentages are unreliable || They're fine with context.
+* Sales always fall in winter || Seasonality is one possible context, not a rule.
+--- flash
+Q: What is DDDM?
+A: **Data-driven decision-making**: using evidence to make, and then evaluate, decisions.
+Q: What is a single source of truth?
+A: **One agreed version** of key data that everyone uses.
+Q: What is a data dictionary?
+A: Agreed **definitions** of fields and metrics.
+Q: Five parts of a data-driven culture?
+A: **Single source of truth, data dictionary, accessible data, data literacy, experimentation** (plus leadership buy-in).
+Q: Four kinds of context?
+A: **Business objectives, market, industry/sector, history/benchmarks.**
+
+=== fnd-08 | Working with stakeholders | 7
+--- why: Analysis is a team sport
+A **stakeholder** is anyone affected by, or able to influence, your work: the manager who asked the question, the team who'll act on it, IT who own the data, legal who check compliance. Managing them well is often the difference between analysis that's used and analysis that's ignored.
+--- learn: The power–interest matrix
+Map each stakeholder by **power** (influence over the project) and **interest** (how much it affects them):
+- **High power, high interest → manage closely**: involve them in decisions and keep them updated often (e.g. the sponsoring director).
+- **High power, low interest → keep satisfied**: brief, high-level updates; don't overload them (e.g. the CFO).
+- **Low power, high interest → keep informed**: regular updates; they're often great sources of detail (e.g. front-line team leads).
+- **Low power, low interest → monitor**: minimal communication.
+--- learn: Managing stakeholders well
+- **Tailor communication**: detail for a technical sponsor, headlines for an executive.
+- **Identify champions and blockers**, and remember they can change.
+- **Agree scope and success measures** early, in writing.
+- **Update regularly**, including bad news and delays, early.
+- **Listen**: front-line staff often know the cause before the data shows it.
+- **Balance** keeping people happy with doing what's right for the project.
+--- quiz
+The finance director has a lot of influence but little day-to-day interest in your churn project. How should you treat them?
+* Manage closely || That's high power, high interest.
+*+ Keep satisfied: brief, high-level updates || Right.
+* Keep informed with detailed weekly reports || Too much for low interest.
+* Ignore them || High-power stakeholders can block a project.
+--- real: Interview question
+Q: "Tell me about a time you managed a difficult stakeholder."
+Use **STAR**: the **Situation** (who they were and why it was difficult: unclear requests, shifting priorities, disagreement with findings), the **Task** (what you had to deliver), the **Action** (how you listened to understand their concern, agreed scope and success measures in writing, gave regular updates, and used data to resolve disagreement respectfully) and the **Result** (the outcome, ideally with a number, and the improved relationship). Show empathy, not blame.
+--- flash
+Q: What is a stakeholder?
+A: Anyone **affected by** or **able to influence** your work.
+Q: Power–interest matrix: four strategies?
+A: **Manage closely** (high/high), **keep satisfied** (high power), **keep informed** (high interest), **monitor** (low/low).
+Q: How should communication differ for an executive?
+A: **Headlines and impact**, not technical detail.
+Q: STAR stands for?
+A: **Situation, Task, Action, Result.**
+
+=== fnd-09 | Types of analytics and maturity | 6
+--- why: Know what level you're working at
+Some questions need a simple count; others need a forecast or an optimised plan. Knowing the four types of analytics helps you pitch your work, and see where an organisation could go next.
+--- learn: The four types
+| Type | Question | Example |
+|---|---|---|
+| Descriptive | What happened? | Monthly sales dashboard |
+| Diagnostic | Why did it happen? | Drill into the fall in the North |
+| Predictive | What will happen? | Forecast demand, predict churn |
+| Prescriptive | What should we do? | Optimise prices or staffing |
+
+Each step adds **complexity** and **value**. Most organisations do plenty of descriptive analytics, and fewer get to prescriptive.
+--- learn: Analytical maturity
+Organisations progress roughly from:
+1. **Ad hoc**: data scattered in spreadsheets; decisions on gut feeling.
+2. **Descriptive**: regular reports and dashboards.
+3. **Diagnostic**: analysts investigate causes; data is joined up.
+4. **Predictive**: models forecast outcomes.
+5. **Prescriptive / data-driven culture**: analytics guide and even automate decisions.
+
+When you join a company, gauge its maturity: it tells you what's realistic and where you can add quick wins.
+--- quiz
+"Which customers are likely to cancel next month?" is…
+* Descriptive || That's what happened.
+* Diagnostic || That's why it happened.
+*+ Predictive || Right. It's about the future.
+* Prescriptive || That would recommend what to do.
+--- quiz
+A model that recommends the best price for each product to maximise profit is…
+* Descriptive || It does more than describe.
+* Diagnostic || It recommends an action.
+* Predictive || It goes beyond prediction.
+*+ Prescriptive || Right. It tells you what to do.
+--- flash
+Q: The four types of analytics?
+A: **Descriptive** (what), **diagnostic** (why), **predictive** (what will), **prescriptive** (what to do).
+Q: Which is most common in organisations?
+A: **Descriptive**
+Q: What is analytical maturity?
+A: How advanced an organisation's **use of data** is, from ad hoc to data-driven.
+
+=== fnd-10 | Data quality, governance and ethics | 8
+--- why: Trust is everything
+One wrong number in a board report can undo months of credibility. And mishandled personal data can mean fines, harm to people, and headlines. Quality and governance are part of the analyst's job, not someone else's.
+--- learn: Dimensions of data quality
+- **Accuracy**: does it reflect reality?
+- **Completeness**: is anything missing?
+- **Consistency**: does it match across systems and formats?
+- **Timeliness**: is it up to date enough for the decision?
+- **Validity**: does it follow rules (valid dates, allowed values)?
+- **Uniqueness**: no unintended duplicates.
+
+Check these **before** analysing, and state known limitations in your findings.
+--- learn: Data governance
+**Governance** is how an organisation manages data: who owns each data set, who can access it, the definitions (data dictionary), quality standards, and retention rules.
+
+Key roles: **data owner** (accountable for a data set), **data steward** (maintains its quality and definitions), **data protection officer (DPO)** (oversees compliance with privacy law).
+--- learn: UK GDPR principles
+Personal data must be:
+1. Processed **lawfully, fairly and transparently**.
+2. Collected for **specified purposes** (purpose limitation).
+3. **Adequate, relevant and limited** to what's needed (data minimisation).
+4. **Accurate** and kept up to date.
+5. Kept **no longer than necessary** (storage limitation).
+6. Kept **secure** (integrity and confidentiality).
+7. With the organisation able to show it complies (**accountability**).
+
+For analysts in practice: use the minimum data needed, **pseudonymise or anonymise** where possible, follow access rules, and flag new high-risk uses (they may need a **DPIA**).
+--- learn: Ethics beyond the law
+- **Bias**: does the data represent everyone the decision affects?
+- **Fairness**: could the analysis disadvantage a group?
+- **Transparency**: could you explain your method to the people affected?
+- **Honest presentation**: no cherry-picking, misleading charts or hidden caveats.
+--- quiz
+A customer appears twice with slightly different spellings. Which quality dimension fails?
+* Timeliness || It's about duplicates.
+*+ Uniqueness || Right. Unintended duplicate records.
+* Validity || The values may be valid individually.
+* Accuracy || Possibly, but uniqueness is the direct issue.
+--- quiz
+Which UK GDPR principle says use only the personal data you need?
+* Accountability || That's demonstrating compliance.
+*+ Data minimisation || Right.
+* Storage limitation || That's about how long you keep it.
+* Accuracy || That's correctness.
+--- flash
+Q: Six dimensions of data quality?
+A: **Accuracy, completeness, consistency, timeliness, validity, uniqueness.**
+Q: What is data governance?
+A: How data is **owned, accessed, defined, quality-checked and retained**.
+Q: Data owner vs data steward?
+A: **Owner** = accountable. **Steward** = maintains quality and definitions day to day.
+Q: Seven UK GDPR principles?
+A: **Lawfulness/fairness/transparency, purpose limitation, data minimisation, accuracy, storage limitation, security, accountability.**
+Q: Anonymised vs pseudonymised?
+A: **Anonymised** = can't identify anyone. **Pseudonymised** = identifiers replaced, but re-identifiable with extra information (still personal data).
+
+=== fnd-11 | Visualisation and dashboards | 7
+--- why: Insight people can see
+Even the best analysis is wasted if nobody understands it. Visualisation turns findings into something people grasp in seconds, and dashboards keep everyone looking at the same up-to-date picture.
+--- learn: Why visualise
+- The brain spots **patterns, trends and outliers** in pictures far faster than in tables.
+- Charts make findings **memorable and persuasive**.
+- They reveal data problems during exploration.
+
+Categories: **comparison** (bar), **trend** (line), **distribution** (histogram, box plot), **relationship** (scatter), **composition** (stacked bar, sparingly pie), **geographic** (maps). The Python and Tableau topics go into depth.
+--- learn: Types of dashboard
+- **Operational**: real-time or daily monitoring for front-line teams (orders today, open tickets, call waiting times).
+- **Analytical**: exploring trends and causes, for analysts and managers, with filters and drill-downs.
+- **Strategic**: high-level KPIs against goals for executives, often monthly or quarterly.
+
+A good dashboard is **accurate**, **clear** (key numbers first, little clutter) and **relevant** to its users' decisions.
+--- learn: Business metrics by team
+- **Sales**: conversion rate, sales cycle length, revenue vs target.
+- **Marketing**: click-through rate (CTR), cost per acquisition, return on ad spend.
+- **Customer service**: first-contact resolution, satisfaction, average handling time.
+- **IT**: open tickets, time to resolve, uptime.
+- **Finance**: margin, cash flow, cost per unit.
+--- quiz
+A screen in a warehouse showing orders waiting to be picked right now is…
+*+ An operational dashboard || Right. Real-time monitoring.
+* A strategic dashboard || That's for long-term executive KPIs.
+* An analytical dashboard || That's for investigating causes.
+* A data dictionary || Not a dashboard.
+--- quiz
+Which chart category suits "how has revenue changed each month this year?"
+* Composition || That's parts of a whole.
+*+ Trend: a line chart || Right.
+* Distribution || That's the spread of values.
+* Geographic || There's no location element.
+--- flash
+Q: Three types of dashboard?
+A: **Operational** (real-time), **analytical** (investigate), **strategic** (executive KPIs).
+Q: Three qualities of a good dashboard?
+A: **Accurate, clear, relevant.**
+Q: Six chart categories?
+A: **Comparison, trend, distribution, relationship, composition, geographic.**
+Q: A marketing metric for engagement with links?
+A: **Click-through rate (CTR)**
