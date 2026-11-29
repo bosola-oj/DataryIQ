@@ -1,0 +1,335 @@
+=== nlp-06 | Sentiment analysis: the concepts | 7
+--- why: How do customers feel?
+Sentiment analysis scores text as positive, negative or neutral. Across thousands of reviews it shows whether satisfaction is rising after a change, which products disappoint, and which complaints to fix first.
+--- learn: Polarity and subjectivity
+- **Polarity**: how positive or negative the text is, usually from **−1** (very negative) to **+1** (very positive).
+- **Subjectivity**: how much is opinion rather than fact, from **0** (objective) to **1** (subjective). "The table is 120cm wide" is objective; "The table is gorgeous" is subjective.
+--- learn: Two kinds of models
+- **Lexicon (rule-based)**: a dictionary of words with sentiment scores plus rules for negation, intensifiers ("very"), capitals and punctuation. No training needed. Examples: **VADER**, **TextBlob**.
+- **Machine learning**: learns from **labelled** examples (texts tagged positive/negative by humans). Examples: **Naive Bayes**, logistic regression, and transformer models.
+
+Lexicons are quick to start with; trained models fit your own domain better but need labelled data, which takes time and care.
+--- learn: Types of sentiment task
+- **Document level**: one score per review.
+- **Sentence level**: score each sentence (useful for mixed reviews).
+- **Aspect-based**: sentiment about specific features, e.g. delivery negative, product positive. Often the most actionable.
+- **Emotion detection**: anger, joy, frustration.
+--- quiz
+"The lamp is 40cm tall." Subjectivity is…
+*+ Close to 0: it's a factual statement || Right.
+* Close to 1 || That's for opinions.
+* −1 || Subjectivity runs from 0 to 1.
+* Impossible to measure || It's measurable.
+--- quiz
+Which approach needs labelled training data?
+* VADER || It's a ready-made lexicon.
+* TextBlob || Also lexicon-based.
+*+ A Naive Bayes classifier || Right. It learns from labelled examples.
+* Word counts || Counting needs no labels.
+--- flash
+Q: Polarity range?
+A: **−1** (negative) to **+1** (positive).
+Q: Subjectivity range?
+A: **0** (objective) to **1** (subjective).
+Q: Lexicon vs machine-learning sentiment?
+A: **Lexicon** = dictionary + rules, no training. **ML** = learns from **labelled** examples.
+Q: What is aspect-based sentiment?
+A: Sentiment about **specific features** (e.g. delivery vs product).
+
+=== nlp-07 | Sentiment with VADER | 8
+--- why: Built for reviews and social media
+VADER (Valence Aware Dictionary and sEntiment Reasoner) is designed for short, informal text. It understands capitals, exclamation marks, "not", "very" and even emojis, and needs no training, so you can score reviews in minutes.
+--- ex: Score one review
+```python
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+sia = SentimentIntensityAnalyzer()
+sia.polarity_scores("Absolutely love this lamp! Delivery was fast and it looks amazing.")
+# {'neg': 0.0, 'neu': 0.512, 'pos': 0.488, 'compound': 0.862}
+```
+- **neg / neu / pos**: the share of the text that's negative, neutral and positive.
+- **compound**: an overall score from **−1 to +1**. Use this one.
+--- ex: Rules in action
+| Text | Compound |
+|---|---|
+| The service was good | 0.44 |
+| The service was GOOD!!! | 0.67 |
+| The service was not good | −0.34 |
+
+Capitals and exclamation marks **intensify**, and "not" **flips** the score.
+--- ex: Score and label all reviews
+```python
+reviews['compound'] = reviews['review'].apply(
+    lambda t: sia.polarity_scores(t)['compound'])
+
+def label(c):
+    if c >= 0.05: return 'positive'      # standard VADER cut-offs
+    if c <= -0.05: return 'negative'
+    return 'neutral'
+
+reviews['sentiment'] = reviews['compound'].apply(label)
+reviews['sentiment'].value_counts(normalize=True)
+# positive 0.6, negative 0.3, neutral 0.1
+```
+The emoji review "Worst purchase ever!!! … 😡" scores **−0.83**.
+--- warn: Where VADER got it wrong
+- "Oh great, another wobbly shelf. Just what I needed." scores **+0.62**: sarcasm reads as positive.
+- "The sofa arrived damaged and customer service never replied. Terrible." scores only **−0.09**, barely negative.
+- "Good quality cushions, but delivery took three weeks." scores **+0.24**, hiding the delivery complaint.
+
+So of our 10 reviews, VADER misjudged at least 2. Always read samples, especially the extremes and the neutrals.
+--- quiz
+Which VADER score do you usually use to label a review?
+* neg || That's only the negative share.
+* neu || That's the neutral share.
+*+ compound || Right. The overall −1 to +1 score.
+* pos || That's only the positive share.
+--- quiz
+A compound score of 0.02 is labelled…
+* Positive || It needs to be ≥ 0.05.
+* Negative || It needs to be ≤ −0.05.
+*+ Neutral || Right. Between −0.05 and 0.05.
+* Invalid || It's valid.
+--- flash
+Q: What does VADER stand for?
+A: **Valence Aware Dictionary and sEntiment Reasoner**.
+Q: VADER's overall score?
+A: **compound**, from −1 to +1.
+Q: Standard VADER cut-offs?
+A: **≥ 0.05 positive**, **≤ −0.05 negative**, otherwise neutral.
+Q: What text features does VADER account for?
+A: **Negation, intensifiers, capitals, punctuation, emojis**.
+Q: VADER's weak spot in our reviews?
+A: **Sarcasm** (scored positive) and mixed reviews.
+
+=== nlp-08 | TextBlob and comparing tools | 7
+--- why: Different tools, different answers
+The course also used **TextBlob**, which adds a subjectivity score. Running two tools side by side shows how much sentiment scores depend on the method, which is a useful reminder not to treat any single score as truth.
+--- ex: TextBlob scores
+```python
+from textblob import TextBlob
+
+TextBlob("The service was good").sentiment
+# Sentiment(polarity=0.7, subjectivity=0.6)
+TextBlob("The service was not good").sentiment
+# Sentiment(polarity=-0.35, subjectivity=0.6)
+
+reviews['polarity'] = reviews['review'].apply(lambda t: TextBlob(t).sentiment.polarity)
+reviews['subjectivity'] = reviews['review'].apply(lambda t: TextBlob(t).sentiment.subjectivity)
+```
+--- ex: VADER vs TextBlob
+| Review (shortened) | VADER | TextBlob |
+|---|---|---|
+| Sofa damaged… Terrible. | −0.09 | −1.00 |
+| Good cushions, but delivery took 3 weeks | 0.24 | 0.70 |
+| The table is OK. | 0.00 | 0.50 |
+| Oh great, another wobbly shelf | 0.62 | 0.80 |
+
+They agree on the **direction** for most reviews but differ a lot on **strength**, and **both** miss the sarcasm.
+--- learn: Choosing a tool
+- **VADER**: social media, short informal reviews, emojis.
+- **TextBlob**: simple, adds subjectivity, good for longer and more formal text like survey answers.
+- **Trained model** (Naive Bayes, transformers): when you have labelled data from your own domain and need higher accuracy.
+
+Whatever you use, check accuracy on a **human-labelled sample** of your own data.
+--- ex: Visualise the distribution
+```python
+import seaborn as sns
+sns.histplot(data=reviews, x='polarity', bins=10)
+```
+A histogram of polarity shows the overall mood and how polarised customers are. Then **read the most negative** reviews to find out why.
+--- quiz
+TextBlob gives polarity 0.7 and subjectivity 0.6. What does that mean?
+*+ Fairly positive and fairly opinion-based || Right.
+* Negative and factual || Polarity 0.7 is positive.
+* 70% of words are positive || It's an overall score, not a share.
+* 60% accurate || Subjectivity isn't accuracy.
+--- flash
+Q: What does TextBlob's `.sentiment` return?
+A: **Polarity** (−1 to 1) and **subjectivity** (0 to 1).
+Q: VADER or TextBlob for tweets with emojis?
+A: **VADER**
+Q: How do you check a sentiment tool's accuracy?
+A: Compare it with a **human-labelled sample**.
+Q: Did either tool catch the sarcastic review?
+A: **No**. Both scored it positive.
+
+=== nlp-09 | Training a sentiment classifier: Naive Bayes | 8
+--- why: Learn from your own data
+Ready-made lexicons don't know your products or your customers' language. With labelled examples, you can train a classifier that learns which words signal positive or negative reviews, and Naive Bayes is the classic starting point.
+--- learn: How Naive Bayes works
+It calculates the probability that a text is positive or negative from the probabilities of its individual words, using Bayes' theorem. It makes two simplifying ("naive") assumptions:
+- **Bag of words**: word order doesn't matter, only which words appear and how often.
+- **Independence**: each word's contribution is independent of the others.
+
+These are unrealistic, but with enough data it works surprisingly well, and it's very fast.
+--- ex: Train on labelled reviews
+```python
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
+
+train = pd.DataFrame({
+    'text': ["love it, great quality", "fast delivery and amazing service",
+             "really happy with my order", "excellent value, highly recommend",
+             "beautiful and comfortable", "helpful staff, great experience",
+             "arrived broken, very disappointed", "terrible service, never again",
+             "late delivery and poor quality", "waste of money, it broke",
+             "rude staff and slow refund", "cheap and flimsy, disappointed"],
+    'label': ['pos'] * 6 + ['neg'] * 6})
+
+nb = make_pipeline(CountVectorizer(), MultinomialNB())   # words → counts → model
+nb.fit(train['text'], train['label'])
+nb.predict(["great sofa, fast delivery", "the lamp arrived broken", "not great"])
+# ['pos', 'neg', 'pos']
+```
+--- warn: Bag of words misses "not"
+"not great" is predicted **positive** (76% probability): the model only sees "great", and "not" never appeared in training. Fixes: more training data that includes negations, **bigrams** (`CountVectorizer(ngram_range=(1, 2))` so "not great" becomes a feature), or a more advanced model.
+
+Twelve training examples is just a demo. Real classifiers need hundreds or thousands of labelled examples, a train/test split, and the confusion matrix and precision/recall from the Classification topic.
+--- quiz
+Why is Naive Bayes called "naive"?
+* It's only for beginners || Not the reason.
+*+ It assumes words are independent and ignores word order || Right.
+* It doesn't use probabilities || It's entirely probability-based.
+* It can't handle text || It's a classic text classifier.
+--- quiz
+How could the model learn that "not great" is negative?
+* Remove the word "not" || That makes it worse.
+*+ Use bigrams and training examples that include negations || Right.
+* Use fewer training examples || More data helps.
+* Switch to word clouds || They don't classify.
+--- flash
+Q: Naive Bayes' two assumptions?
+A: **Bag of words** (order ignored) and **independent** words.
+Q: scikit-learn Naive Bayes for word counts?
+A: `MultinomialNB`
+Q: Pipeline for text classification?
+A: `make_pipeline(CountVectorizer(), MultinomialNB())`
+Q: How do you include two-word phrases as features?
+A: `CountVectorizer(ngram_range=(1, 2))`
+Q: How do you evaluate a sentiment classifier?
+A: Train/test split, **confusion matrix**, **precision/recall**.
+
+=== nlp-10 | Surveys, CX metrics and entities | 8
+--- why: Ask better, analyse better
+Surveys are one of the richest sources of customer text, and the questions you ask shape what you can analyse. Pair ratings with open comments and you can explain **why** a score moved.
+--- learn: Survey design for analysis
+- Ask **one thing per question** ("How satisfied were you with delivery?", not "delivery and packaging").
+- Use **neutral wording**: "How was your experience?", not "How great was your experience?"
+- Combine a **rating** with an **open comment** ("What's the main reason for your score?").
+- Keep it **short**: long surveys get fewer and lazier answers.
+- Watch **sample bias**: who responds? Very happy and very unhappy customers reply most.
+- Collect only the **personal data you need**.
+--- learn: Customer experience metrics
+- **NPS (Net Promoter Score)**: "How likely are you to recommend us (0–10)?" NPS = **% promoters (9–10) − % detractors (0–6)**. It ranges from −100 to +100.
+- **CSAT (customer satisfaction)**: "How satisfied were you?" usually 1–5; report the % who chose 4–5.
+- **CES (customer effort score)**: "How easy was it to…?" Lower effort predicts loyalty.
+
+Example: 50% promoters, 30% passives, 20% detractors → NPS = 50 − 20 = **+30**.
+--- ex: Named entity recognition
+NER finds names of people, organisations, places, dates and amounts:
+```python
+import spacy
+nlp = spacy.load('en_core_web_sm')     # small English model (installed separately)
+
+doc = nlp("I bought a sofa from John Lewis in Leeds last Friday for £450.")
+[(e.text, e.label_) for e in doc.ents]
+# [('John Lewis', 'PERSON'), ('Leeds', 'GPE'), ('last Friday', 'DATE'), ('450', 'MONEY')]
+```
+Notice **John Lewis** was tagged as a **person**, not a shop: NER makes mistakes with ambiguous names. GPE = a country, city or region.
+--- quiz
+Of 200 responses, 90 scored 9–10, 60 scored 7–8 and 50 scored 0–6. What's the NPS?
+* 45 || That's only the promoter share.
+*+ +20 || Right. 45% promoters − 25% detractors.
+* 70 || Passives aren't added.
+* −20 || Promoters outnumber detractors.
+--- quiz
+Which survey question is best for analysis?
+* "How amazing was our fast delivery?" || That's leading.
+* "Rate our delivery and packaging" || Two things in one question.
+*+ "How satisfied were you with the delivery? Why?" || Right. Neutral, one topic, with a reason.
+* "Any thoughts?" || Too vague on its own.
+--- flash
+Q: NPS formula?
+A: **% promoters (9–10) − % detractors (0–6)**
+Q: NPS range?
+A: **−100 to +100**
+Q: CSAT vs CES?
+A: **CSAT** = satisfaction. **CES** = how **easy** something was.
+Q: What does NER do?
+A: Finds **named entities**: people, organisations, places, dates, money.
+Q: Good survey practice for text analysis?
+A: Pair a **rating** with an open **"why?"** question; neutral wording; one topic per question.
+
+=== nlp-11 | LLMs and prompt engineering | 8
+--- why: The new text toolkit
+Large language models (LLMs) like Claude and GPT can classify, summarise and extract information from text with no training code. Analysts increasingly use them alongside traditional NLP, so knowing how they work and how to prompt them well is now part of the job.
+--- learn: Transformers and LLMs
+- A **transformer** is a neural network architecture built around **attention**: when processing each word, it weighs how relevant every other word is, so it captures context ("bank" in "river bank" vs "bank loan").
+- An **LLM** is a very large transformer trained on huge amounts of text to predict the next word. That makes it good at understanding and generating language.
+- Unlike VADER or Naive Bayes, LLMs handle **context, sarcasm and mixed sentiment** much better, though not perfectly.
+--- learn: LLM uses in analytics
+- **Classify** reviews by sentiment and topic (aspect-based sentiment) in one step.
+- **Summarise** thousands of comments into key themes.
+- **Extract** entities and fields (product, issue, amount) into a table.
+- **Answer questions** about documents.
+- **Help write** SQL, Python and explanations, always checked by you.
+--- ex: Prompting well
+A weak prompt: "Analyse these reviews."
+
+A strong prompt gives **role, task, context, format and examples**:
+"You're a customer insights analyst. For each review below, return a table with columns: review_id, sentiment (positive/negative/mixed), topic (product, delivery, service, price), and a one-line reason. Treat sarcasm as negative. Example: 'Oh great, another late parcel' → negative, delivery, sarcastic complaint about lateness."
+
+Then **iterate**: check the output on reviews you've labelled yourself and refine the prompt.
+--- warn: Risks and responsible use
+- **Hallucination**: LLMs can state wrong things confidently, so verify facts and numbers.
+- **Bias**: models can reflect biases in their training data.
+- **Privacy**: don't paste customer personal data or confidential information into tools your organisation hasn't approved.
+- **Consistency**: outputs can vary between runs; fix the instructions and spot-check.
+- **Accountability**: you're responsible for the analysis, not the model.
+--- quiz
+What does the attention mechanism let a transformer do?
+*+ Weigh how relevant each word is to every other word, capturing context || Right.
+* Remove stopwords || That's pre-processing.
+* Count word frequencies || That's a bag of words.
+* Store API keys || Not related.
+--- quiz
+Which is the stronger prompt?
+* "Analyse these reviews" || Too vague: no output format or criteria.
+*+ One with a role, clear task, categories, output format and an example || Right.
+* "Be accurate" || Doesn't define the task.
+* A prompt with no data || The model needs the reviews.
+--- flash
+Q: What is a transformer?
+A: A neural network architecture using **attention** to capture context.
+Q: What is an LLM?
+A: A **large transformer** trained on huge amounts of text to predict and generate language.
+Q: Five parts of a strong prompt?
+A: **Role, task, context, output format, examples**.
+Q: What is hallucination?
+A: An LLM stating **incorrect information confidently**.
+Q: Privacy rule for LLMs at work?
+A: Don't share **personal or confidential data** with unapproved tools.
+
+=== nlp-12 | Presenting text insights | 6
+--- why: From scores to decisions
+"Average compound score 0.31" helps nobody. "A third of reviews are negative, and most negative reviews mention delivery: fixing the courier contract is the top priority" gets action.
+--- learn: Turning analysis into a story
+1. **Headline**: overall sentiment and how it's changing over time.
+2. **Drivers**: the themes in negative and positive reviews (counts, bigrams, aspect sentiment).
+3. **Evidence**: 2–3 short, anonymised quotes per theme. Real words make it memorable.
+4. **Caveats**: sample size, who responded, and tool accuracy (e.g. sarcasm is misread).
+5. **Recommendations**: what to fix, who owns it, and how you'll measure improvement.
+--- ex: Example summary
+"Across 10 reviews, 6 scored positive and 3 negative. The negative reviews are about **damaged or broken items** (sofa, chair) and **late delivery** with a soaked box. 'Delivery' is the most mentioned word, and it also appears in a review scored positive that actually complains about a three-week wait. Products themselves get strong praise ('soft', 'amazing'). Automated scoring misread one sarcastic review as positive, so the true negative share is probably higher. Recommendation: review courier performance and packaging, and track delivery-related sentiment monthly."
+--- real: Interview question
+Q: "How would you analyse 20,000 customer reviews?"
+I'd clarify the question first, for example what's driving low ratings. Then I'd clean the text (lowercase, remove punctuation, careful stopword removal that keeps negations), explore frequent words and bigrams, and score sentiment with a tool like VADER, checking its accuracy against a labelled sample. I'd break sentiment down by product, time and theme (aspect-based where possible, perhaps with an LLM for classification), read examples from each group, and present the top drivers with quotes, caveats and recommended actions.
+--- flash
+Q: Five parts of a text-insights presentation?
+A: **Headline, drivers, evidence (quotes), caveats, recommendations**.
+Q: Why include quotes?
+A: Real customer words make findings **memorable and credible**.
+Q: A key caveat for automated sentiment?
+A: Tools misread **sarcasm and mixed reviews**; state accuracy.

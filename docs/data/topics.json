@@ -73,7 +73,8 @@
   "id": "nlp",
   "name": "Text Analytics & NLP",
   "icon": "text",
-  "blurb": "Cleaning text, sentiment analysis and word frequencies."
+  "blurb": "Clean and explore text, score sentiment with VADER and TextBlob, train a Naive Bayes classifier, and use LLMs responsibly.",
+  "file": "data/nlp.json"
  },
  {
   "id": "r",

@@ -1,0 +1,1014 @@
+{
+ "id": "nlp",
+ "name": "Text Analytics & NLP",
+ "blurb": "Clean and explore text, score sentiment with VADER and TextBlob, train a Naive Bayes classifier, and use LLMs responsibly.",
+ "lessons": [
+  {
+   "id": "nlp-01",
+   "title": "Text analytics and NLP",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Most data is words",
+     "b": "Reviews, emails, survey comments, support chats, social posts: a huge share of business data is **unstructured text**. Nobody can read 50,000 reviews, but a few lines of Python can tell you that 30% are negative and that \"delivery\" is the top complaint."
+    },
+    {
+     "t": "learn",
+     "h": "Key terms",
+     "b": "- **Structured data**: fits neatly in rows and columns (prices, dates, IDs).\n- **Unstructured data**: free text, audio, images. No fixed format.\n- **Text analytics**: turning text into numbers and patterns you can analyse (counts, themes, sentiment).\n- **Natural language processing (NLP)**: the field of getting computers to process and understand human language. Text analytics uses NLP techniques.\n- **Corpus**: a collection of documents you analyse. Each review is one **document**."
+    },
+    {
+     "t": "learn",
+     "h": "Business uses",
+     "b": "- **Sentiment analysis**: are customers happy or unhappy, and about what?\n- **Topic and theme detection**: what are people talking about?\n- **Classification**: route support tickets, flag spam, tag complaints.\n- **Named entity recognition**: pull out products, places, people and amounts.\n- **Social listening**: track brand mentions and reactions to campaigns.\n- **Chatbots and summarisation**: increasingly powered by large language models (LLMs)."
+    },
+    {
+     "t": "quiz",
+     "q": "Which is unstructured data?",
+     "o": [
+      "A table of order dates and amounts",
+      "Free-text customer complaint emails",
+      "A list of product IDs",
+      "Monthly sales totals"
+     ],
+     "f": [
+      "That's structured.",
+      "Right.",
+      "That's structured.",
+      "That's structured."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Structured vs unstructured data?",
+     "a": "**Structured** fits rows and columns. **Unstructured** is free text, audio, images."
+    },
+    {
+     "t": "recall",
+     "q": "What is NLP?",
+     "a": "Getting computers to **process and understand human language**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Structured vs unstructured data?",
+     "a": "**Structured** fits rows and columns. **Unstructured** is free text, audio, images."
+    },
+    {
+     "q": "What is NLP?",
+     "a": "Getting computers to **process and understand human language**."
+    },
+    {
+     "q": "What is a corpus?",
+     "a": "A **collection of documents** (texts) being analysed."
+    },
+    {
+     "q": "Name four business uses of text analytics.",
+     "a": "**Sentiment**, **topics/themes**, **classification** (e.g. ticket routing), **named entity recognition** (also social listening, chatbots)."
+    }
+   ]
+  },
+  {
+   "id": "nlp-02",
+   "title": "Why language is hard for computers",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Words don't mean one thing",
+     "b": "\"This hoover really sucks\" is praise. \"Oh great, another delay\" is a complaint. Humans use context, tone and shared knowledge; computers only see characters. Knowing where NLP fails stops you over-trusting its output."
+    },
+    {
+     "t": "learn",
+     "h": "The main challenges",
+     "b": "- **Ambiguity**: \"bank\" (river or money?), \"light\" (weight or brightness?).\n- **Negation**: \"not bad\" is positive; \"not happy\" is negative.\n- **Sarcasm and irony**: the words say the opposite of the meaning.\n- **Context and domain**: \"unpredictable\" is good for a film plot, bad for a car's brakes.\n- **Slang, abbreviations, typos and emojis**: \"gr8\", \"tbh\", 😡.\n- **Mixed sentiment**: \"Lovely sofa, awful delivery.\"\n- **Language and dialect**: tools trained on US English can misread British phrasing."
+    },
+    {
+     "t": "learn",
+     "h": "What this means in practice",
+     "b": "- Read a **sample** of the actual text before and after analysis.\n- Check the tool on **known examples** (including sarcasm and negation).\n- Report results as **indicative**, and look at trends and themes rather than single scores.\n- For high-stakes uses, have **humans label** a sample to measure accuracy."
+    },
+    {
+     "t": "quiz",
+     "q": "\"The battery life is unpredictable.\" For a phone, this is most likely…",
+     "o": [
+      "Positive",
+      "Negative: context changes the meaning",
+      "Neutral",
+      "Impossible to judge"
+     ],
+     "f": [
+      "Unpredictable is bad for a battery.",
+      "Right. The same word can be praise for a thriller film.",
+      "It's a complaint.",
+      "Context makes it clear to a human."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Name five things that make language hard for NLP.",
+     "a": "**Ambiguity**, **negation**, **sarcasm**, **context/domain**, **slang and emojis** (also mixed sentiment)."
+    },
+    {
+     "t": "recall",
+     "q": "Why check NLP output on known examples?",
+     "a": "To see where the tool **fails** (e.g. sarcasm, negation) before trusting it."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Name five things that make language hard for NLP.",
+     "a": "**Ambiguity**, **negation**, **sarcasm**, **context/domain**, **slang and emojis** (also mixed sentiment)."
+    },
+    {
+     "q": "Why check NLP output on known examples?",
+     "a": "To see where the tool **fails** (e.g. sarcasm, negation) before trusting it."
+    },
+    {
+     "q": "Example of mixed sentiment?",
+     "a": "\"Lovely sofa, **awful** delivery.\""
+    }
+   ]
+  },
+  {
+   "id": "nlp-03",
+   "title": "The NLP workflow and data sources",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Plan before you scrape",
+     "b": "Good text analysis starts with the right text from the right people, collected legally, and a clear question. Otherwise you'll analyse noise."
+    },
+    {
+     "t": "learn",
+     "h": "The basic steps",
+     "b": "1. **Collect and assemble**: reviews, surveys, social media, support tickets, APIs.\n2. **Pre-process**: clean and standardise the text (next lesson).\n3. **Explore and visualise**: word frequencies, word clouds, phrases.\n4. **Model**: sentiment scoring, classification, topics, entities.\n5. **Evaluate and communicate**: check accuracy and turn findings into actions."
+    },
+    {
+     "t": "learn",
+     "h": "Where text comes from",
+     "b": "- **Customer reviews**: own website, Google, Trustpilot.\n- **Surveys**: open-ended questions alongside ratings.\n- **Social media**: posts and comments, usually via an **API**. Monitoring them is **social listening**.\n- **Internal**: support tickets, chat logs, call transcripts, emails.\n\nAsk: does this source represent the customers you care about? Social media over-represents certain ages and the very happy or very angry."
+    },
+    {
+     "t": "warn",
+     "h": "APIs, keys and privacy",
+     "b": "- The course used the **YouTube Data API** to pull comments, which needs an **API key**. Treat keys like passwords: never paste them into shared notebooks or upload them to GitHub; store them in an environment variable or a separate file listed in `.gitignore`.\n- Respect each platform's **terms of use** and rate limits.\n- Text often contains **personal data** (names, emails, phone numbers). Under UK GDPR, have a lawful basis, minimise what you keep, and remove identifiers before analysis where possible."
+    },
+    {
+     "t": "quiz",
+     "q": "Where should you keep an API key for a notebook you'll push to GitHub?",
+     "o": [
+      "At the top of the notebook",
+      "In an environment variable or a file excluded by .gitignore",
+      "In the README",
+      "In a code comment"
+     ],
+     "f": [
+      "It would be published.",
+      "Right.",
+      "That's public too.",
+      "Still visible."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Five steps of an NLP project?",
+     "a": "**Collect → pre-process → explore → model → evaluate and communicate**."
+    },
+    {
+     "t": "recall",
+     "q": "What is social listening?",
+     "a": "**Monitoring social media** for mentions of a brand, product or topic."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Five steps of an NLP project?",
+     "a": "**Collect → pre-process → explore → model → evaluate and communicate**."
+    },
+    {
+     "q": "What is social listening?",
+     "a": "**Monitoring social media** for mentions of a brand, product or topic."
+    },
+    {
+     "q": "How do you keep an API key safe?",
+     "a": "**Environment variable** or a git-ignored file. Never commit it."
+    },
+    {
+     "q": "Privacy step before analysing text?",
+     "a": "**Remove personal identifiers** and keep only what's needed (data minimisation)."
+    }
+   ]
+  },
+  {
+   "id": "nlp-04",
+   "title": "Pre-processing text",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Make text comparable",
+     "b": "To a computer, \"Delivery\", \"delivery,\" and \"DELIVERY!!\" are three different strings. Pre-processing standardises text so counts and models see them as the same word. It's usually most of the work."
+    },
+    {
+     "t": "ex",
+     "h": "The practice reviews",
+     "b": "```python\nimport pandas as pd\n\nreviews = pd.DataFrame({'review': [\n    \"Absolutely love this lamp! Delivery was fast and it looks amazing.\",\n    \"The sofa arrived damaged and customer service never replied. Terrible.\",\n    \"Good quality cushions, but delivery took three weeks.\",\n    \"Not bad at all, the rug is soft and the colour is great.\",\n    \"The table is OK. Does what it says.\",\n    \"Worst purchase ever!!! The chair broke after two days 😡\",\n    \"Great value for money, would definitely buy again 😊\",\n    \"Delivery was late and the box was soaked. Not happy.\",\n    \"Customer service were really helpful when I needed to return a mirror.\",\n    \"Oh great, another wobbly shelf. Just what I needed.\",\n]})\n```\nTen reviews for a homeware shop, used through this topic."
+    },
+    {
+     "t": "learn",
+     "h": "Tokenisation",
+     "b": "Splitting text into **tokens**, usually words (or sentences):\n```python\nimport nltk\nfrom nltk.tokenize import word_tokenize\nnltk.download('punkt_tab')        # one-off download\n\nword_tokenize(\"Good quality cushions, but delivery took three weeks.\")\n# ['Good', 'quality', 'cushions', ',', 'but', 'delivery', 'took', 'three', 'weeks', '.']\n```"
+    },
+    {
+     "t": "ex",
+     "h": "Normalisation and stopwords",
+     "b": "```python\nimport re\nfrom nltk.corpus import stopwords\nnltk.download('stopwords')\nstop = set(stopwords.words('english'))      # 198 common words\n\ndef clean(text):\n    text = text.lower()                       # same case\n    text = re.sub(r'[^a-z\\s]', '', text)      # keep letters and spaces only\n    return [w for w in word_tokenize(text) if w not in stop]\n\nreviews['tokens'] = reviews['review'].apply(clean)\n# \"Good quality cushions, but delivery...\" → ['good', 'quality', 'cushions', 'delivery', 'took', 'three', 'weeks']\n```\n**Stopwords** are very common words (the, and, is) that add little to word counts."
+    },
+    {
+     "t": "warn",
+     "h": "Stopwords include \"not\"",
+     "b": "NLTK's stopword list contains **not** and **no**. After cleaning:\n- \"Not happy.\" → ['happy']\n- \"Not bad at all\" → ['bad']\n\nFine for counting topics, but it **reverses** sentiment. Run sentiment tools like VADER on the **original** text, or remove negations from your stopword list: `stop -= {'not', 'no', 'nor'}`."
+    },
+    {
+     "t": "learn",
+     "h": "Stemming vs lemmatisation",
+     "b": "Both reduce words to a base form so \"delivered\" and \"deliver\" count together.\n- **Stemming** chops endings by rules. Fast but crude: studies → **studi**, damaged → **damag**.\n- **Lemmatisation** uses a dictionary to find the real base word (the **lemma**): studies → **study**, damaged → **damage** (as a verb).\n```python\nfrom nltk.stem import PorterStemmer, WordNetLemmatizer\nPorterStemmer().stem('studies')                    # 'studi'\nWordNetLemmatizer().lemmatize('studies')           # 'study'\nWordNetLemmatizer().lemmatize('damaged', pos='v')  # 'damage'\n```\nLemmatisation gives readable results; tell it the part of speech (`pos='v'` for verbs) for best accuracy."
+    },
+    {
+     "t": "quiz",
+     "q": "What does tokenisation do?",
+     "o": [
+      "Removes stopwords",
+      "Splits text into units such as words",
+      "Scores sentiment",
+      "Translates text"
+     ],
+     "f": [
+      "That's a separate step.",
+      "Right.",
+      "That comes later.",
+      "Not related."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "After stopword removal, \"Not happy\" becomes ['happy']. What's the risk?",
+     "o": [
+      "Sentiment analysis would read it as positive",
+      "No risk",
+      "The text becomes too long",
+      "Tokenisation fails"
+     ],
+     "f": [
+      "Right. Negations carry meaning.",
+      "The meaning has flipped.",
+      "It's shorter.",
+      "It worked; the meaning changed."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "What is tokenisation?",
+     "a": "Splitting text into **tokens** (words or sentences)."
+    },
+    {
+     "t": "recall",
+     "q": "What are stopwords?",
+     "a": "Very common words (**the, and, is**) usually removed before counting."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is tokenisation?",
+     "a": "Splitting text into **tokens** (words or sentences)."
+    },
+    {
+     "q": "What are stopwords?",
+     "a": "Very common words (**the, and, is**) usually removed before counting."
+    },
+    {
+     "q": "Why be careful removing stopwords?",
+     "a": "Lists include **\"not\" and \"no\"**, which can reverse sentiment."
+    },
+    {
+     "q": "Stemming vs lemmatisation?",
+     "a": "**Stemming** chops endings (studi). **Lemmatisation** finds the real base word (study)."
+    },
+    {
+     "q": "Three normalisation steps?",
+     "a": "**Lowercase**, remove **punctuation/numbers**, remove **stopwords**."
+    }
+   ]
+  },
+  {
+   "id": "nlp-05",
+   "title": "Exploring text: frequencies and word clouds",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "What are people talking about?",
+     "b": "Before any modelling, count words. The most frequent words and phrases often reveal the biggest themes straight away: if \"delivery\" tops the list in complaints, you know where to look."
+    },
+    {
+     "t": "ex",
+     "h": "Word frequencies",
+     "b": "```python\nfrom collections import Counter\n\nall_words = [w for tokens in reviews['tokens'] for w in tokens]\nCounter(all_words).most_common(5)\n# [('delivery', 3), ('great', 3), ('customer', 2), ('service', 2), ('needed', 2)]\n```\nNLTK's `FreqDist(all_words).most_common(5)` gives the same result, and `FreqDist(...).plot(10)` draws a quick chart."
+    },
+    {
+     "t": "ex",
+     "h": "Phrases: n-grams",
+     "b": "Single words lose context: \"customer\" and \"service\" mean more together.\n```python\nfrom nltk.util import ngrams\n\nbigrams = [b for tokens in reviews['tokens'] for b in ngrams(tokens, 2)]\nCounter(bigrams).most_common(1)     # [(('customer', 'service'), 2)]\n```\n**Bigrams** are 2-word phrases, trigrams 3 words. They're great for spotting themes like \"late delivery\" or \"customer service\"."
+    },
+    {
+     "t": "ex",
+     "h": "Word clouds",
+     "b": "```python\nfrom wordcloud import WordCloud\nimport matplotlib.pyplot as plt\n\nwc = WordCloud(width=800, height=400, background_color='white')\nwc.generate(' '.join(all_words))\nplt.imshow(wc); plt.axis('off'); plt.show()\n```\nBigger word = more frequent. They're eye-catching for presentations, but they're poor for comparing exact amounts and ignore context, so pair them with a **bar chart** of the top words."
+    },
+    {
+     "t": "learn",
+     "h": "Document-term matrix",
+     "b": "To model text, convert it to numbers: a **document-term matrix (DTM)** has one row per document, one column per word, and counts in the cells.\n```python\nfrom sklearn.feature_extraction.text import CountVectorizer\n\ncv = CountVectorizer(stop_words='english')\ndtm = cv.fit_transform(reviews['review'])   # 10 reviews × 50 words\n```\nThis is the **bag of words** approach: word order is ignored, only counts matter. **TF-IDF** (`TfidfVectorizer`) is a refinement that down-weights words common to every document."
+    },
+    {
+     "t": "quiz",
+     "q": "What's a bigram?",
+     "o": [
+      "A very large word cloud",
+      "A two-word phrase, like \"customer service\"",
+      "Two documents",
+      "A stemmed word"
+     ],
+     "f": [
+      "Not related.",
+      "Right.",
+      "It's about words.",
+      "That's stemming."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why pair a word cloud with a bar chart?",
+     "o": [
+      "Word sizes are hard to compare precisely; bars show exact counts",
+      "Word clouds can't be shown in presentations",
+      "Bar charts show sentiment",
+      "Word clouds need stopwords"
+     ],
+     "f": [
+      "Right.",
+      "They can.",
+      "Not by themselves.",
+      "Irrelevant."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Count the most common words?",
+     "a": "`Counter(words).most_common(n)` or NLTK `FreqDist`"
+    },
+    {
+     "t": "recall",
+     "q": "What is an n-gram?",
+     "a": "A sequence of **n words** (bigram = 2, trigram = 3)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Count the most common words?",
+     "a": "`Counter(words).most_common(n)` or NLTK `FreqDist`"
+    },
+    {
+     "q": "What is an n-gram?",
+     "a": "A sequence of **n words** (bigram = 2, trigram = 3)."
+    },
+    {
+     "q": "Word cloud limitation?",
+     "a": "Hard to compare **exact amounts**; ignores context."
+    },
+    {
+     "q": "What is a document-term matrix?",
+     "a": "Rows = **documents**, columns = **words**, cells = **counts**."
+    },
+    {
+     "q": "What is \"bag of words\"?",
+     "a": "Representing text by word **counts**, ignoring order."
+    },
+    {
+     "q": "What does TF-IDF do?",
+     "a": "Down-weights words that appear in **most documents**."
+    }
+   ]
+  },
+  {
+   "id": "nlp-06",
+   "title": "Sentiment analysis: the concepts",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "How do customers feel?",
+     "b": "Sentiment analysis scores text as positive, negative or neutral. Across thousands of reviews it shows whether satisfaction is rising after a change, which products disappoint, and which complaints to fix first."
+    },
+    {
+     "t": "learn",
+     "h": "Polarity and subjectivity",
+     "b": "- **Polarity**: how positive or negative the text is, usually from **−1** (very negative) to **+1** (very positive).\n- **Subjectivity**: how much is opinion rather than fact, from **0** (objective) to **1** (subjective). \"The table is 120cm wide\" is objective; \"The table is gorgeous\" is subjective."
+    },
+    {
+     "t": "learn",
+     "h": "Two kinds of models",
+     "b": "- **Lexicon (rule-based)**: a dictionary of words with sentiment scores plus rules for negation, intensifiers (\"very\"), capitals and punctuation. No training needed. Examples: **VADER**, **TextBlob**.\n- **Machine learning**: learns from **labelled** examples (texts tagged positive/negative by humans). Examples: **Naive Bayes**, logistic regression, and transformer models.\n\nLexicons are quick to start with; trained models fit your own domain better but need labelled data, which takes time and care."
+    },
+    {
+     "t": "learn",
+     "h": "Types of sentiment task",
+     "b": "- **Document level**: one score per review.\n- **Sentence level**: score each sentence (useful for mixed reviews).\n- **Aspect-based**: sentiment about specific features, e.g. delivery negative, product positive. Often the most actionable.\n- **Emotion detection**: anger, joy, frustration."
+    },
+    {
+     "t": "quiz",
+     "q": "\"The lamp is 40cm tall.\" Subjectivity is…",
+     "o": [
+      "Close to 0: it's a factual statement",
+      "Close to 1",
+      "−1",
+      "Impossible to measure"
+     ],
+     "f": [
+      "Right.",
+      "That's for opinions.",
+      "Subjectivity runs from 0 to 1.",
+      "It's measurable."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Which approach needs labelled training data?",
+     "o": [
+      "VADER",
+      "TextBlob",
+      "A Naive Bayes classifier",
+      "Word counts"
+     ],
+     "f": [
+      "It's a ready-made lexicon.",
+      "Also lexicon-based.",
+      "Right. It learns from labelled examples.",
+      "Counting needs no labels."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "Polarity range?",
+     "a": "**−1** (negative) to **+1** (positive)."
+    },
+    {
+     "t": "recall",
+     "q": "Subjectivity range?",
+     "a": "**0** (objective) to **1** (subjective)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Polarity range?",
+     "a": "**−1** (negative) to **+1** (positive)."
+    },
+    {
+     "q": "Subjectivity range?",
+     "a": "**0** (objective) to **1** (subjective)."
+    },
+    {
+     "q": "Lexicon vs machine-learning sentiment?",
+     "a": "**Lexicon** = dictionary + rules, no training. **ML** = learns from **labelled** examples."
+    },
+    {
+     "q": "What is aspect-based sentiment?",
+     "a": "Sentiment about **specific features** (e.g. delivery vs product)."
+    }
+   ]
+  },
+  {
+   "id": "nlp-07",
+   "title": "Sentiment with VADER",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Built for reviews and social media",
+     "b": "VADER (Valence Aware Dictionary and sEntiment Reasoner) is designed for short, informal text. It understands capitals, exclamation marks, \"not\", \"very\" and even emojis, and needs no training, so you can score reviews in minutes."
+    },
+    {
+     "t": "ex",
+     "h": "Score one review",
+     "b": "```python\nfrom vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer\n\nsia = SentimentIntensityAnalyzer()\nsia.polarity_scores(\"Absolutely love this lamp! Delivery was fast and it looks amazing.\")\n# {'neg': 0.0, 'neu': 0.512, 'pos': 0.488, 'compound': 0.862}\n```\n- **neg / neu / pos**: the share of the text that's negative, neutral and positive.\n- **compound**: an overall score from **−1 to +1**. Use this one."
+    },
+    {
+     "t": "ex",
+     "h": "Rules in action",
+     "b": "| Text | Compound |\n|---|---|\n| The service was good | 0.44 |\n| The service was GOOD!!! | 0.67 |\n| The service was not good | −0.34 |\n\nCapitals and exclamation marks **intensify**, and \"not\" **flips** the score."
+    },
+    {
+     "t": "ex",
+     "h": "Score and label all reviews",
+     "b": "```python\nreviews['compound'] = reviews['review'].apply(\n    lambda t: sia.polarity_scores(t)['compound'])\n\ndef label(c):\n    if c >= 0.05: return 'positive'      # standard VADER cut-offs\n    if c <= -0.05: return 'negative'\n    return 'neutral'\n\nreviews['sentiment'] = reviews['compound'].apply(label)\nreviews['sentiment'].value_counts(normalize=True)\n# positive 0.6, negative 0.3, neutral 0.1\n```\nThe emoji review \"Worst purchase ever!!! … 😡\" scores **−0.83**."
+    },
+    {
+     "t": "warn",
+     "h": "Where VADER got it wrong",
+     "b": "- \"Oh great, another wobbly shelf. Just what I needed.\" scores **+0.62**: sarcasm reads as positive.\n- \"The sofa arrived damaged and customer service never replied. Terrible.\" scores only **−0.09**, barely negative.\n- \"Good quality cushions, but delivery took three weeks.\" scores **+0.24**, hiding the delivery complaint.\n\nSo of our 10 reviews, VADER misjudged at least 2. Always read samples, especially the extremes and the neutrals."
+    },
+    {
+     "t": "quiz",
+     "q": "Which VADER score do you usually use to label a review?",
+     "o": [
+      "neg",
+      "neu",
+      "compound",
+      "pos"
+     ],
+     "f": [
+      "That's only the negative share.",
+      "That's the neutral share.",
+      "Right. The overall −1 to +1 score.",
+      "That's only the positive share."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "A compound score of 0.02 is labelled…",
+     "o": [
+      "Positive",
+      "Negative",
+      "Neutral",
+      "Invalid"
+     ],
+     "f": [
+      "It needs to be ≥ 0.05.",
+      "It needs to be ≤ −0.05.",
+      "Right. Between −0.05 and 0.05.",
+      "It's valid."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "What does VADER stand for?",
+     "a": "**Valence Aware Dictionary and sEntiment Reasoner**."
+    },
+    {
+     "t": "recall",
+     "q": "VADER's overall score?",
+     "a": "**compound**, from −1 to +1."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does VADER stand for?",
+     "a": "**Valence Aware Dictionary and sEntiment Reasoner**."
+    },
+    {
+     "q": "VADER's overall score?",
+     "a": "**compound**, from −1 to +1."
+    },
+    {
+     "q": "Standard VADER cut-offs?",
+     "a": "**≥ 0.05 positive**, **≤ −0.05 negative**, otherwise neutral."
+    },
+    {
+     "q": "What text features does VADER account for?",
+     "a": "**Negation, intensifiers, capitals, punctuation, emojis**."
+    },
+    {
+     "q": "VADER's weak spot in our reviews?",
+     "a": "**Sarcasm** (scored positive) and mixed reviews."
+    }
+   ]
+  },
+  {
+   "id": "nlp-08",
+   "title": "TextBlob and comparing tools",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Different tools, different answers",
+     "b": "The course also used **TextBlob**, which adds a subjectivity score. Running two tools side by side shows how much sentiment scores depend on the method, which is a useful reminder not to treat any single score as truth."
+    },
+    {
+     "t": "ex",
+     "h": "TextBlob scores",
+     "b": "```python\nfrom textblob import TextBlob\n\nTextBlob(\"The service was good\").sentiment\n# Sentiment(polarity=0.7, subjectivity=0.6)\nTextBlob(\"The service was not good\").sentiment\n# Sentiment(polarity=-0.35, subjectivity=0.6)\n\nreviews['polarity'] = reviews['review'].apply(lambda t: TextBlob(t).sentiment.polarity)\nreviews['subjectivity'] = reviews['review'].apply(lambda t: TextBlob(t).sentiment.subjectivity)\n```"
+    },
+    {
+     "t": "ex",
+     "h": "VADER vs TextBlob",
+     "b": "| Review (shortened) | VADER | TextBlob |\n|---|---|---|\n| Sofa damaged… Terrible. | −0.09 | −1.00 |\n| Good cushions, but delivery took 3 weeks | 0.24 | 0.70 |\n| The table is OK. | 0.00 | 0.50 |\n| Oh great, another wobbly shelf | 0.62 | 0.80 |\n\nThey agree on the **direction** for most reviews but differ a lot on **strength**, and **both** miss the sarcasm."
+    },
+    {
+     "t": "learn",
+     "h": "Choosing a tool",
+     "b": "- **VADER**: social media, short informal reviews, emojis.\n- **TextBlob**: simple, adds subjectivity, good for longer and more formal text like survey answers.\n- **Trained model** (Naive Bayes, transformers): when you have labelled data from your own domain and need higher accuracy.\n\nWhatever you use, check accuracy on a **human-labelled sample** of your own data."
+    },
+    {
+     "t": "ex",
+     "h": "Visualise the distribution",
+     "b": "```python\nimport seaborn as sns\nsns.histplot(data=reviews, x='polarity', bins=10)\n```\nA histogram of polarity shows the overall mood and how polarised customers are. Then **read the most negative** reviews to find out why."
+    },
+    {
+     "t": "quiz",
+     "q": "TextBlob gives polarity 0.7 and subjectivity 0.6. What does that mean?",
+     "o": [
+      "Fairly positive and fairly opinion-based",
+      "Negative and factual",
+      "70% of words are positive",
+      "60% accurate"
+     ],
+     "f": [
+      "Right.",
+      "Polarity 0.7 is positive.",
+      "It's an overall score, not a share.",
+      "Subjectivity isn't accuracy."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "What does TextBlob's `.sentiment` return?",
+     "a": "**Polarity** (−1 to 1) and **subjectivity** (0 to 1)."
+    },
+    {
+     "t": "recall",
+     "q": "VADER or TextBlob for tweets with emojis?",
+     "a": "**VADER**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does TextBlob's `.sentiment` return?",
+     "a": "**Polarity** (−1 to 1) and **subjectivity** (0 to 1)."
+    },
+    {
+     "q": "VADER or TextBlob for tweets with emojis?",
+     "a": "**VADER**"
+    },
+    {
+     "q": "How do you check a sentiment tool's accuracy?",
+     "a": "Compare it with a **human-labelled sample**."
+    },
+    {
+     "q": "Did either tool catch the sarcastic review?",
+     "a": "**No**. Both scored it positive."
+    }
+   ]
+  },
+  {
+   "id": "nlp-09",
+   "title": "Training a sentiment classifier: Naive Bayes",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Learn from your own data",
+     "b": "Ready-made lexicons don't know your products or your customers' language. With labelled examples, you can train a classifier that learns which words signal positive or negative reviews, and Naive Bayes is the classic starting point."
+    },
+    {
+     "t": "learn",
+     "h": "How Naive Bayes works",
+     "b": "It calculates the probability that a text is positive or negative from the probabilities of its individual words, using Bayes' theorem. It makes two simplifying (\"naive\") assumptions:\n- **Bag of words**: word order doesn't matter, only which words appear and how often.\n- **Independence**: each word's contribution is independent of the others.\n\nThese are unrealistic, but with enough data it works surprisingly well, and it's very fast."
+    },
+    {
+     "t": "ex",
+     "h": "Train on labelled reviews",
+     "b": "```python\nfrom sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import make_pipeline\n\ntrain = pd.DataFrame({\n    'text': [\"love it, great quality\", \"fast delivery and amazing service\",\n             \"really happy with my order\", \"excellent value, highly recommend\",\n             \"beautiful and comfortable\", \"helpful staff, great experience\",\n             \"arrived broken, very disappointed\", \"terrible service, never again\",\n             \"late delivery and poor quality\", \"waste of money, it broke\",\n             \"rude staff and slow refund\", \"cheap and flimsy, disappointed\"],\n    'label': ['pos'] * 6 + ['neg'] * 6})\n\nnb = make_pipeline(CountVectorizer(), MultinomialNB())   # words → counts → model\nnb.fit(train['text'], train['label'])\nnb.predict([\"great sofa, fast delivery\", \"the lamp arrived broken\", \"not great\"])\n# ['pos', 'neg', 'pos']\n```"
+    },
+    {
+     "t": "warn",
+     "h": "Bag of words misses \"not\"",
+     "b": "\"not great\" is predicted **positive** (76% probability): the model only sees \"great\", and \"not\" never appeared in training. Fixes: more training data that includes negations, **bigrams** (`CountVectorizer(ngram_range=(1, 2))` so \"not great\" becomes a feature), or a more advanced model.\n\nTwelve training examples is just a demo. Real classifiers need hundreds or thousands of labelled examples, a train/test split, and the confusion matrix and precision/recall from the Classification topic."
+    },
+    {
+     "t": "quiz",
+     "q": "Why is Naive Bayes called \"naive\"?",
+     "o": [
+      "It's only for beginners",
+      "It assumes words are independent and ignores word order",
+      "It doesn't use probabilities",
+      "It can't handle text"
+     ],
+     "f": [
+      "Not the reason.",
+      "Right.",
+      "It's entirely probability-based.",
+      "It's a classic text classifier."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "How could the model learn that \"not great\" is negative?",
+     "o": [
+      "Remove the word \"not\"",
+      "Use bigrams and training examples that include negations",
+      "Use fewer training examples",
+      "Switch to word clouds"
+     ],
+     "f": [
+      "That makes it worse.",
+      "Right.",
+      "More data helps.",
+      "They don't classify."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Naive Bayes' two assumptions?",
+     "a": "**Bag of words** (order ignored) and **independent** words."
+    },
+    {
+     "t": "recall",
+     "q": "scikit-learn Naive Bayes for word counts?",
+     "a": "`MultinomialNB`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Naive Bayes' two assumptions?",
+     "a": "**Bag of words** (order ignored) and **independent** words."
+    },
+    {
+     "q": "scikit-learn Naive Bayes for word counts?",
+     "a": "`MultinomialNB`"
+    },
+    {
+     "q": "Pipeline for text classification?",
+     "a": "`make_pipeline(CountVectorizer(), MultinomialNB())`"
+    },
+    {
+     "q": "How do you include two-word phrases as features?",
+     "a": "`CountVectorizer(ngram_range=(1, 2))`"
+    },
+    {
+     "q": "How do you evaluate a sentiment classifier?",
+     "a": "Train/test split, **confusion matrix**, **precision/recall**."
+    }
+   ]
+  },
+  {
+   "id": "nlp-10",
+   "title": "Surveys, CX metrics and entities",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Ask better, analyse better",
+     "b": "Surveys are one of the richest sources of customer text, and the questions you ask shape what you can analyse. Pair ratings with open comments and you can explain **why** a score moved."
+    },
+    {
+     "t": "learn",
+     "h": "Survey design for analysis",
+     "b": "- Ask **one thing per question** (\"How satisfied were you with delivery?\", not \"delivery and packaging\").\n- Use **neutral wording**: \"How was your experience?\", not \"How great was your experience?\"\n- Combine a **rating** with an **open comment** (\"What's the main reason for your score?\").\n- Keep it **short**: long surveys get fewer and lazier answers.\n- Watch **sample bias**: who responds? Very happy and very unhappy customers reply most.\n- Collect only the **personal data you need**."
+    },
+    {
+     "t": "learn",
+     "h": "Customer experience metrics",
+     "b": "- **NPS (Net Promoter Score)**: \"How likely are you to recommend us (0–10)?\" NPS = **% promoters (9–10) − % detractors (0–6)**. It ranges from −100 to +100.\n- **CSAT (customer satisfaction)**: \"How satisfied were you?\" usually 1–5; report the % who chose 4–5.\n- **CES (customer effort score)**: \"How easy was it to…?\" Lower effort predicts loyalty.\n\nExample: 50% promoters, 30% passives, 20% detractors → NPS = 50 − 20 = **+30**."
+    },
+    {
+     "t": "ex",
+     "h": "Named entity recognition",
+     "b": "NER finds names of people, organisations, places, dates and amounts:\n```python\nimport spacy\nnlp = spacy.load('en_core_web_sm')     # small English model (installed separately)\n\ndoc = nlp(\"I bought a sofa from John Lewis in Leeds last Friday for £450.\")\n[(e.text, e.label_) for e in doc.ents]\n# [('John Lewis', 'PERSON'), ('Leeds', 'GPE'), ('last Friday', 'DATE'), ('450', 'MONEY')]\n```\nNotice **John Lewis** was tagged as a **person**, not a shop: NER makes mistakes with ambiguous names. GPE = a country, city or region."
+    },
+    {
+     "t": "quiz",
+     "q": "Of 200 responses, 90 scored 9–10, 60 scored 7–8 and 50 scored 0–6. What's the NPS?",
+     "o": [
+      "45",
+      "+20",
+      "70",
+      "−20"
+     ],
+     "f": [
+      "That's only the promoter share.",
+      "Right. 45% promoters − 25% detractors.",
+      "Passives aren't added.",
+      "Promoters outnumber detractors."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which survey question is best for analysis?",
+     "o": [
+      "\"How amazing was our fast delivery?\"",
+      "\"Rate our delivery and packaging\"",
+      "\"How satisfied were you with the delivery? Why?\"",
+      "\"Any thoughts?\""
+     ],
+     "f": [
+      "That's leading.",
+      "Two things in one question.",
+      "Right. Neutral, one topic, with a reason.",
+      "Too vague on its own."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "NPS formula?",
+     "a": "**% promoters (9–10) − % detractors (0–6)**"
+    },
+    {
+     "t": "recall",
+     "q": "NPS range?",
+     "a": "**−100 to +100**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "NPS formula?",
+     "a": "**% promoters (9–10) − % detractors (0–6)**"
+    },
+    {
+     "q": "NPS range?",
+     "a": "**−100 to +100**"
+    },
+    {
+     "q": "CSAT vs CES?",
+     "a": "**CSAT** = satisfaction. **CES** = how **easy** something was."
+    },
+    {
+     "q": "What does NER do?",
+     "a": "Finds **named entities**: people, organisations, places, dates, money."
+    },
+    {
+     "q": "Good survey practice for text analysis?",
+     "a": "Pair a **rating** with an open **\"why?\"** question; neutral wording; one topic per question."
+    }
+   ]
+  },
+  {
+   "id": "nlp-11",
+   "title": "LLMs and prompt engineering",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The new text toolkit",
+     "b": "Large language models (LLMs) like Claude and GPT can classify, summarise and extract information from text with no training code. Analysts increasingly use them alongside traditional NLP, so knowing how they work and how to prompt them well is now part of the job."
+    },
+    {
+     "t": "learn",
+     "h": "Transformers and LLMs",
+     "b": "- A **transformer** is a neural network architecture built around **attention**: when processing each word, it weighs how relevant every other word is, so it captures context (\"bank\" in \"river bank\" vs \"bank loan\").\n- An **LLM** is a very large transformer trained on huge amounts of text to predict the next word. That makes it good at understanding and generating language.\n- Unlike VADER or Naive Bayes, LLMs handle **context, sarcasm and mixed sentiment** much better, though not perfectly."
+    },
+    {
+     "t": "learn",
+     "h": "LLM uses in analytics",
+     "b": "- **Classify** reviews by sentiment and topic (aspect-based sentiment) in one step.\n- **Summarise** thousands of comments into key themes.\n- **Extract** entities and fields (product, issue, amount) into a table.\n- **Answer questions** about documents.\n- **Help write** SQL, Python and explanations, always checked by you."
+    },
+    {
+     "t": "ex",
+     "h": "Prompting well",
+     "b": "A weak prompt: \"Analyse these reviews.\"\n\nA strong prompt gives **role, task, context, format and examples**:\n\"You're a customer insights analyst. For each review below, return a table with columns: review_id, sentiment (positive/negative/mixed), topic (product, delivery, service, price), and a one-line reason. Treat sarcasm as negative. Example: 'Oh great, another late parcel' → negative, delivery, sarcastic complaint about lateness.\"\n\nThen **iterate**: check the output on reviews you've labelled yourself and refine the prompt."
+    },
+    {
+     "t": "warn",
+     "h": "Risks and responsible use",
+     "b": "- **Hallucination**: LLMs can state wrong things confidently, so verify facts and numbers.\n- **Bias**: models can reflect biases in their training data.\n- **Privacy**: don't paste customer personal data or confidential information into tools your organisation hasn't approved.\n- **Consistency**: outputs can vary between runs; fix the instructions and spot-check.\n- **Accountability**: you're responsible for the analysis, not the model."
+    },
+    {
+     "t": "quiz",
+     "q": "What does the attention mechanism let a transformer do?",
+     "o": [
+      "Weigh how relevant each word is to every other word, capturing context",
+      "Remove stopwords",
+      "Count word frequencies",
+      "Store API keys"
+     ],
+     "f": [
+      "Right.",
+      "That's pre-processing.",
+      "That's a bag of words.",
+      "Not related."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Which is the stronger prompt?",
+     "o": [
+      "\"Analyse these reviews\"",
+      "One with a role, clear task, categories, output format and an example",
+      "\"Be accurate\"",
+      "A prompt with no data"
+     ],
+     "f": [
+      "Too vague: no output format or criteria.",
+      "Right.",
+      "Doesn't define the task.",
+      "The model needs the reviews."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What is a transformer?",
+     "a": "A neural network architecture using **attention** to capture context."
+    },
+    {
+     "t": "recall",
+     "q": "What is an LLM?",
+     "a": "A **large transformer** trained on huge amounts of text to predict and generate language."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is a transformer?",
+     "a": "A neural network architecture using **attention** to capture context."
+    },
+    {
+     "q": "What is an LLM?",
+     "a": "A **large transformer** trained on huge amounts of text to predict and generate language."
+    },
+    {
+     "q": "Five parts of a strong prompt?",
+     "a": "**Role, task, context, output format, examples**."
+    },
+    {
+     "q": "What is hallucination?",
+     "a": "An LLM stating **incorrect information confidently**."
+    },
+    {
+     "q": "Privacy rule for LLMs at work?",
+     "a": "Don't share **personal or confidential data** with unapproved tools."
+    }
+   ]
+  },
+  {
+   "id": "nlp-12",
+   "title": "Presenting text insights",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "From scores to decisions",
+     "b": "\"Average compound score 0.31\" helps nobody. \"A third of reviews are negative, and most negative reviews mention delivery: fixing the courier contract is the top priority\" gets action."
+    },
+    {
+     "t": "learn",
+     "h": "Turning analysis into a story",
+     "b": "1. **Headline**: overall sentiment and how it's changing over time.\n2. **Drivers**: the themes in negative and positive reviews (counts, bigrams, aspect sentiment).\n3. **Evidence**: 2–3 short, anonymised quotes per theme. Real words make it memorable.\n4. **Caveats**: sample size, who responded, and tool accuracy (e.g. sarcasm is misread).\n5. **Recommendations**: what to fix, who owns it, and how you'll measure improvement."
+    },
+    {
+     "t": "ex",
+     "h": "Example summary",
+     "b": "\"Across 10 reviews, 6 scored positive and 3 negative. The negative reviews are about **damaged or broken items** (sofa, chair) and **late delivery** with a soaked box. 'Delivery' is the most mentioned word, and it also appears in a review scored positive that actually complains about a three-week wait. Products themselves get strong praise ('soft', 'amazing'). Automated scoring misread one sarcastic review as positive, so the true negative share is probably higher. Recommendation: review courier performance and packaging, and track delivery-related sentiment monthly.\""
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you analyse 20,000 customer reviews?\"",
+     "b": "I'd clarify the question first, for example what's driving low ratings. Then I'd clean the text (lowercase, remove punctuation, careful stopword removal that keeps negations), explore frequent words and bigrams, and score sentiment with a tool like VADER, checking its accuracy against a labelled sample. I'd break sentiment down by product, time and theme (aspect-based where possible, perhaps with an LLM for classification), read examples from each group, and present the top drivers with quotes, caveats and recommended actions."
+    },
+    {
+     "t": "recall",
+     "q": "Five parts of a text-insights presentation?",
+     "a": "**Headline, drivers, evidence (quotes), caveats, recommendations**."
+    },
+    {
+     "t": "recall",
+     "q": "Why include quotes?",
+     "a": "Real customer words make findings **memorable and credible**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Five parts of a text-insights presentation?",
+     "a": "**Headline, drivers, evidence (quotes), caveats, recommendations**."
+    },
+    {
+     "q": "Why include quotes?",
+     "a": "Real customer words make findings **memorable and credible**."
+    },
+    {
+     "q": "A key caveat for automated sentiment?",
+     "a": "Tools misread **sarcasm and mixed reviews**; state accuracy."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,251 @@
+=== nlp-01 | Text analytics and NLP | 6
+--- why: Most data is words
+Reviews, emails, survey comments, support chats, social posts: a huge share of business data is **unstructured text**. Nobody can read 50,000 reviews, but a few lines of Python can tell you that 30% are negative and that "delivery" is the top complaint.
+--- learn: Key terms
+- **Structured data**: fits neatly in rows and columns (prices, dates, IDs).
+- **Unstructured data**: free text, audio, images. No fixed format.
+- **Text analytics**: turning text into numbers and patterns you can analyse (counts, themes, sentiment).
+- **Natural language processing (NLP)**: the field of getting computers to process and understand human language. Text analytics uses NLP techniques.
+- **Corpus**: a collection of documents you analyse. Each review is one **document**.
+--- learn: Business uses
+- **Sentiment analysis**: are customers happy or unhappy, and about what?
+- **Topic and theme detection**: what are people talking about?
+- **Classification**: route support tickets, flag spam, tag complaints.
+- **Named entity recognition**: pull out products, places, people and amounts.
+- **Social listening**: track brand mentions and reactions to campaigns.
+- **Chatbots and summarisation**: increasingly powered by large language models (LLMs).
+--- quiz
+Which is unstructured data?
+* A table of order dates and amounts || That's structured.
+*+ Free-text customer complaint emails || Right.
+* A list of product IDs || That's structured.
+* Monthly sales totals || That's structured.
+--- flash
+Q: Structured vs unstructured data?
+A: **Structured** fits rows and columns. **Unstructured** is free text, audio, images.
+Q: What is NLP?
+A: Getting computers to **process and understand human language**.
+Q: What is a corpus?
+A: A **collection of documents** (texts) being analysed.
+Q: Name four business uses of text analytics.
+A: **Sentiment**, **topics/themes**, **classification** (e.g. ticket routing), **named entity recognition** (also social listening, chatbots).
+
+=== nlp-02 | Why language is hard for computers | 6
+--- why: Words don't mean one thing
+"This hoover really sucks" is praise. "Oh great, another delay" is a complaint. Humans use context, tone and shared knowledge; computers only see characters. Knowing where NLP fails stops you over-trusting its output.
+--- learn: The main challenges
+- **Ambiguity**: "bank" (river or money?), "light" (weight or brightness?).
+- **Negation**: "not bad" is positive; "not happy" is negative.
+- **Sarcasm and irony**: the words say the opposite of the meaning.
+- **Context and domain**: "unpredictable" is good for a film plot, bad for a car's brakes.
+- **Slang, abbreviations, typos and emojis**: "gr8", "tbh", 😡.
+- **Mixed sentiment**: "Lovely sofa, awful delivery."
+- **Language and dialect**: tools trained on US English can misread British phrasing.
+--- learn: What this means in practice
+- Read a **sample** of the actual text before and after analysis.
+- Check the tool on **known examples** (including sarcasm and negation).
+- Report results as **indicative**, and look at trends and themes rather than single scores.
+- For high-stakes uses, have **humans label** a sample to measure accuracy.
+--- quiz
+"The battery life is unpredictable." For a phone, this is most likely…
+* Positive || Unpredictable is bad for a battery.
+*+ Negative: context changes the meaning || Right. The same word can be praise for a thriller film.
+* Neutral || It's a complaint.
+* Impossible to judge || Context makes it clear to a human.
+--- flash
+Q: Name five things that make language hard for NLP.
+A: **Ambiguity**, **negation**, **sarcasm**, **context/domain**, **slang and emojis** (also mixed sentiment).
+Q: Why check NLP output on known examples?
+A: To see where the tool **fails** (e.g. sarcasm, negation) before trusting it.
+Q: Example of mixed sentiment?
+A: "Lovely sofa, **awful** delivery."
+
+=== nlp-03 | The NLP workflow and data sources | 7
+--- why: Plan before you scrape
+Good text analysis starts with the right text from the right people, collected legally, and a clear question. Otherwise you'll analyse noise.
+--- learn: The basic steps
+1. **Collect and assemble**: reviews, surveys, social media, support tickets, APIs.
+2. **Pre-process**: clean and standardise the text (next lesson).
+3. **Explore and visualise**: word frequencies, word clouds, phrases.
+4. **Model**: sentiment scoring, classification, topics, entities.
+5. **Evaluate and communicate**: check accuracy and turn findings into actions.
+--- learn: Where text comes from
+- **Customer reviews**: own website, Google, Trustpilot.
+- **Surveys**: open-ended questions alongside ratings.
+- **Social media**: posts and comments, usually via an **API**. Monitoring them is **social listening**.
+- **Internal**: support tickets, chat logs, call transcripts, emails.
+
+Ask: does this source represent the customers you care about? Social media over-represents certain ages and the very happy or very angry.
+--- warn: APIs, keys and privacy
+- The course used the **YouTube Data API** to pull comments, which needs an **API key**. Treat keys like passwords: never paste them into shared notebooks or upload them to GitHub; store them in an environment variable or a separate file listed in `.gitignore`.
+- Respect each platform's **terms of use** and rate limits.
+- Text often contains **personal data** (names, emails, phone numbers). Under UK GDPR, have a lawful basis, minimise what you keep, and remove identifiers before analysis where possible.
+--- quiz
+Where should you keep an API key for a notebook you'll push to GitHub?
+* At the top of the notebook || It would be published.
+*+ In an environment variable or a file excluded by .gitignore || Right.
+* In the README || That's public too.
+* In a code comment || Still visible.
+--- flash
+Q: Five steps of an NLP project?
+A: **Collect → pre-process → explore → model → evaluate and communicate**.
+Q: What is social listening?
+A: **Monitoring social media** for mentions of a brand, product or topic.
+Q: How do you keep an API key safe?
+A: **Environment variable** or a git-ignored file. Never commit it.
+Q: Privacy step before analysing text?
+A: **Remove personal identifiers** and keep only what's needed (data minimisation).
+
+=== nlp-04 | Pre-processing text | 9
+--- why: Make text comparable
+To a computer, "Delivery", "delivery," and "DELIVERY!!" are three different strings. Pre-processing standardises text so counts and models see them as the same word. It's usually most of the work.
+--- ex: The practice reviews
+```python
+import pandas as pd
+
+reviews = pd.DataFrame({'review': [
+    "Absolutely love this lamp! Delivery was fast and it looks amazing.",
+    "The sofa arrived damaged and customer service never replied. Terrible.",
+    "Good quality cushions, but delivery took three weeks.",
+    "Not bad at all, the rug is soft and the colour is great.",
+    "The table is OK. Does what it says.",
+    "Worst purchase ever!!! The chair broke after two days 😡",
+    "Great value for money, would definitely buy again 😊",
+    "Delivery was late and the box was soaked. Not happy.",
+    "Customer service were really helpful when I needed to return a mirror.",
+    "Oh great, another wobbly shelf. Just what I needed.",
+]})
+```
+Ten reviews for a homeware shop, used through this topic.
+--- learn: Tokenisation
+Splitting text into **tokens**, usually words (or sentences):
+```python
+import nltk
+from nltk.tokenize import word_tokenize
+nltk.download('punkt_tab')        # one-off download
+
+word_tokenize("Good quality cushions, but delivery took three weeks.")
+# ['Good', 'quality', 'cushions', ',', 'but', 'delivery', 'took', 'three', 'weeks', '.']
+```
+--- ex: Normalisation and stopwords
+```python
+import re
+from nltk.corpus import stopwords
+nltk.download('stopwords')
+stop = set(stopwords.words('english'))      # 198 common words
+
+def clean(text):
+    text = text.lower()                       # same case
+    text = re.sub(r'[^a-z\s]', '', text)      # keep letters and spaces only
+    return [w for w in word_tokenize(text) if w not in stop]
+
+reviews['tokens'] = reviews['review'].apply(clean)
+# "Good quality cushions, but delivery..." → ['good', 'quality', 'cushions', 'delivery', 'took', 'three', 'weeks']
+```
+**Stopwords** are very common words (the, and, is) that add little to word counts.
+--- warn: Stopwords include "not"
+NLTK's stopword list contains **not** and **no**. After cleaning:
+- "Not happy." → ['happy']
+- "Not bad at all" → ['bad']
+
+Fine for counting topics, but it **reverses** sentiment. Run sentiment tools like VADER on the **original** text, or remove negations from your stopword list: `stop -= {'not', 'no', 'nor'}`.
+--- learn: Stemming vs lemmatisation
+Both reduce words to a base form so "delivered" and "deliver" count together.
+- **Stemming** chops endings by rules. Fast but crude: studies → **studi**, damaged → **damag**.
+- **Lemmatisation** uses a dictionary to find the real base word (the **lemma**): studies → **study**, damaged → **damage** (as a verb).
+```python
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+PorterStemmer().stem('studies')                    # 'studi'
+WordNetLemmatizer().lemmatize('studies')           # 'study'
+WordNetLemmatizer().lemmatize('damaged', pos='v')  # 'damage'
+```
+Lemmatisation gives readable results; tell it the part of speech (`pos='v'` for verbs) for best accuracy.
+--- quiz
+What does tokenisation do?
+* Removes stopwords || That's a separate step.
+*+ Splits text into units such as words || Right.
+* Scores sentiment || That comes later.
+* Translates text || Not related.
+--- quiz
+After stopword removal, "Not happy" becomes ['happy']. What's the risk?
+*+ Sentiment analysis would read it as positive || Right. Negations carry meaning.
+* No risk || The meaning has flipped.
+* The text becomes too long || It's shorter.
+* Tokenisation fails || It worked; the meaning changed.
+--- flash
+Q: What is tokenisation?
+A: Splitting text into **tokens** (words or sentences).
+Q: What are stopwords?
+A: Very common words (**the, and, is**) usually removed before counting.
+Q: Why be careful removing stopwords?
+A: Lists include **"not" and "no"**, which can reverse sentiment.
+Q: Stemming vs lemmatisation?
+A: **Stemming** chops endings (studi). **Lemmatisation** finds the real base word (study).
+Q: Three normalisation steps?
+A: **Lowercase**, remove **punctuation/numbers**, remove **stopwords**.
+
+=== nlp-05 | Exploring text: frequencies and word clouds | 7
+--- why: What are people talking about?
+Before any modelling, count words. The most frequent words and phrases often reveal the biggest themes straight away: if "delivery" tops the list in complaints, you know where to look.
+--- ex: Word frequencies
+```python
+from collections import Counter
+
+all_words = [w for tokens in reviews['tokens'] for w in tokens]
+Counter(all_words).most_common(5)
+# [('delivery', 3), ('great', 3), ('customer', 2), ('service', 2), ('needed', 2)]
+```
+NLTK's `FreqDist(all_words).most_common(5)` gives the same result, and `FreqDist(...).plot(10)` draws a quick chart.
+--- ex: Phrases: n-grams
+Single words lose context: "customer" and "service" mean more together.
+```python
+from nltk.util import ngrams
+
+bigrams = [b for tokens in reviews['tokens'] for b in ngrams(tokens, 2)]
+Counter(bigrams).most_common(1)     # [(('customer', 'service'), 2)]
+```
+**Bigrams** are 2-word phrases, trigrams 3 words. They're great for spotting themes like "late delivery" or "customer service".
+--- ex: Word clouds
+```python
+from wordcloud import WordCloud
+import matplotlib.pyplot as plt
+
+wc = WordCloud(width=800, height=400, background_color='white')
+wc.generate(' '.join(all_words))
+plt.imshow(wc); plt.axis('off'); plt.show()
+```
+Bigger word = more frequent. They're eye-catching for presentations, but they're poor for comparing exact amounts and ignore context, so pair them with a **bar chart** of the top words.
+--- learn: Document-term matrix
+To model text, convert it to numbers: a **document-term matrix (DTM)** has one row per document, one column per word, and counts in the cells.
+```python
+from sklearn.feature_extraction.text import CountVectorizer
+
+cv = CountVectorizer(stop_words='english')
+dtm = cv.fit_transform(reviews['review'])   # 10 reviews × 50 words
+```
+This is the **bag of words** approach: word order is ignored, only counts matter. **TF-IDF** (`TfidfVectorizer`) is a refinement that down-weights words common to every document.
+--- quiz
+What's a bigram?
+* A very large word cloud || Not related.
+*+ A two-word phrase, like "customer service" || Right.
+* Two documents || It's about words.
+* A stemmed word || That's stemming.
+--- quiz
+Why pair a word cloud with a bar chart?
+*+ Word sizes are hard to compare precisely; bars show exact counts || Right.
+* Word clouds can't be shown in presentations || They can.
+* Bar charts show sentiment || Not by themselves.
+* Word clouds need stopwords || Irrelevant.
+--- flash
+Q: Count the most common words?
+A: `Counter(words).most_common(n)` or NLTK `FreqDist`
+Q: What is an n-gram?
+A: A sequence of **n words** (bigram = 2, trigram = 3).
+Q: Word cloud limitation?
+A: Hard to compare **exact amounts**; ignores context.
+Q: What is a document-term matrix?
+A: Rows = **documents**, columns = **words**, cells = **counts**.
+Q: What is "bag of words"?
+A: Representing text by word **counts**, ignoring order.
+Q: What does TF-IDF do?
+A: Down-weights words that appear in **most documents**.
