@@ -1,0 +1,907 @@
+{
+ "id": "apis",
+ "name": "APIs & Web Data",
+ "blurb": "Get data from web pages, APIs and databases with Python: Beautiful Soup, requests, JSON, API keys and SQL.",
+ "lessons": [
+  {
+   "id": "api-01",
+   "title": "Where data comes from",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Not everything arrives as a CSV",
+     "b": "So far the data has come in tidy files. In real jobs you'll pull it from **databases**, **APIs** (weather, finance, social media, internal systems) and sometimes **web pages**. Knowing how to fetch data yourself means you're not waiting for someone to send you an export."
+    },
+    {
+     "t": "learn",
+     "h": "The main sources",
+     "b": "- **Files**: CSV, Excel, JSON. Simple, but can go out of date.\n- **Databases**: SQL queries straight from Python (lesson 9).\n- **APIs**: a structured, official way to request data from another system over the web. The **preferred** route when one exists.\n- **Web scraping**: extracting data from a web page's HTML. Use it when there's **no API**, and only where it's allowed."
+    },
+    {
+     "t": "learn",
+     "h": "Structured, semi-structured, unstructured",
+     "b": "- **Structured**: fixed rows and columns (SQL tables, CSVs).\n- **Semi-structured**: labelled but flexible and often **nested**: **JSON**, XML, HTML. Most APIs return JSON.\n- **Unstructured**: free text, images, audio.\n\nA big part of API work is turning semi-structured JSON into a structured DataFrame."
+    },
+    {
+     "t": "quiz",
+     "q": "A weather service offers both an API and a web page with the same figures. Which should you use?",
+     "o": [
+      "The API: it's designed for programs, more stable and usually allowed",
+      "Scrape the web page",
+      "Copy the numbers by hand",
+      "Either, it makes no difference"
+     ],
+     "f": [
+      "Right.",
+      "Scraping is a fallback when no API exists.",
+      "Not repeatable.",
+      "The API is more reliable and permitted."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Four ways to get data?",
+     "a": "**Files**, **databases**, **APIs**, **web scraping**."
+    },
+    {
+     "t": "recall",
+     "q": "When should you scrape?",
+     "a": "Only when there's **no API** and the site **allows** it."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Four ways to get data?",
+     "a": "**Files**, **databases**, **APIs**, **web scraping**."
+    },
+    {
+     "q": "When should you scrape?",
+     "a": "Only when there's **no API** and the site **allows** it."
+    },
+    {
+     "q": "JSON is what kind of data?",
+     "a": "**Semi-structured** (labelled, often nested)."
+    },
+    {
+     "q": "What do most APIs return?",
+     "a": "**JSON**"
+    }
+   ]
+  },
+  {
+   "id": "api-02",
+   "title": "HTML basics for scraping",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Read the page like a scraper",
+     "b": "A web page is a structured document of **tags**. To pull out prices or names, you need to tell Python which tags to look in, and that means reading a little HTML."
+    },
+    {
+     "t": "ex",
+     "h": "A page's HTML",
+     "b": "```html\n<h1>Bestsellers</h1>\n<div class=\"book\" id=\"b1\">\n  <h2 class=\"title\">The Quiet Data</h2>\n  <span class=\"price\">£8.99</span>\n  <a href=\"/books/quiet-data\">Details</a>\n</div>\n```\n- **Tags**: `<h1>`, `<div>`, `<span>`, `<a>`. Most have an opening and a closing tag (`</div>`).\n- **Attributes** sit inside the opening tag: `class=\"book\"`, `id=\"b1\"`, `href=\"/books/...\"`.\n- Tags **nest** inside each other, forming a tree."
+    },
+    {
+     "t": "learn",
+     "h": "Common tags",
+     "b": "- `<h1>`–`<h6>`: headings\n- `<p>`: paragraph\n- `<a href=\"...\">`: link\n- `<div>`, `<span>`: containers, usually identified by **class** or **id**\n- `<table>`, `<tr>` (row), `<th>` (header cell), `<td>` (data cell)\n- `<ul>`/`<ol>` with `<li>`: lists\n- `<img src=\"...\">`: image\n\n**class** can be shared by many elements (every book is `class=\"book\"`); **id** should be unique to one."
+    },
+    {
+     "t": "ex",
+     "h": "Inspect the page",
+     "b": "In Chrome or Edge, right-click the item you want → **Inspect**. The developer tools highlight its HTML, so you can see which tag and class to target. Look for a **pattern**: every product sitting in the same kind of `div` with the same class."
+    },
+    {
+     "t": "quiz",
+     "q": "In `<span class=\"price\">£8.99</span>`, what is `class=\"price\"`?",
+     "o": [
+      "The tag",
+      "An attribute",
+      "The text",
+      "A link"
+     ],
+     "f": [
+      "The tag is span.",
+      "Right.",
+      "The text is £8.99.",
+      "Links use <a href>."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which HTML tag is a table data cell?",
+     "o": [
+      "`<tr>`",
+      "`<th>`",
+      "`<td>`",
+      "`<table>`"
+     ],
+     "f": [
+      "That's a row.",
+      "That's a header cell.",
+      "Right.",
+      "That's the whole table."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "Tag vs attribute?",
+     "a": "**Tag** = element type (`<div>`). **Attribute** = extra info inside it (`class=\"book\"`)."
+    },
+    {
+     "t": "recall",
+     "q": "class vs id?",
+     "a": "**class** can be shared; **id** should be **unique**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Tag vs attribute?",
+     "a": "**Tag** = element type (`<div>`). **Attribute** = extra info inside it (`class=\"book\"`)."
+    },
+    {
+     "q": "class vs id?",
+     "a": "**class** can be shared; **id** should be **unique**."
+    },
+    {
+     "q": "Table tags?",
+     "a": "`<table>`, `<tr>` (row), `<th>` (header), `<td>` (cell)"
+    },
+    {
+     "q": "Link tag and its URL attribute?",
+     "a": "`<a href=\"...\">`"
+    },
+    {
+     "q": "How do you find an element's HTML in the browser?",
+     "a": "Right-click → **Inspect**."
+    }
+   ]
+  },
+  {
+   "id": "api-03",
+   "title": "Scraping with Beautiful Soup",
+   "minutes": 9,
+   "cards": [
+    {
+     "t": "why",
+     "h": "From page to DataFrame",
+     "b": "Beautiful Soup turns a page's HTML into an object you can search: \"find every book, then its title and price\". Combined with requests and Pandas, a few lines turn a web page into a table."
+    },
+    {
+     "t": "learn",
+     "h": "The process",
+     "b": "1. **Get the URL** of the page.\n2. **Request** it and get the HTML back (requests).\n3. **Parse** the HTML (Beautiful Soup) and pull out the elements you need.\n4. **Store** the results in a DataFrame, then CSV or JSON."
+    },
+    {
+     "t": "ex",
+     "h": "Request and parse",
+     "b": "```python\nimport requests\nfrom bs4 import BeautifulSoup\n\nr = requests.get('https://example.com/bestsellers', timeout=10)\nr.status_code                          # 200 = OK\nsoup = BeautifulSoup(r.text, 'html.parser')\n\nsoup.title.text                        # \"Bennie's Books - Bestsellers\"\nsoup.find('h1').text                   # \"Bestsellers\" (the first match)\n```\n`find()` returns the **first** match; `find_all()` returns **all** matches as a list."
+    },
+    {
+     "t": "ex",
+     "h": "Loop through repeated items",
+     "b": "```python\nbooks = []\nfor b in soup.find_all('div', class_='book'):          # class_ has an underscore\n    books.append({\n        'title': b.find('h2', class_='title').text,\n        'price': b.find('span', class_='price').text,\n        'link':  b.find('a')['href']})                  # read an attribute\n\ndf = pd.DataFrame(books)\ndf['price'] = df['price'].str.replace('£', '').astype(float)\ndf['price'].sum()     # 36.49\n```\nUse `class_` with an underscore because `class` is a reserved word in Python. Read attributes like a dictionary: `tag['href']`."
+    },
+    {
+     "t": "warn",
+     "h": "Garbled characters: Â£",
+     "b": "If prices come out as **Â£8.99**, the page didn't declare its text encoding and requests guessed wrong (`r.encoding` shows 'ISO-8859-1'). Fix it before parsing:\n```python\nr.encoding = 'utf-8'           # or r.apparent_encoding\nsoup = BeautifulSoup(r.text, 'html.parser')\n```\nThen `.str.replace('£', '')` works. Without the fix, converting to float fails."
+    },
+    {
+     "t": "ex",
+     "h": "Shortcuts",
+     "b": "```python\nsoup.select('div.book')               # CSS selector: all divs with class book\nsoup.select_one('#b2 .price').text    # '£12.50': the price inside id b2\n\nimport io\ntables = pd.read_html(io.StringIO(r.text))   # every <table> as a DataFrame\ntables[0]                                    # Store, City, Staff\n```\n`pd.read_html()` is the quickest way to grab HTML tables. It needs `lxml` installed, and you wrap the HTML text in `io.StringIO`."
+    },
+    {
+     "t": "quiz",
+     "q": "`soup.find('div', class_='book')` returns…",
+     "o": [
+      "The first div with class \"book\"",
+      "All divs with class \"book\"",
+      "The page title",
+      "A DataFrame"
+     ],
+     "f": [
+      "Right. find_all returns all of them.",
+      "That's find_all.",
+      "That's soup.title.",
+      "It returns a tag object."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Prices print as \"Â£8.99\". What's wrong?",
+     "o": [
+      "The site uses a different currency",
+      "The text was decoded with the wrong encoding: set `r.encoding = 'utf-8'`",
+      "Beautiful Soup can't read £",
+      "You need find_all"
+     ],
+     "f": [
+      "It's an encoding problem.",
+      "Right.",
+      "It can, once decoded properly.",
+      "Not related."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Library to request a page?",
+     "a": "`requests` (`requests.get(url)`)"
+    },
+    {
+     "t": "recall",
+     "q": "Library to parse HTML?",
+     "a": "**Beautiful Soup** (`BeautifulSoup(html, 'html.parser')`)"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Library to request a page?",
+     "a": "`requests` (`requests.get(url)`)"
+    },
+    {
+     "q": "Library to parse HTML?",
+     "a": "**Beautiful Soup** (`BeautifulSoup(html, 'html.parser')`)"
+    },
+    {
+     "q": "find() vs find_all()?",
+     "a": "**find** = first match. **find_all** = all matches (a list)."
+    },
+    {
+     "q": "Why `class_` with an underscore?",
+     "a": "`class` is a **reserved word** in Python."
+    },
+    {
+     "q": "Get a link's URL from a tag?",
+     "a": "`tag['href']`"
+    },
+    {
+     "q": "Quickest way to scrape HTML tables?",
+     "a": "`pd.read_html()`"
+    }
+   ]
+  },
+  {
+   "id": "api-04",
+   "title": "Scraping responsibly",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Can doesn't mean may",
+     "b": "Just because you can scrape a site doesn't mean you're allowed to. Careless scraping can overload a website, get your company's IP address blocked, breach terms of service, or break data protection law."
+    },
+    {
+     "t": "learn",
+     "h": "Before you scrape",
+     "b": "- **Is there an API?** Use it instead.\n- **robots.txt**: check `website.com/robots.txt`. It lists which paths automated tools may or may not visit (`Disallow: /checkout/`).\n- **Terms of service**: many sites forbid scraping outright.\n- **Personal data**: names, emails and profiles are covered by UK GDPR even when public. You need a lawful basis, a clear purpose and data minimisation.\n- **Copyright**: content may be protected; take facts and numbers, not whole articles."
+    },
+    {
+     "t": "learn",
+     "h": "Be polite",
+     "b": "- Add a **pause** between requests: `time.sleep(2)`.\n- Identify yourself with a **User-Agent** header that includes a contact.\n- Scrape **only what you need**, ideally outside peak hours.\n- **Cache** pages you've already fetched rather than requesting them again.\n- Expect pages to **change**: scrapers break when the HTML is redesigned, so add checks."
+    },
+    {
+     "t": "quiz",
+     "q": "What does robots.txt tell you?",
+     "o": [
+      "The website's password",
+      "Which parts of the site automated tools may or may not access",
+      "How fast the site loads",
+      "The site's API key"
+     ],
+     "f": [
+      "It doesn't contain credentials.",
+      "Right.",
+      "Not related.",
+      "Not related."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which is good scraping practice?",
+     "o": [
+      "Sending hundreds of requests per second",
+      "Pausing between requests and only collecting what you need",
+      "Ignoring terms of service if the data is public",
+      "Collecting every personal detail just in case"
+     ],
+     "f": [
+      "That can overload the server.",
+      "Right.",
+      "Terms still apply.",
+      "That breaches data minimisation."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Where do you find a site's scraping rules?",
+     "a": "`/robots.txt` and the **terms of service**."
+    },
+    {
+     "t": "recall",
+     "q": "Does UK GDPR apply to public personal data?",
+     "a": "**Yes**. You still need a lawful basis and data minimisation."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Where do you find a site's scraping rules?",
+     "a": "`/robots.txt` and the **terms of service**."
+    },
+    {
+     "q": "Does UK GDPR apply to public personal data?",
+     "a": "**Yes**. You still need a lawful basis and data minimisation."
+    },
+    {
+     "q": "Pause between requests?",
+     "a": "`time.sleep(seconds)`"
+    },
+    {
+     "q": "Main risk of scraping long-term?",
+     "a": "Scrapers **break** when the page's HTML changes."
+    }
+   ]
+  },
+  {
+   "id": "api-05",
+   "title": "What an API is",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Systems talking to systems",
+     "b": "APIs are how apps share data: your banking app checks your balance through one, and a weather widget calls one. For analysts, APIs give clean, up-to-date data from external services and internal systems, without scraping."
+    },
+    {
+     "t": "learn",
+     "h": "API in plain English",
+     "b": "An **API (Application Programming Interface)** is a set of rules for how one program asks another for data or actions.\n\nRestaurant analogy: you (the **client**) don't go into the kitchen (the **server**'s database). You give your order to the waiter (the **API**), who brings back exactly what you asked for, in an agreed format."
+    },
+    {
+     "t": "learn",
+     "h": "HTTP and the request–response cycle",
+     "b": "Web APIs use **HTTP**, the same protocol as your browser. The client sends a **request**; the server sends a **response**.\n\nA request has:\n- an **endpoint (URL)**: `https://api.openweathermap.org/data/2.5/weather`\n- a **method** (verb)\n- **parameters**: `?q=London&units=metric`\n- **headers**: extra info such as authentication\n\nA response has a **status code**, **headers** and a **body** (usually JSON)."
+    },
+    {
+     "t": "learn",
+     "h": "Methods and status codes",
+     "b": "**Methods**: **GET** (read data, the one analysts use most), **POST** (send/create), **PUT/PATCH** (update), **DELETE** (remove).\n\n**Status codes**:\n- **200** OK\n- **201** Created\n- **400** Bad request (your request was wrong)\n- **401** Unauthorised (missing or invalid key)\n- **403** Forbidden (no permission)\n- **404** Not found\n- **429** Too many requests (rate limit hit)\n- **500** Server error (their problem)\n\nRule of thumb: **2xx** success, **4xx** your mistake, **5xx** their mistake."
+    },
+    {
+     "t": "quiz",
+     "q": "An API returns status code 401. What's most likely?",
+     "o": [
+      "Success",
+      "Your API key is missing or invalid",
+      "The server crashed",
+      "The page moved"
+     ],
+     "f": [
+      "That's 200.",
+      "Right. Unauthorised.",
+      "That's 5xx.",
+      "That's usually 404 or 301."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which HTTP method do you use to retrieve data?",
+     "o": [
+      "GET",
+      "POST",
+      "DELETE",
+      "PUT"
+     ],
+     "f": [
+      "Right.",
+      "That sends data.",
+      "That removes data.",
+      "That updates data."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "What is an API?",
+     "a": "A set of rules letting **one program request data or actions from another**."
+    },
+    {
+     "t": "recall",
+     "q": "Parts of an HTTP request?",
+     "a": "**Endpoint (URL)**, **method**, **parameters**, **headers**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is an API?",
+     "a": "A set of rules letting **one program request data or actions from another**."
+    },
+    {
+     "q": "Parts of an HTTP request?",
+     "a": "**Endpoint (URL)**, **method**, **parameters**, **headers**."
+    },
+    {
+     "q": "Four HTTP methods?",
+     "a": "**GET** (read), **POST** (create), **PUT/PATCH** (update), **DELETE**."
+    },
+    {
+     "q": "2xx vs 4xx vs 5xx?",
+     "a": "**2xx** success, **4xx** client error, **5xx** server error."
+    },
+    {
+     "q": "What does 429 mean?",
+     "a": "**Too many requests**: you hit the rate limit."
+    },
+    {
+     "q": "What is an endpoint?",
+     "a": "The **URL** for a specific resource in an API."
+    }
+   ]
+  },
+  {
+   "id": "api-06",
+   "title": "Making API requests in Python",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Data on demand",
+     "b": "With a few lines of Python you can fetch live weather, exchange rates or your company's CRM data whenever you need it, and rerun the same code tomorrow for fresh numbers."
+    },
+    {
+     "t": "ex",
+     "h": "A GET request with parameters",
+     "b": "```python\nimport requests\n\nurl = 'https://api.openweathermap.org/data/2.5/weather'\nparams = {'q': 'London', 'appid': API_KEY, 'units': 'metric'}   # API_KEY: see lesson 8\n\nr = requests.get(url, params=params, timeout=10)\nr.status_code      # 200\nr.url              # the full URL with ?q=London&appid=...&units=metric\nr.headers['Content-Type']   # 'application/json; charset=utf-8'\ndata = r.json()    # the JSON body as a Python dictionary\n```\nPassing a `params` dictionary is cleaner and safer than building the URL by hand: requests handles spaces and special characters. `timeout` stops your code hanging forever."
+    },
+    {
+     "t": "ex",
+     "h": "Read the response",
+     "b": "A shortened OpenWeather response:\n```json\n{\"weather\": [{\"main\": \"Clouds\", \"description\": \"broken clouds\"}],\n \"main\": {\"temp\": 8.4, \"feels_like\": 6.1, \"humidity\": 81},\n \"wind\": {\"speed\": 4.6},\n \"name\": \"London\"}\n```\n```python\ndata['main']['temp']                  # 8.4: dictionary inside dictionary\ndata['weather'][0]['description']     # 'broken clouds': a list, so [0] first\n```\nWork down the nesting one level at a time: `{}` means use a key, `[]` means use a position."
+    },
+    {
+     "t": "ex",
+     "h": "Check before you use it",
+     "b": "```python\nr = requests.get(url, params=params, timeout=10)\nif r.status_code == 200:\n    data = r.json()\nelse:\n    print('Request failed:', r.status_code, r.text)\n\nr.raise_for_status()    # or: raise an error automatically for 4xx/5xx\n```\nWith a wrong key the API returns **401** and an \"Invalid API key\" message. Without a check, your code fails later with a confusing KeyError."
+    },
+    {
+     "t": "ex",
+     "h": "Loop over several requests",
+     "b": "```python\nimport time\n\nrows = []\nfor city in ['London', 'Leeds', 'Manchester']:\n    d = requests.get(url, params={'q': city, 'appid': API_KEY, 'units': 'metric'},\n                     timeout=10).json()\n    rows.append({'city': d['name'], 'temp': d['main']['temp'],\n                 'humidity': d['main']['humidity'],\n                 'sky': d['weather'][0]['description']})\n    time.sleep(1)                 # respect rate limits\n\nweather = pd.DataFrame(rows)\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "`data['weather'][0]['description']`. Why the `[0]`?",
+     "o": [
+      "\"weather\" holds a list, so you pick its first item before using a key",
+      "It selects the first character",
+      "It's optional",
+      "It converts to a number"
+     ],
+     "f": [
+      "Right.",
+      "It selects a list item.",
+      "A list needs a position.",
+      "No."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Why pass `params=` instead of typing the full URL?",
+     "o": [
+      "It's required",
+      "requests builds and encodes the query string correctly",
+      "It makes the API faster",
+      "It hides the API key"
+     ],
+     "f": [
+      "Typing the URL works too.",
+      "Right.",
+      "Not faster, just safer and clearer.",
+      "The key is still in the URL."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Make a GET request with parameters?",
+     "a": "`requests.get(url, params={...}, timeout=10)`"
+    },
+    {
+     "t": "recall",
+     "q": "Turn a JSON response into Python?",
+     "a": "`r.json()`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Make a GET request with parameters?",
+     "a": "`requests.get(url, params={...}, timeout=10)`"
+    },
+    {
+     "q": "Turn a JSON response into Python?",
+     "a": "`r.json()`"
+    },
+    {
+     "q": "Raise an error for a bad status?",
+     "a": "`r.raise_for_status()`"
+    },
+    {
+     "q": "Why set a timeout?",
+     "a": "So the code doesn't **hang** if the server doesn't reply."
+    },
+    {
+     "q": "Navigating nested JSON?",
+     "a": "`{}` → use a **key**; `[]` → use a **position**."
+    }
+   ]
+  },
+  {
+   "id": "api-07",
+   "title": "JSON to DataFrame",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Flatten it for analysis",
+     "b": "JSON is nested; Pandas wants flat tables. Turning API output into tidy rows and columns, and saving it, is the step between \"I got data\" and \"I can analyse it\"."
+    },
+    {
+     "t": "learn",
+     "h": "JSON in a nutshell",
+     "b": "JSON (JavaScript Object Notation) maps neatly to Python:\n| JSON | Python |\n|---|---|\n| object {} | dict |\n| array [] | list |\n| \"text\" | str |\n| true / false | True / False |\n| null | None |"
+    },
+    {
+     "t": "ex",
+     "h": "Load, inspect and save JSON",
+     "b": "```python\nimport json\n\ntext = '{\"store\": \"Leeds\", \"open\": true, \"rating\": null, \"tags\": [\"books\", \"cafe\"]}'\nobj = json.loads(text)            # string → Python: {'store': 'Leeds', 'open': True, ...}\n\nprint(json.dumps(obj, indent=4))  # Python → nicely indented string\n\nwith open('store.json', 'w') as f:\n    json.dump(obj, f, indent=4)   # save to a file\nwith open('store.json') as f:\n    obj = json.load(f)            # read it back\n```\n`loads`/`dumps` work with **strings** (the s stands for string); `load`/`dump` work with **files**."
+    },
+    {
+     "t": "ex",
+     "h": "Flatten nested JSON",
+     "b": "```python\norders = [{'id': 1, 'customer': {'name': 'Ana', 'city': 'London'}, 'items': 2},\n          {'id': 2, 'customer': {'name': 'Ben', 'city': 'Leeds'},  'items': 5}]\n\npd.json_normalize(orders)\n#    id  items customer.name customer.city\n# 0   1      2           Ana        London\n# 1   2      5           Ben         Leeds\n```\n`json_normalize` turns nested keys into **dot-named columns**. For lists inside records, use `record_path=` or `df.explode()`."
+    },
+    {
+     "t": "ex",
+     "h": "Save the results",
+     "b": "```python\nweather.to_csv('weather.csv', index=False)\nweather.to_json('weather.json', orient='records', indent=4)\n```\nSave raw API responses too: if the API changes or goes down, you still have the original data, and you can rerun your cleaning without making more requests."
+    },
+    {
+     "t": "quiz",
+     "q": "What does JSON `null` become in Python?",
+     "o": [
+      "0",
+      "\"null\"",
+      "None",
+      "NaN"
+     ],
+     "f": [
+      "Not zero.",
+      "Not a string.",
+      "Right.",
+      "In Pandas it may show as NaN, but json.loads gives None."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "json.loads vs json.load?",
+     "o": [
+      "loads reads from a string; load reads from a file",
+      "They're identical",
+      "load is faster",
+      "loads saves the file"
+     ],
+     "f": [
+      "Right.",
+      "One takes text, one takes a file.",
+      "Not the difference.",
+      "Saving is dump."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "JSON object and array in Python?",
+     "a": "Object → **dict**. Array → **list**."
+    },
+    {
+     "t": "recall",
+     "q": "String to Python and back?",
+     "a": "`json.loads()` and `json.dumps()`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "JSON object and array in Python?",
+     "a": "Object → **dict**. Array → **list**."
+    },
+    {
+     "q": "String to Python and back?",
+     "a": "`json.loads()` and `json.dumps()`"
+    },
+    {
+     "q": "Pretty-print JSON?",
+     "a": "`json.dumps(obj, indent=4)`"
+    },
+    {
+     "q": "Flatten nested JSON into a DataFrame?",
+     "a": "`pd.json_normalize(data)`"
+    },
+    {
+     "q": "Save a DataFrame as JSON records?",
+     "a": "`df.to_json('file.json', orient='records')`"
+    }
+   ]
+  },
+  {
+   "id": "api-08",
+   "title": "Authentication, keys and rate limits",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Most APIs need you to identify yourself",
+     "b": "Almost every useful API needs a key or token. Handled carelessly, keys get leaked on GitHub and abused, possibly running up bills on your company's account. Handled properly, it takes one extra line."
+    },
+    {
+     "t": "learn",
+     "h": "Authentication vs authorisation",
+     "b": "- **Authentication**: proving **who you are** (password, API key, token).\n- **Authorisation**: what you're **allowed to do** once identified (read-only access, specific data).\n\nCommon methods:\n- **API key**: a long secret string, sent as a parameter (`appid=...`) or a header.\n- **OAuth 2.0 / bearer tokens**: you sign in and get a temporary token (used by Google, X and Microsoft): `headers={'Authorization': 'Bearer <token>'}`.\n- **Username and password**: mainly for databases and older APIs."
+    },
+    {
+     "t": "ex",
+     "h": "Keep keys out of your code",
+     "b": "```python\nimport os\n\nAPI_KEY = os.environ['OPENWEATHER_KEY']    # set in your system, not in the notebook\n```\nOr store keys in a `.env` file, load them with the `python-dotenv` package, and add `.env` to `.gitignore`. Never paste a key into a notebook you share or push to GitHub. If one leaks, **revoke it** and create a new one straight away."
+    },
+    {
+     "t": "learn",
+     "h": "Rate limits and costs",
+     "b": "APIs limit how many calls you can make (e.g. 60 per minute on a free plan). Exceed it and you get **429 Too Many Requests**, or your key may be suspended.\n- Add `time.sleep()` between calls.\n- **Cache** results instead of repeating calls.\n- Read the docs for limits, pricing and terms (some data can't be stored or shared).\n- Check the API's **documentation** first: it lists endpoints, parameters and example responses."
+    },
+    {
+     "t": "quiz",
+     "q": "Authentication vs authorisation?",
+     "o": [
+      "Authentication proves who you are; authorisation decides what you can access",
+      "They're the same",
+      "Authorisation comes first",
+      "Authentication sets rate limits"
+     ],
+     "f": [
+      "Right.",
+      "They're different steps.",
+      "You must be identified first.",
+      "Not its job."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "You accidentally pushed an API key to a public GitHub repo. First step?",
+     "o": [
+      "Delete the repo and hope",
+      "Revoke the key and generate a new one",
+      "Make the repo private later",
+      "Nothing, keys are public"
+     ],
+     "f": [
+      "Bots scan GitHub within minutes.",
+      "Right. Then remove it from the code and history.",
+      "Too late: it's been exposed.",
+      "Keys are secrets."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Authentication vs authorisation?",
+     "a": "**Authentication** = who you are. **Authorisation** = what you can access."
+    },
+    {
+     "t": "recall",
+     "q": "Where should API keys live?",
+     "a": "**Environment variables** or a git-ignored **.env** file."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Authentication vs authorisation?",
+     "a": "**Authentication** = who you are. **Authorisation** = what you can access."
+    },
+    {
+     "q": "Where should API keys live?",
+     "a": "**Environment variables** or a git-ignored **.env** file."
+    },
+    {
+     "q": "Header for a bearer token?",
+     "a": "`{'Authorization': 'Bearer <token>'}`"
+    },
+    {
+     "q": "What does status 429 mean, and the fix?",
+     "a": "**Too many requests**: slow down (`time.sleep`) and cache results."
+    },
+    {
+     "q": "First thing to read before using an API?",
+     "a": "Its **documentation**: endpoints, parameters, limits, terms."
+    }
+   ]
+  },
+  {
+   "id": "api-09",
+   "title": "Python and SQL together",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The best of both",
+     "b": "SQL is brilliant at filtering and aggregating data where it lives; Python is brilliant at analysis and charts. Running SQL from Python gives you both in one notebook, which is how most analysts work day to day."
+    },
+    {
+     "t": "ex",
+     "h": "Query a database into Pandas",
+     "b": "```python\nimport sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect('shop.db')    # SQLite: a database in one file\n\nquery = '''\nSELECT store, SUM(amount) AS revenue\nFROM orders\nGROUP BY store\nORDER BY revenue DESC\n'''\ndf = pd.read_sql(query, con)\n#     store  revenue\n# 0  London     40.5\n# 1   Leeds     40.0\n```"
+    },
+    {
+     "t": "ex",
+     "h": "PostgreSQL with SQLAlchemy",
+     "b": "The course connected to the **Chinook** music database in PostgreSQL:\n```python\nfrom sqlalchemy import create_engine\nimport os\n\nengine = create_engine(\n    f\"postgresql://postgres:{os.environ['PG_PASSWORD']}@localhost:5432/chinook\")\npd.read_sql('SELECT * FROM album LIMIT 5', engine)\n```\nThe connection string format is `dialect://user:password@host:port/database`. Keep the password out of the code."
+    },
+    {
+     "t": "warn",
+     "h": "Never paste user input into SQL",
+     "b": "```python\ncity = 'London'\npd.read_sql('SELECT * FROM orders WHERE store = ?', con, params=(city,))   # safe\n```\nBuilding SQL with f-strings (`f\"... WHERE store = '{city}'\"`) opens the door to **SQL injection** and breaks on names like O'Brien. Use **parameters** (`?` for SQLite, `%(name)s` or `:name` for others)."
+    },
+    {
+     "t": "learn",
+     "h": "Which tool when?",
+     "b": "- **Excel**: quick, small, shareable with non-technical colleagues.\n- **SQL**: retrieving, joining and aggregating large stored data.\n- **Python / R**: advanced analysis, automation, modelling, combining sources (APIs + databases + files).\n\nA good pattern: filter and aggregate **in SQL** (less data to move), then analyse **in Pandas**."
+    },
+    {
+     "t": "quiz",
+     "q": "Which function runs a SQL query and returns a DataFrame?",
+     "o": [
+      "pd.read_sql()",
+      "pd.read_csv()",
+      "requests.get()",
+      "json.loads()"
+     ],
+     "f": [
+      "Right.",
+      "That reads CSV files.",
+      "That makes HTTP requests.",
+      "That parses JSON."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Why use `params=` instead of an f-string in SQL?",
+     "o": [
+      "It's faster to type",
+      "It prevents SQL injection and handles quotes safely",
+      "f-strings don't work in Python",
+      "SQLite requires it"
+     ],
+     "f": [
+      "It's about safety.",
+      "Right.",
+      "They work, but they're unsafe here.",
+      "It's best practice everywhere."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Run SQL into a DataFrame?",
+     "a": "`pd.read_sql(query, connection)`"
+    },
+    {
+     "t": "recall",
+     "q": "Library for PostgreSQL connections?",
+     "a": "**SQLAlchemy** (`create_engine`)"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Run SQL into a DataFrame?",
+     "a": "`pd.read_sql(query, connection)`"
+    },
+    {
+     "q": "Library for PostgreSQL connections?",
+     "a": "**SQLAlchemy** (`create_engine`)"
+    },
+    {
+     "q": "Connection string format?",
+     "a": "`dialect://user:password@host:port/database`"
+    },
+    {
+     "q": "How do you avoid SQL injection?",
+     "a": "Use **parameterised queries**, never string-built SQL."
+    },
+    {
+     "q": "Where should heavy filtering and aggregation happen?",
+     "a": "In **SQL**, before pulling data into Python."
+    }
+   ]
+  },
+  {
+   "id": "api-10",
+   "title": "Social media data and combining sources",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The course assignment, and real work",
+     "b": "The module's assignment analysed NHS-related posts on X (Twitter). Social data is messy but valuable for brand and service monitoring. The skills (extracting hashtags, counting, combining with other data) apply to any text feed."
+    },
+    {
+     "t": "ex",
+     "h": "Hashtags and mentions with Pandas",
+     "b": "```python\nposts = pd.DataFrame({'text': [\n    \"Long A&E waits again #NHS #waitingtimes\",\n    \"Brilliant care from the nurses @NHSEngland #NHS\",\n    \"Booked my jab online, so easy #NHS #vaccine\",\n    \"#waitingtimes are getting worse\"]})\n\nposts['hashtags'] = posts['text'].str.findall(r'#\\w+')       # list per post\nposts['hashtags'].explode().str.lower().value_counts()\n# #nhs 3, #waitingtimes 2, #vaccine 1\nposts['text'].str.findall(r'@\\w+').explode().dropna()         # ['@NHSEngland']\n```\n`#\\w+` is a regular expression: a # followed by one or more letters, digits or underscores. `explode()` gives each hashtag its own row so you can count them."
+    },
+    {
+     "t": "learn",
+     "h": "Making it useful",
+     "b": "- **Lowercase** hashtags before counting (#NHS and #nhs are the same).\n- Track counts **over time** to spot spikes, then read the posts behind them.\n- Add **sentiment** (Text Analytics topic) by hashtag or theme.\n- Remember who **isn't** represented: social media users aren't the whole population.\n- Social platforms' API access and terms change often, and access can be costly, so check what's allowed before building anything that depends on it."
+    },
+    {
+     "t": "learn",
+     "h": "Combining sources",
+     "b": "A typical analysis joins several sources: sales from a **database**, weather from an **API**, targets from **Excel**:\n```python\nsales = pd.read_sql('SELECT date, store, revenue FROM daily_sales', con)\nweather = pd.read_csv('weather_by_day.csv', parse_dates=['date'])\ncombined = sales.merge(weather, on=['date', 'store'], how='left')\n```\nCheck keys match (same date format, same store names) before merging, and check the row count afterwards."
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How would you collect data from an external API for analysis?\"",
+     "b": "I'd start with the API's documentation to understand the endpoints, parameters, authentication, rate limits and terms of use. I'd store the key securely in an environment variable, make GET requests with requests and a timeout, check status codes, and parse the JSON. I'd flatten it into a DataFrame with json_normalize, save the raw responses, and add pauses or caching to stay within rate limits. Then I'd validate the data (row counts, missing values, date ranges) before combining it with internal data."
+    },
+    {
+     "t": "recall",
+     "q": "Extract hashtags from text in Pandas?",
+     "a": "`df['text'].str.findall(r'#\\w+')`"
+    },
+    {
+     "t": "recall",
+     "q": "Turn lists in a column into separate rows?",
+     "a": "`.explode()`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Extract hashtags from text in Pandas?",
+     "a": "`df['text'].str.findall(r'#\\w+')`"
+    },
+    {
+     "q": "Turn lists in a column into separate rows?",
+     "a": "`.explode()`"
+    },
+    {
+     "q": "Why lowercase hashtags before counting?",
+     "a": "**#NHS** and **#nhs** should count as the same tag."
+    },
+    {
+     "q": "Limitation of social media data?",
+     "a": "It's **not representative** of the whole population."
+    },
+    {
+     "q": "Check after merging sources?",
+     "a": "That **keys match** and the **row count** is as expected."
+    }
+   ]
+  }
+ ]
+}

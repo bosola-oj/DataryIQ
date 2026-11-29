@@ -1,0 +1,252 @@
+=== api-01 | Where data comes from | 6
+--- why: Not everything arrives as a CSV
+So far the data has come in tidy files. In real jobs you'll pull it from **databases**, **APIs** (weather, finance, social media, internal systems) and sometimes **web pages**. Knowing how to fetch data yourself means you're not waiting for someone to send you an export.
+--- learn: The main sources
+- **Files**: CSV, Excel, JSON. Simple, but can go out of date.
+- **Databases**: SQL queries straight from Python (lesson 9).
+- **APIs**: a structured, official way to request data from another system over the web. The **preferred** route when one exists.
+- **Web scraping**: extracting data from a web page's HTML. Use it when there's **no API**, and only where it's allowed.
+--- learn: Structured, semi-structured, unstructured
+- **Structured**: fixed rows and columns (SQL tables, CSVs).
+- **Semi-structured**: labelled but flexible and often **nested**: **JSON**, XML, HTML. Most APIs return JSON.
+- **Unstructured**: free text, images, audio.
+
+A big part of API work is turning semi-structured JSON into a structured DataFrame.
+--- quiz
+A weather service offers both an API and a web page with the same figures. Which should you use?
+*+ The API: it's designed for programs, more stable and usually allowed || Right.
+* Scrape the web page || Scraping is a fallback when no API exists.
+* Copy the numbers by hand || Not repeatable.
+* Either, it makes no difference || The API is more reliable and permitted.
+--- flash
+Q: Four ways to get data?
+A: **Files**, **databases**, **APIs**, **web scraping**.
+Q: When should you scrape?
+A: Only when there's **no API** and the site **allows** it.
+Q: JSON is what kind of data?
+A: **Semi-structured** (labelled, often nested).
+Q: What do most APIs return?
+A: **JSON**
+
+=== api-02 | HTML basics for scraping | 7
+--- why: Read the page like a scraper
+A web page is a structured document of **tags**. To pull out prices or names, you need to tell Python which tags to look in, and that means reading a little HTML.
+--- ex: A page's HTML
+```html
+<h1>Bestsellers</h1>
+<div class="book" id="b1">
+  <h2 class="title">The Quiet Data</h2>
+  <span class="price">£8.99</span>
+  <a href="/books/quiet-data">Details</a>
+</div>
+```
+- **Tags**: `<h1>`, `<div>`, `<span>`, `<a>`. Most have an opening and a closing tag (`</div>`).
+- **Attributes** sit inside the opening tag: `class="book"`, `id="b1"`, `href="/books/..."`.
+- Tags **nest** inside each other, forming a tree.
+--- learn: Common tags
+- `<h1>`–`<h6>`: headings
+- `<p>`: paragraph
+- `<a href="...">`: link
+- `<div>`, `<span>`: containers, usually identified by **class** or **id**
+- `<table>`, `<tr>` (row), `<th>` (header cell), `<td>` (data cell)
+- `<ul>`/`<ol>` with `<li>`: lists
+- `<img src="...">`: image
+
+**class** can be shared by many elements (every book is `class="book"`); **id** should be unique to one.
+--- ex: Inspect the page
+In Chrome or Edge, right-click the item you want → **Inspect**. The developer tools highlight its HTML, so you can see which tag and class to target. Look for a **pattern**: every product sitting in the same kind of `div` with the same class.
+--- quiz
+In `<span class="price">£8.99</span>`, what is `class="price"`?
+* The tag || The tag is span.
+*+ An attribute || Right.
+* The text || The text is £8.99.
+* A link || Links use <a href>.
+--- quiz
+Which HTML tag is a table data cell?
+* `<tr>` || That's a row.
+* `<th>` || That's a header cell.
+*+ `<td>` || Right.
+* `<table>` || That's the whole table.
+--- flash
+Q: Tag vs attribute?
+A: **Tag** = element type (`<div>`). **Attribute** = extra info inside it (`class="book"`).
+Q: class vs id?
+A: **class** can be shared; **id** should be **unique**.
+Q: Table tags?
+A: `<table>`, `<tr>` (row), `<th>` (header), `<td>` (cell)
+Q: Link tag and its URL attribute?
+A: `<a href="...">`
+Q: How do you find an element's HTML in the browser?
+A: Right-click → **Inspect**.
+
+=== api-03 | Scraping with Beautiful Soup | 9
+--- why: From page to DataFrame
+Beautiful Soup turns a page's HTML into an object you can search: "find every book, then its title and price". Combined with requests and Pandas, a few lines turn a web page into a table.
+--- learn: The process
+1. **Get the URL** of the page.
+2. **Request** it and get the HTML back (requests).
+3. **Parse** the HTML (Beautiful Soup) and pull out the elements you need.
+4. **Store** the results in a DataFrame, then CSV or JSON.
+--- ex: Request and parse
+```python
+import requests
+from bs4 import BeautifulSoup
+
+r = requests.get('https://example.com/bestsellers', timeout=10)
+r.status_code                          # 200 = OK
+soup = BeautifulSoup(r.text, 'html.parser')
+
+soup.title.text                        # "Bennie's Books - Bestsellers"
+soup.find('h1').text                   # "Bestsellers" (the first match)
+```
+`find()` returns the **first** match; `find_all()` returns **all** matches as a list.
+--- ex: Loop through repeated items
+```python
+books = []
+for b in soup.find_all('div', class_='book'):          # class_ has an underscore
+    books.append({
+        'title': b.find('h2', class_='title').text,
+        'price': b.find('span', class_='price').text,
+        'link':  b.find('a')['href']})                  # read an attribute
+
+df = pd.DataFrame(books)
+df['price'] = df['price'].str.replace('£', '').astype(float)
+df['price'].sum()     # 36.49
+```
+Use `class_` with an underscore because `class` is a reserved word in Python. Read attributes like a dictionary: `tag['href']`.
+--- warn: Garbled characters: Â£
+If prices come out as **Â£8.99**, the page didn't declare its text encoding and requests guessed wrong (`r.encoding` shows 'ISO-8859-1'). Fix it before parsing:
+```python
+r.encoding = 'utf-8'           # or r.apparent_encoding
+soup = BeautifulSoup(r.text, 'html.parser')
+```
+Then `.str.replace('£', '')` works. Without the fix, converting to float fails.
+--- ex: Shortcuts
+```python
+soup.select('div.book')               # CSS selector: all divs with class book
+soup.select_one('#b2 .price').text    # '£12.50': the price inside id b2
+
+import io
+tables = pd.read_html(io.StringIO(r.text))   # every <table> as a DataFrame
+tables[0]                                    # Store, City, Staff
+```
+`pd.read_html()` is the quickest way to grab HTML tables. It needs `lxml` installed, and you wrap the HTML text in `io.StringIO`.
+--- quiz
+`soup.find('div', class_='book')` returns…
+*+ The first div with class "book" || Right. find_all returns all of them.
+* All divs with class "book" || That's find_all.
+* The page title || That's soup.title.
+* A DataFrame || It returns a tag object.
+--- quiz
+Prices print as "Â£8.99". What's wrong?
+* The site uses a different currency || It's an encoding problem.
+*+ The text was decoded with the wrong encoding: set `r.encoding = 'utf-8'` || Right.
+* Beautiful Soup can't read £ || It can, once decoded properly.
+* You need find_all || Not related.
+--- flash
+Q: Library to request a page?
+A: `requests` (`requests.get(url)`)
+Q: Library to parse HTML?
+A: **Beautiful Soup** (`BeautifulSoup(html, 'html.parser')`)
+Q: find() vs find_all()?
+A: **find** = first match. **find_all** = all matches (a list).
+Q: Why `class_` with an underscore?
+A: `class` is a **reserved word** in Python.
+Q: Get a link's URL from a tag?
+A: `tag['href']`
+Q: Quickest way to scrape HTML tables?
+A: `pd.read_html()`
+
+=== api-04 | Scraping responsibly | 6
+--- why: Can doesn't mean may
+Just because you can scrape a site doesn't mean you're allowed to. Careless scraping can overload a website, get your company's IP address blocked, breach terms of service, or break data protection law.
+--- learn: Before you scrape
+- **Is there an API?** Use it instead.
+- **robots.txt**: check `website.com/robots.txt`. It lists which paths automated tools may or may not visit (`Disallow: /checkout/`).
+- **Terms of service**: many sites forbid scraping outright.
+- **Personal data**: names, emails and profiles are covered by UK GDPR even when public. You need a lawful basis, a clear purpose and data minimisation.
+- **Copyright**: content may be protected; take facts and numbers, not whole articles.
+--- learn: Be polite
+- Add a **pause** between requests: `time.sleep(2)`.
+- Identify yourself with a **User-Agent** header that includes a contact.
+- Scrape **only what you need**, ideally outside peak hours.
+- **Cache** pages you've already fetched rather than requesting them again.
+- Expect pages to **change**: scrapers break when the HTML is redesigned, so add checks.
+--- quiz
+What does robots.txt tell you?
+* The website's password || It doesn't contain credentials.
+*+ Which parts of the site automated tools may or may not access || Right.
+* How fast the site loads || Not related.
+* The site's API key || Not related.
+--- quiz
+Which is good scraping practice?
+* Sending hundreds of requests per second || That can overload the server.
+*+ Pausing between requests and only collecting what you need || Right.
+* Ignoring terms of service if the data is public || Terms still apply.
+* Collecting every personal detail just in case || That breaches data minimisation.
+--- flash
+Q: Where do you find a site's scraping rules?
+A: `/robots.txt` and the **terms of service**.
+Q: Does UK GDPR apply to public personal data?
+A: **Yes**. You still need a lawful basis and data minimisation.
+Q: Pause between requests?
+A: `time.sleep(seconds)`
+Q: Main risk of scraping long-term?
+A: Scrapers **break** when the page's HTML changes.
+
+=== api-05 | What an API is | 7
+--- why: Systems talking to systems
+APIs are how apps share data: your banking app checks your balance through one, and a weather widget calls one. For analysts, APIs give clean, up-to-date data from external services and internal systems, without scraping.
+--- learn: API in plain English
+An **API (Application Programming Interface)** is a set of rules for how one program asks another for data or actions.
+
+Restaurant analogy: you (the **client**) don't go into the kitchen (the **server**'s database). You give your order to the waiter (the **API**), who brings back exactly what you asked for, in an agreed format.
+--- learn: HTTP and the request–response cycle
+Web APIs use **HTTP**, the same protocol as your browser. The client sends a **request**; the server sends a **response**.
+
+A request has:
+- an **endpoint (URL)**: `https://api.openweathermap.org/data/2.5/weather`
+- a **method** (verb)
+- **parameters**: `?q=London&units=metric`
+- **headers**: extra info such as authentication
+
+A response has a **status code**, **headers** and a **body** (usually JSON).
+--- learn: Methods and status codes
+**Methods**: **GET** (read data, the one analysts use most), **POST** (send/create), **PUT/PATCH** (update), **DELETE** (remove).
+
+**Status codes**:
+- **200** OK
+- **201** Created
+- **400** Bad request (your request was wrong)
+- **401** Unauthorised (missing or invalid key)
+- **403** Forbidden (no permission)
+- **404** Not found
+- **429** Too many requests (rate limit hit)
+- **500** Server error (their problem)
+
+Rule of thumb: **2xx** success, **4xx** your mistake, **5xx** their mistake.
+--- quiz
+An API returns status code 401. What's most likely?
+* Success || That's 200.
+*+ Your API key is missing or invalid || Right. Unauthorised.
+* The server crashed || That's 5xx.
+* The page moved || That's usually 404 or 301.
+--- quiz
+Which HTTP method do you use to retrieve data?
+*+ GET || Right.
+* POST || That sends data.
+* DELETE || That removes data.
+* PUT || That updates data.
+--- flash
+Q: What is an API?
+A: A set of rules letting **one program request data or actions from another**.
+Q: Parts of an HTTP request?
+A: **Endpoint (URL)**, **method**, **parameters**, **headers**.
+Q: Four HTTP methods?
+A: **GET** (read), **POST** (create), **PUT/PATCH** (update), **DELETE**.
+Q: 2xx vs 4xx vs 5xx?
+A: **2xx** success, **4xx** client error, **5xx** server error.
+Q: What does 429 mean?
+A: **Too many requests**: you hit the rate limit.
+Q: What is an endpoint?
+A: The **URL** for a specific resource in an API.

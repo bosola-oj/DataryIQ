@@ -1,0 +1,309 @@
+=== api-06 | Making API requests in Python | 8
+--- why: Data on demand
+With a few lines of Python you can fetch live weather, exchange rates or your company's CRM data whenever you need it, and rerun the same code tomorrow for fresh numbers.
+--- ex: A GET request with parameters
+```python
+import requests
+
+url = 'https://api.openweathermap.org/data/2.5/weather'
+params = {'q': 'London', 'appid': API_KEY, 'units': 'metric'}   # API_KEY: see lesson 8
+
+r = requests.get(url, params=params, timeout=10)
+r.status_code      # 200
+r.url              # the full URL with ?q=London&appid=...&units=metric
+r.headers['Content-Type']   # 'application/json; charset=utf-8'
+data = r.json()    # the JSON body as a Python dictionary
+```
+Passing a `params` dictionary is cleaner and safer than building the URL by hand: requests handles spaces and special characters. `timeout` stops your code hanging forever.
+--- ex: Read the response
+A shortened OpenWeather response:
+```json
+{"weather": [{"main": "Clouds", "description": "broken clouds"}],
+ "main": {"temp": 8.4, "feels_like": 6.1, "humidity": 81},
+ "wind": {"speed": 4.6},
+ "name": "London"}
+```
+```python
+data['main']['temp']                  # 8.4: dictionary inside dictionary
+data['weather'][0]['description']     # 'broken clouds': a list, so [0] first
+```
+Work down the nesting one level at a time: `{}` means use a key, `[]` means use a position.
+--- ex: Check before you use it
+```python
+r = requests.get(url, params=params, timeout=10)
+if r.status_code == 200:
+    data = r.json()
+else:
+    print('Request failed:', r.status_code, r.text)
+
+r.raise_for_status()    # or: raise an error automatically for 4xx/5xx
+```
+With a wrong key the API returns **401** and an "Invalid API key" message. Without a check, your code fails later with a confusing KeyError.
+--- ex: Loop over several requests
+```python
+import time
+
+rows = []
+for city in ['London', 'Leeds', 'Manchester']:
+    d = requests.get(url, params={'q': city, 'appid': API_KEY, 'units': 'metric'},
+                     timeout=10).json()
+    rows.append({'city': d['name'], 'temp': d['main']['temp'],
+                 'humidity': d['main']['humidity'],
+                 'sky': d['weather'][0]['description']})
+    time.sleep(1)                 # respect rate limits
+
+weather = pd.DataFrame(rows)
+```
+--- quiz
+`data['weather'][0]['description']`. Why the `[0]`?
+*+ "weather" holds a list, so you pick its first item before using a key || Right.
+* It selects the first character || It selects a list item.
+* It's optional || A list needs a position.
+* It converts to a number || No.
+--- quiz
+Why pass `params=` instead of typing the full URL?
+* It's required || Typing the URL works too.
+*+ requests builds and encodes the query string correctly || Right.
+* It makes the API faster || Not faster, just safer and clearer.
+* It hides the API key || The key is still in the URL.
+--- flash
+Q: Make a GET request with parameters?
+A: `requests.get(url, params={...}, timeout=10)`
+Q: Turn a JSON response into Python?
+A: `r.json()`
+Q: Raise an error for a bad status?
+A: `r.raise_for_status()`
+Q: Why set a timeout?
+A: So the code doesn't **hang** if the server doesn't reply.
+Q: Navigating nested JSON?
+A: `{}` → use a **key**; `[]` → use a **position**.
+
+=== api-07 | JSON to DataFrame | 8
+--- why: Flatten it for analysis
+JSON is nested; Pandas wants flat tables. Turning API output into tidy rows and columns, and saving it, is the step between "I got data" and "I can analyse it".
+--- learn: JSON in a nutshell
+JSON (JavaScript Object Notation) maps neatly to Python:
+| JSON | Python |
+|---|---|
+| object {} | dict |
+| array [] | list |
+| "text" | str |
+| true / false | True / False |
+| null | None |
+--- ex: Load, inspect and save JSON
+```python
+import json
+
+text = '{"store": "Leeds", "open": true, "rating": null, "tags": ["books", "cafe"]}'
+obj = json.loads(text)            # string → Python: {'store': 'Leeds', 'open': True, ...}
+
+print(json.dumps(obj, indent=4))  # Python → nicely indented string
+
+with open('store.json', 'w') as f:
+    json.dump(obj, f, indent=4)   # save to a file
+with open('store.json') as f:
+    obj = json.load(f)            # read it back
+```
+`loads`/`dumps` work with **strings** (the s stands for string); `load`/`dump` work with **files**.
+--- ex: Flatten nested JSON
+```python
+orders = [{'id': 1, 'customer': {'name': 'Ana', 'city': 'London'}, 'items': 2},
+          {'id': 2, 'customer': {'name': 'Ben', 'city': 'Leeds'},  'items': 5}]
+
+pd.json_normalize(orders)
+#    id  items customer.name customer.city
+# 0   1      2           Ana        London
+# 1   2      5           Ben         Leeds
+```
+`json_normalize` turns nested keys into **dot-named columns**. For lists inside records, use `record_path=` or `df.explode()`.
+--- ex: Save the results
+```python
+weather.to_csv('weather.csv', index=False)
+weather.to_json('weather.json', orient='records', indent=4)
+```
+Save raw API responses too: if the API changes or goes down, you still have the original data, and you can rerun your cleaning without making more requests.
+--- quiz
+What does JSON `null` become in Python?
+* 0 || Not zero.
+* "null" || Not a string.
+*+ None || Right.
+* NaN || In Pandas it may show as NaN, but json.loads gives None.
+--- quiz
+json.loads vs json.load?
+*+ loads reads from a string; load reads from a file || Right.
+* They're identical || One takes text, one takes a file.
+* load is faster || Not the difference.
+* loads saves the file || Saving is dump.
+--- flash
+Q: JSON object and array in Python?
+A: Object → **dict**. Array → **list**.
+Q: String to Python and back?
+A: `json.loads()` and `json.dumps()`
+Q: Pretty-print JSON?
+A: `json.dumps(obj, indent=4)`
+Q: Flatten nested JSON into a DataFrame?
+A: `pd.json_normalize(data)`
+Q: Save a DataFrame as JSON records?
+A: `df.to_json('file.json', orient='records')`
+
+=== api-08 | Authentication, keys and rate limits | 7
+--- why: Most APIs need you to identify yourself
+Almost every useful API needs a key or token. Handled carelessly, keys get leaked on GitHub and abused, possibly running up bills on your company's account. Handled properly, it takes one extra line.
+--- learn: Authentication vs authorisation
+- **Authentication**: proving **who you are** (password, API key, token).
+- **Authorisation**: what you're **allowed to do** once identified (read-only access, specific data).
+
+Common methods:
+- **API key**: a long secret string, sent as a parameter (`appid=...`) or a header.
+- **OAuth 2.0 / bearer tokens**: you sign in and get a temporary token (used by Google, X and Microsoft): `headers={'Authorization': 'Bearer <token>'}`.
+- **Username and password**: mainly for databases and older APIs.
+--- ex: Keep keys out of your code
+```python
+import os
+
+API_KEY = os.environ['OPENWEATHER_KEY']    # set in your system, not in the notebook
+```
+Or store keys in a `.env` file, load them with the `python-dotenv` package, and add `.env` to `.gitignore`. Never paste a key into a notebook you share or push to GitHub. If one leaks, **revoke it** and create a new one straight away.
+--- learn: Rate limits and costs
+APIs limit how many calls you can make (e.g. 60 per minute on a free plan). Exceed it and you get **429 Too Many Requests**, or your key may be suspended.
+- Add `time.sleep()` between calls.
+- **Cache** results instead of repeating calls.
+- Read the docs for limits, pricing and terms (some data can't be stored or shared).
+- Check the API's **documentation** first: it lists endpoints, parameters and example responses.
+--- quiz
+Authentication vs authorisation?
+*+ Authentication proves who you are; authorisation decides what you can access || Right.
+* They're the same || They're different steps.
+* Authorisation comes first || You must be identified first.
+* Authentication sets rate limits || Not its job.
+--- quiz
+You accidentally pushed an API key to a public GitHub repo. First step?
+* Delete the repo and hope || Bots scan GitHub within minutes.
+*+ Revoke the key and generate a new one || Right. Then remove it from the code and history.
+* Make the repo private later || Too late: it's been exposed.
+* Nothing, keys are public || Keys are secrets.
+--- flash
+Q: Authentication vs authorisation?
+A: **Authentication** = who you are. **Authorisation** = what you can access.
+Q: Where should API keys live?
+A: **Environment variables** or a git-ignored **.env** file.
+Q: Header for a bearer token?
+A: `{'Authorization': 'Bearer <token>'}`
+Q: What does status 429 mean, and the fix?
+A: **Too many requests**: slow down (`time.sleep`) and cache results.
+Q: First thing to read before using an API?
+A: Its **documentation**: endpoints, parameters, limits, terms.
+
+=== api-09 | Python and SQL together | 8
+--- why: The best of both
+SQL is brilliant at filtering and aggregating data where it lives; Python is brilliant at analysis and charts. Running SQL from Python gives you both in one notebook, which is how most analysts work day to day.
+--- ex: Query a database into Pandas
+```python
+import sqlite3
+import pandas as pd
+
+con = sqlite3.connect('shop.db')    # SQLite: a database in one file
+
+query = '''
+SELECT store, SUM(amount) AS revenue
+FROM orders
+GROUP BY store
+ORDER BY revenue DESC
+'''
+df = pd.read_sql(query, con)
+#     store  revenue
+# 0  London     40.5
+# 1   Leeds     40.0
+```
+--- ex: PostgreSQL with SQLAlchemy
+The course connected to the **Chinook** music database in PostgreSQL:
+```python
+from sqlalchemy import create_engine
+import os
+
+engine = create_engine(
+    f"postgresql://postgres:{os.environ['PG_PASSWORD']}@localhost:5432/chinook")
+pd.read_sql('SELECT * FROM album LIMIT 5', engine)
+```
+The connection string format is `dialect://user:password@host:port/database`. Keep the password out of the code.
+--- warn: Never paste user input into SQL
+```python
+city = 'London'
+pd.read_sql('SELECT * FROM orders WHERE store = ?', con, params=(city,))   # safe
+```
+Building SQL with f-strings (`f"... WHERE store = '{city}'"`) opens the door to **SQL injection** and breaks on names like O'Brien. Use **parameters** (`?` for SQLite, `%(name)s` or `:name` for others).
+--- learn: Which tool when?
+- **Excel**: quick, small, shareable with non-technical colleagues.
+- **SQL**: retrieving, joining and aggregating large stored data.
+- **Python / R**: advanced analysis, automation, modelling, combining sources (APIs + databases + files).
+
+A good pattern: filter and aggregate **in SQL** (less data to move), then analyse **in Pandas**.
+--- quiz
+Which function runs a SQL query and returns a DataFrame?
+*+ pd.read_sql() || Right.
+* pd.read_csv() || That reads CSV files.
+* requests.get() || That makes HTTP requests.
+* json.loads() || That parses JSON.
+--- quiz
+Why use `params=` instead of an f-string in SQL?
+* It's faster to type || It's about safety.
+*+ It prevents SQL injection and handles quotes safely || Right.
+* f-strings don't work in Python || They work, but they're unsafe here.
+* SQLite requires it || It's best practice everywhere.
+--- flash
+Q: Run SQL into a DataFrame?
+A: `pd.read_sql(query, connection)`
+Q: Library for PostgreSQL connections?
+A: **SQLAlchemy** (`create_engine`)
+Q: Connection string format?
+A: `dialect://user:password@host:port/database`
+Q: How do you avoid SQL injection?
+A: Use **parameterised queries**, never string-built SQL.
+Q: Where should heavy filtering and aggregation happen?
+A: In **SQL**, before pulling data into Python.
+
+=== api-10 | Social media data and combining sources | 7
+--- why: The course assignment, and real work
+The module's assignment analysed NHS-related posts on X (Twitter). Social data is messy but valuable for brand and service monitoring. The skills (extracting hashtags, counting, combining with other data) apply to any text feed.
+--- ex: Hashtags and mentions with Pandas
+```python
+posts = pd.DataFrame({'text': [
+    "Long A&E waits again #NHS #waitingtimes",
+    "Brilliant care from the nurses @NHSEngland #NHS",
+    "Booked my jab online, so easy #NHS #vaccine",
+    "#waitingtimes are getting worse"]})
+
+posts['hashtags'] = posts['text'].str.findall(r'#\w+')       # list per post
+posts['hashtags'].explode().str.lower().value_counts()
+# #nhs 3, #waitingtimes 2, #vaccine 1
+posts['text'].str.findall(r'@\w+').explode().dropna()         # ['@NHSEngland']
+```
+`#\w+` is a regular expression: a # followed by one or more letters, digits or underscores. `explode()` gives each hashtag its own row so you can count them.
+--- learn: Making it useful
+- **Lowercase** hashtags before counting (#NHS and #nhs are the same).
+- Track counts **over time** to spot spikes, then read the posts behind them.
+- Add **sentiment** (Text Analytics topic) by hashtag or theme.
+- Remember who **isn't** represented: social media users aren't the whole population.
+- Social platforms' API access and terms change often, and access can be costly, so check what's allowed before building anything that depends on it.
+--- learn: Combining sources
+A typical analysis joins several sources: sales from a **database**, weather from an **API**, targets from **Excel**:
+```python
+sales = pd.read_sql('SELECT date, store, revenue FROM daily_sales', con)
+weather = pd.read_csv('weather_by_day.csv', parse_dates=['date'])
+combined = sales.merge(weather, on=['date', 'store'], how='left')
+```
+Check keys match (same date format, same store names) before merging, and check the row count afterwards.
+--- real: Interview question
+Q: "How would you collect data from an external API for analysis?"
+I'd start with the API's documentation to understand the endpoints, parameters, authentication, rate limits and terms of use. I'd store the key securely in an environment variable, make GET requests with requests and a timeout, check status codes, and parse the JSON. I'd flatten it into a DataFrame with json_normalize, save the raw responses, and add pauses or caching to stay within rate limits. Then I'd validate the data (row counts, missing values, date ranges) before combining it with internal data.
+--- flash
+Q: Extract hashtags from text in Pandas?
+A: `df['text'].str.findall(r'#\w+')`
+Q: Turn lists in a column into separate rows?
+A: `.explode()`
+Q: Why lowercase hashtags before counting?
+A: **#NHS** and **#nhs** should count as the same tag.
+Q: Limitation of social media data?
+A: It's **not representative** of the whole population.
+Q: Check after merging sources?
+A: That **keys match** and the **row count** is as expected.

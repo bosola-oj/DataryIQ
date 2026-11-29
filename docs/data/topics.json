@@ -87,7 +87,8 @@
   "id": "apis",
   "name": "APIs & Web Data",
   "icon": "cloud",
-  "blurb": "Getting data from APIs, JSON and the web."
+  "blurb": "Get data from web pages, APIs and databases with Python: Beautiful Soup, requests, JSON, API keys and SQL.",
+  "file": "data/apis.json"
  },
  {
   "id": "foundations",

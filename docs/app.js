@@ -116,7 +116,7 @@ function md(src) {
   while (i < lines.length) {
     const l = lines[i];
     if (l.startsWith('```')) {
-      const lang = { sql: 'SQL', python: 'Python', r: 'R', excel: 'Excel', tableau: 'Tableau' }[l.slice(3).trim().toLowerCase()] || 'Code';
+      const lang = { sql: 'SQL', python: 'Python', r: 'R', excel: 'Excel', tableau: 'Tableau', html: 'HTML', json: 'JSON' }[l.slice(3).trim().toLowerCase()] || 'Code';
       const buf = []; i++;
       while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
       i++; html += `<div class="codebox" data-raw="${encodeURIComponent(buf.join('\n'))}"><div class="codebar"><span>${lang}</span><button class="copy" type="button">Copy</button></div><pre><code>${buf.map(codeLine).join('')}</code></pre></div>`; continue;
