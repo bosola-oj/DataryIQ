@@ -1,0 +1,937 @@
+{
+ "id": "clustering",
+ "name": "Clustering & Segmentation",
+ "blurb": "Group similar customers with k-means, hierarchical clustering and RFM, choose k, and turn segments into actions. Plus SVMs.",
+ "lessons": [
+  {
+   "id": "clu-01",
+   "title": "Clustering and customer segmentation",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Not every customer is the same",
+     "b": "Sending every customer the same offer wastes money. Students, families and high earners buy differently. **Clustering** finds natural groups of similar customers in your data, so marketing, product and service teams can treat each group in the way that suits it. That's **segmentation**, and it's one of the most common analyst projects."
+    },
+    {
+     "t": "learn",
+     "h": "Unsupervised learning",
+     "b": "Classification learns from a **known answer** (churned: yes/no). Clustering has **no answer column**: the algorithm groups rows that are similar to each other, and **you** decide what the groups mean.\n\nThat makes clustering partly **subjective**: you choose the features, the number of clusters and how to interpret them, and you need to justify those choices."
+    },
+    {
+     "t": "learn",
+     "h": "Where it's used",
+     "b": "- **Customer segmentation**: target marketing, pricing, loyalty schemes\n- **Product grouping**: items bought by similar customers\n- **Store or region grouping**: similar locations for planning and benchmarking\n- **Anomaly detection**: points that fit no cluster may be fraud or errors\n- **Recommendation systems**: suggest what similar customers liked"
+    },
+    {
+     "t": "learn",
+     "h": "Types of clustering",
+     "b": "- **Centroid-based** (k-means): each cluster has a centre, and points join the nearest one. Fast and the most popular.\n- **Connectivity-based** (hierarchical): builds a tree of clusters by repeatedly merging the closest groups.\n- **Density-based** (DBSCAN): clusters are dense areas of points, and isolated points are labelled outliers.\n- **Distribution-based** (Gaussian mixture models): assumes each cluster follows a statistical distribution.\n\nThere are over 100 clustering algorithms. This topic focuses on k-means, with hierarchical clustering and DBSCAN as alternatives."
+    },
+    {
+     "t": "quiz",
+     "q": "Why is clustering called unsupervised learning?",
+     "o": [
+      "It needs no data",
+      "There's no target column: the algorithm finds groups itself",
+      "Nobody checks the results",
+      "It only works on text"
+     ],
+     "f": [
+      "It needs data.",
+      "Right.",
+      "Analysts must interpret and check them.",
+      "It works on any numeric features."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which clustering type labels isolated points as outliers?",
+     "o": [
+      "Centroid-based (k-means)",
+      "Connectivity-based",
+      "Density-based (DBSCAN)",
+      "None of them"
+     ],
+     "f": [
+      "k-means assigns every point to a cluster.",
+      "Hierarchical clustering includes every point too.",
+      "Right.",
+      "DBSCAN does."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "What is clustering?",
+     "a": "Grouping similar rows together **without a target column** (unsupervised learning)."
+    },
+    {
+     "t": "recall",
+     "q": "What is customer segmentation?",
+     "a": "Splitting customers into groups with **similar characteristics or behaviour** so each can be treated differently."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is clustering?",
+     "a": "Grouping similar rows together **without a target column** (unsupervised learning)."
+    },
+    {
+     "q": "What is customer segmentation?",
+     "a": "Splitting customers into groups with **similar characteristics or behaviour** so each can be treated differently."
+    },
+    {
+     "q": "Four types of clustering?",
+     "a": "**Centroid** (k-means), **connectivity** (hierarchical), **density** (DBSCAN), **distribution** (Gaussian mixtures)."
+    },
+    {
+     "q": "Why is clustering partly subjective?",
+     "a": "The analyst chooses the **features**, the **number of clusters** and the **interpretation**."
+    }
+   ]
+  },
+  {
+   "id": "clu-02",
+   "title": "Distance and scaling",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Similar means close",
+     "b": "Clustering decides who belongs together by measuring **distance** between customers. If the features are on different scales, one of them can secretly decide everything. Scaling is the step beginners most often skip."
+    },
+    {
+     "t": "learn",
+     "h": "Euclidean distance",
+     "b": "The straight-line distance between two points. For two features:\n\n**distance = √((x₁ − x₂)² + (y₁ − y₂)²)**\n\nCustomer A: income £30k, spending score 80. Customer B: income £34k, spending score 77.\nDistance = √(4² + 3²) = √25 = **5**.\n\nWith more features, you add more squared differences under the square root."
+    },
+    {
+     "t": "warn",
+     "h": "Unscaled features dominate",
+     "b": "Store income in **pounds** (30,000) and spending score as **1–100**, and a £1,000 income gap counts as much as a 1,000-point spending gap, which is impossible on a 1–100 scale. The clusters end up based on income alone.\n\nOn our practice data, k-means on unscaled pounds produced five income bands, each containing spending scores from almost **1 to 100**. The spending pattern was ignored completely."
+    },
+    {
+     "t": "ex",
+     "h": "Standardise first",
+     "b": "```python\nfrom sklearn.preprocessing import StandardScaler\n\nscaler = StandardScaler()\nX = scaler.fit_transform(cust[['income', 'spend_score']])   # mean 0, std 1 per column\n```\n**Standardising** turns each value into \"how many standard deviations from the mean\", so every feature has equal weight. An alternative is `MinMaxScaler`, which squeezes each feature into 0–1."
+    },
+    {
+     "t": "learn",
+     "h": "Choosing features",
+     "b": "- Use features that match the **business question** (behaviour for marketing, location for logistics).\n- Remove **IDs** and columns that are near-duplicates of each other.\n- k-means needs **numeric** features. Categories need encoding, or a different algorithm such as k-prototypes.\n- Handle **outliers** first, because they pull centroids towards them."
+    },
+    {
+     "t": "quiz",
+     "q": "Two customers: (income 40, score 50) and (income 43, score 54). Euclidean distance?",
+     "o": [
+      "7",
+      "5",
+      "25",
+      "3.5"
+     ],
+     "f": [
+      "That adds the differences instead of using squares.",
+      "Right. √(3² + 4²) = √25.",
+      "That's the squared distance.",
+      "Check the formula."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why standardise before k-means?",
+     "o": [
+      "So features on large scales don't dominate the distance calculation",
+      "k-means can't read decimals",
+      "It removes outliers",
+      "It sets the number of clusters"
+     ],
+     "f": [
+      "Right.",
+      "It can.",
+      "Scaling doesn't remove outliers.",
+      "It doesn't."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Euclidean distance (2 features)?",
+     "a": "**√((x₁ − x₂)² + (y₁ − y₂)²)**"
+    },
+    {
+     "t": "recall",
+     "q": "Why scale features before clustering?",
+     "a": "So large-scale features don't **dominate the distance**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Euclidean distance (2 features)?",
+     "a": "**√((x₁ − x₂)² + (y₁ − y₂)²)**"
+    },
+    {
+     "q": "Why scale features before clustering?",
+     "a": "So large-scale features don't **dominate the distance**."
+    },
+    {
+     "q": "What does StandardScaler do?",
+     "a": "Rescales each feature to **mean 0, standard deviation 1**."
+    },
+    {
+     "q": "Alternative scaler?",
+     "a": "**MinMaxScaler** (each feature from 0 to 1)."
+    },
+    {
+     "q": "What kind of features does k-means need?",
+     "a": "**Numeric** (scaled)."
+    }
+   ]
+  },
+  {
+   "id": "clu-03",
+   "title": "How k-means works",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Know what the algorithm does",
+     "b": "k-means is simple enough to do by hand on paper. Knowing the steps helps you explain your segments, spot problems, and answer the \"how does k-means work?\" interview question."
+    },
+    {
+     "t": "learn",
+     "h": "The steps",
+     "b": "1. Choose **k**, the number of clusters.\n2. Place **k centroids** (cluster centres) at starting positions.\n3. **Assign** each point to its **nearest** centroid.\n4. **Move** each centroid to the **mean** of the points assigned to it.\n5. **Repeat** steps 3–4 until nothing changes (it has **converged**).\n\nEvery point ends up in exactly **one** cluster."
+    },
+    {
+     "t": "learn",
+     "h": "Inertia: how tight are the clusters?",
+     "b": "**Inertia** (within-cluster sum of squares, WCSS) adds up the squared distance from every point to its own centroid. k-means tries to make it as **small** as possible.\n\nInertia always falls as k rises (with k = number of rows it would be 0), so you can't simply pick the k with the lowest inertia. That's what the elbow method is for."
+    },
+    {
+     "t": "learn",
+     "h": "Starting positions matter",
+     "b": "Different starting centroids can lead to different final clusters. scikit-learn handles this in two ways:\n- **k-means++** (default): spreads the starting centroids out sensibly.\n- **n_init=10**: runs the whole algorithm 10 times and keeps the run with the lowest inertia.\n\nSet `random_state` so you get the same result each time you run it."
+    },
+    {
+     "t": "quiz",
+     "q": "After assigning points to their nearest centroid, what does k-means do next?",
+     "o": [
+      "Stops",
+      "Moves each centroid to the mean of its assigned points",
+      "Deletes the smallest cluster",
+      "Adds another cluster"
+     ],
+     "f": [
+      "It repeats until stable.",
+      "Right.",
+      "It keeps all k clusters.",
+      "k stays fixed."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why can't you just choose the k with the lowest inertia?",
+     "o": [
+      "Inertia can't be calculated",
+      "Inertia always falls as k increases, reaching 0 when every point is its own cluster",
+      "Low inertia means bad clusters",
+      "Inertia only works for k = 2"
+     ],
+     "f": [
+      "It can.",
+      "Right.",
+      "Low inertia means tight clusters, but too many of them is useless.",
+      "It works for any k."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "The k-means loop in two steps?",
+     "a": "**Assign** points to the nearest centroid, then **move** centroids to the mean. Repeat."
+    },
+    {
+     "t": "recall",
+     "q": "What is a centroid?",
+     "a": "The **centre (mean position)** of a cluster."
+    }
+   ],
+   "flash": [
+    {
+     "q": "The k-means loop in two steps?",
+     "a": "**Assign** points to the nearest centroid, then **move** centroids to the mean. Repeat."
+    },
+    {
+     "q": "What is a centroid?",
+     "a": "The **centre (mean position)** of a cluster."
+    },
+    {
+     "q": "What is inertia?",
+     "a": "The **sum of squared distances** from points to their centroids (WCSS)."
+    },
+    {
+     "q": "What does n_init=10 do?",
+     "a": "Runs k-means **10 times** with different starts and keeps the best."
+    },
+    {
+     "q": "Default k-means starting method in scikit-learn?",
+     "a": "**k-means++**"
+    }
+   ]
+  },
+  {
+   "id": "clu-04",
+   "title": "Choosing k: elbow and silhouette",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "How many segments?",
+     "b": "Three segments might be too broad for marketing to act on; twelve is too many to manage. Two methods give you evidence for k, and then business sense makes the final call."
+    },
+    {
+     "t": "ex",
+     "h": "The practice data",
+     "b": "```python\nimport numpy as np, pandas as pd\n\nrng = np.random.default_rng(3)\ncentres = [(25, 80), (25, 20), (55, 50), (90, 85), (90, 15)]   # (income £k, spending score)\nsizes = [45, 45, 110, 50, 50]\nrows = [rng.normal(c, (7, 8), (s, 2)) for c, s in zip(centres, sizes)]\ncust = pd.DataFrame(np.vstack(rows), columns=['income', 'spend_score']).round(0)\ncust['income'] = cust['income'].clip(15, 130)\ncust['spend_score'] = cust['spend_score'].clip(1, 100)\ncust = cust.sample(frac=1, random_state=1).reset_index(drop=True)   # shuffle rows\n```\n300 simulated shoppers: annual income (£k) and a spending score from 1 to 100, like the course's customer data sets."
+    },
+    {
+     "t": "ex",
+     "h": "The elbow method",
+     "b": "```python\nfrom sklearn.cluster import KMeans\n\ninertia = []\nfor k in range(2, 9):\n    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)\n    inertia.append(km.inertia_)\n# k=2: 377, 3: 209, 4: 118, 5: 43, 6: 37, 7: 34, 8: 30\n```\nPlot k against inertia and look for the **elbow**, where the line stops dropping steeply. Here inertia drops sharply up to **k = 5**, then barely changes, so 5 is the elbow."
+    },
+    {
+     "t": "ex",
+     "h": "The silhouette score",
+     "b": "```python\nfrom sklearn.metrics import silhouette_score\n\nfor k in range(2, 9):\n    labels = KMeans(n_clusters=k, n_init=10, random_state=42).fit_predict(X)\n    print(k, round(silhouette_score(X, labels), 3))\n# 2: 0.398  3: 0.537  4: 0.59  5: 0.686  6: 0.556  7: 0.496  8: 0.496\n```\nFor each point, the **silhouette** compares how close it is to its own cluster with how close it is to the next nearest one. The average runs from **−1 to 1**: near **1** = well separated, near **0** = overlapping, negative = probably in the wrong cluster. The highest score is at **k = 5** (0.686), agreeing with the elbow."
+    },
+    {
+     "t": "learn",
+     "h": "Then apply judgement",
+     "b": "Real data rarely gives such a clean answer. The elbow is often a gentle curve, and the methods may disagree. Then ask:\n- Can the business **act** on this many segments?\n- Is each segment big enough to matter?\n- Are the segments **different** in ways that suggest different actions?\n- Are they **stable** if you rerun with a different random seed or a new month of data?"
+    },
+    {
+     "t": "quiz",
+     "q": "Inertia: k=3: 209, k=4: 118, k=5: 43, k=6: 37. Where's the elbow?",
+     "o": [
+      "k = 3",
+      "k = 4",
+      "k = 5",
+      "k = 6"
+     ],
+     "f": [
+      "Inertia keeps dropping sharply after 3.",
+      "The big drop continues to 5.",
+      "Right. After 5 the improvement flattens.",
+      "Little is gained from 5 to 6."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "A silhouette score of 0.05 suggests…",
+     "o": [
+      "Excellent, well-separated clusters",
+      "Clusters overlap heavily",
+      "Points are in the wrong clusters",
+      "k is too small, definitely"
+     ],
+     "f": [
+      "That would be near 1.",
+      "Right. Near 0 means points sit between clusters.",
+      "That's negative scores.",
+      "It indicates overlap, not the fix."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Two methods for choosing k?",
+     "a": "**Elbow method** (inertia) and **silhouette score**."
+    },
+    {
+     "t": "recall",
+     "q": "What do you look for on an elbow plot?",
+     "a": "The point where inertia **stops dropping steeply**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Two methods for choosing k?",
+     "a": "**Elbow method** (inertia) and **silhouette score**."
+    },
+    {
+     "q": "What do you look for on an elbow plot?",
+     "a": "The point where inertia **stops dropping steeply**."
+    },
+    {
+     "q": "Silhouette score range and meaning?",
+     "a": "**−1 to 1**. Near 1 = well separated, near 0 = overlapping, negative = wrongly assigned."
+    },
+    {
+     "q": "Do you pick the highest or lowest silhouette?",
+     "a": "The **highest** (alongside business judgement)."
+    },
+    {
+     "q": "Business checks when choosing k?",
+     "a": "**Actionable**, big enough, **distinct**, **stable**."
+    }
+   ]
+  },
+  {
+   "id": "clu-05",
+   "title": "k-means in Python",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The full workflow",
+     "b": "Here's every step from raw data to labelled customers and a chart. This is the core of the course's clustering assignment and a typical take-home task."
+    },
+    {
+     "t": "ex",
+     "h": "Fit the final model",
+     "b": "```python\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.cluster import KMeans\n\nX = StandardScaler().fit_transform(cust[['income', 'spend_score']])\n\nkm = KMeans(n_clusters=5, n_init=10, random_state=42)\ncust['cluster'] = km.fit_predict(X)        # a cluster number for every customer\ncust['cluster'].value_counts()             # 110, 50, 50, 46, 44\n```\nCluster **numbers** are arbitrary labels (0–4). They can come out in a different order on another computer, so always describe clusters by their **profile**, not their number."
+    },
+    {
+     "t": "ex",
+     "h": "Visualise the clusters",
+     "b": "```python\nimport seaborn as sns\nimport matplotlib.pyplot as plt\n\nsns.scatterplot(data=cust, x='income', y='spend_score',\n                hue='cluster', palette='Set2')\nplt.title('Five customer segments')\nplt.show()\n```\nWith two features you can plot them directly. With more features, plot pairs of them (`sns.pairplot(cust, hue='cluster')`) or reduce to two dimensions (PCA, in the alternatives lesson)."
+    },
+    {
+     "t": "learn",
+     "h": "Predicting for new customers",
+     "b": "Once fitted, `km.predict()` assigns new customers to the nearest existing centroid. Remember to **scale them with the same fitted scaler**:\n```python\nscaler = StandardScaler().fit(cust[['income', 'spend_score']])\nkm = KMeans(n_clusters=5, n_init=10, random_state=42).fit(scaler.transform(cust[['income', 'spend_score']]))\n\nnew = pd.DataFrame({'income': [92], 'spend_score': [88]})\nkm.predict(scaler.transform(new))          # → the high-income, high-spend cluster\n```"
+    },
+    {
+     "t": "quiz",
+     "q": "Why describe clusters by profile rather than number?",
+     "o": [
+      "The numbers are arbitrary labels and can change between runs",
+      "Numbers are hard to type",
+      "Profiles are calculated by k-means",
+      "Cluster 0 is always the biggest"
+     ],
+     "f": [
+      "Right.",
+      "Not the reason.",
+      "You calculate profiles yourself.",
+      "Numbering has no meaning."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "To assign a new customer to a cluster, you must first…",
+     "o": [
+      "Refit k-means with the new customer",
+      "Scale them with the same scaler used for training",
+      "Choose a new k",
+      "Calculate the silhouette score"
+     ],
+     "f": [
+      "You can use the fitted model.",
+      "Right.",
+      "k stays the same.",
+      "That's for evaluation."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Fit k-means and get labels in one step?",
+     "a": "`km.fit_predict(X)`"
+    },
+    {
+     "t": "recall",
+     "q": "Assign new rows to existing clusters?",
+     "a": "`km.predict(scaler.transform(new))`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Fit k-means and get labels in one step?",
+     "a": "`km.fit_predict(X)`"
+    },
+    {
+     "q": "Assign new rows to existing clusters?",
+     "a": "`km.predict(scaler.transform(new))`"
+    },
+    {
+     "q": "Are cluster numbers meaningful?",
+     "a": "**No**, they're arbitrary labels."
+    },
+    {
+     "q": "How do you visualise clusters with many features?",
+     "a": "**Pairplots** or reduce to 2D with **PCA**."
+    }
+   ]
+  },
+  {
+   "id": "clu-06",
+   "title": "Profiling and naming segments",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Clusters are useless until they mean something",
+     "b": "k-means gives you numbers 0–4. The business needs **\"Affluent big spenders: target with premium launches\"**. Turning clusters into named, actionable segments is where the analyst adds the most value."
+    },
+    {
+     "t": "ex",
+     "h": "Profile each cluster",
+     "b": "```python\nprofile = cust.groupby('cluster').agg(\n    customers=('income', 'size'),\n    avg_income=('income', 'mean'),\n    avg_spend=('spend_score', 'mean')).round(1)\n```\n| Segment | Size | Income (£k) | Spend |\n|---|---|---|---|\n| Affluent big spenders | 50 | 90.0 | 87.2 |\n| Affluent but cautious | 50 | 89.6 | 17.5 |\n| Mainstream middle | 110 | 54.9 | 50.8 |\n| Budget enthusiasts | 44 | 25.4 | 79.2 |\n| Budget careful | 46 | 26.2 | 21.6 |\n\nSpend = average spending score (1–100). The names are yours to choose, based on the profile."
+    },
+    {
+     "t": "learn",
+     "h": "From profile to action",
+     "b": "- **Affluent big spenders**: loyalty perks, early access, premium ranges. Protect them.\n- **Affluent but cautious**: they can afford more. Test personalised recommendations and quality messaging.\n- **Mainstream middle**: the largest group. Broad campaigns, bundles.\n- **Budget enthusiasts**: spend a lot relative to income. Value deals, buy-now-pay-later (responsibly), sale alerts.\n- **Budget careful**: low priority for spend. Keep costs to serve low.\n\nCompare each segment against the overall average, and add other columns you didn't cluster on (age, region, channel) to make the descriptions richer."
+    },
+    {
+     "t": "learn",
+     "h": "Presenting segments",
+     "b": "- Give each segment a **memorable name** and a one-line description.\n- Show **size** (how many customers, and their share of revenue).\n- Use a scatter or a **profile table** with colour, not raw centroids.\n- Recommend **one action per segment** and how you'd measure it (ideally with an A/B test).\n- Be honest: segments are **simplifications**, and customers near a boundary could reasonably sit in either."
+    },
+    {
+     "t": "quiz",
+     "q": "Which is the best way to describe a cluster to a marketing manager?",
+     "o": [
+      "\"Cluster 3\"",
+      "\"Centroid at (0.12, −1.44)\"",
+      "\"Affluent but cautious: high income, low spend, 50 customers\"",
+      "\"Silhouette 0.686\""
+     ],
+     "f": [
+      "The number is arbitrary and meaningless to them.",
+      "Scaled centroids mean nothing to a manager.",
+      "Right. A name, a profile and a size.",
+      "That's a model quality measure."
+     ],
+     "a": 2
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"You've run k-means on customer data. What do you do next?\"",
+     "b": "I'd **profile** each cluster by its average values on the clustering features and on other useful columns (age, region, revenue), compare them with the overall average, and give each cluster a clear name. I'd check that the segments are big enough and different enough to act on, and that they're stable if I rerun the model. Then I'd work with marketing to agree **one action per segment** and how to measure its impact, ideally with a test against a control group."
+    },
+    {
+     "t": "recall",
+     "q": "How do you profile clusters in Pandas?",
+     "a": "`df.groupby('cluster').agg(...)`: the mean of each feature, plus size."
+    },
+    {
+     "t": "recall",
+     "q": "What makes a segment useful?",
+     "a": "**Big enough**, **distinct**, **stable** and **actionable**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "How do you profile clusters in Pandas?",
+     "a": "`df.groupby('cluster').agg(...)`: the mean of each feature, plus size."
+    },
+    {
+     "q": "What makes a segment useful?",
+     "a": "**Big enough**, **distinct**, **stable** and **actionable**."
+    },
+    {
+     "q": "How should you present segments?",
+     "a": "**Names**, **sizes**, a **profile table**, and **one action per segment**."
+    },
+    {
+     "q": "How do you measure a segment campaign's impact?",
+     "a": "An **A/B test** against a control group."
+    }
+   ]
+  },
+  {
+   "id": "clu-07",
+   "title": "RFM segmentation",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "The classic retail segmentation",
+     "b": "Before reaching for machine learning, many retailers segment customers with **RFM**, built from transaction data in a few lines of Pandas. It's quick, explainable, and a very common interview task."
+    },
+    {
+     "t": "learn",
+     "h": "Recency, frequency, monetary",
+     "b": "- **Recency**: days since the customer's last purchase (lower is better).\n- **Frequency**: how many purchases they've made.\n- **Monetary**: how much they've spent in total.\n\nCustomers who bought **recently**, **often** and **spent a lot** are your best customers. Those whose last purchase was long ago are at risk of lapsing."
+    },
+    {
+     "t": "ex",
+     "h": "Calculate RFM",
+     "b": "```python\norders = pd.DataFrame([\n    ('A', '2026-01-05', 40),\n    ('A', '2026-03-10', 55),\n    ('A', '2026-06-20', 60),\n    ('B', '2026-02-14', 300),\n    ('C', '2026-05-01', 25),\n    ('C', '2026-06-25', 30),\n    ('D', '2026-04-02', 80),\n    ('D', '2026-05-15', 95),\n    ('D', '2026-06-01', 70),\n    ('D', '2026-06-28', 120),\n    ('E', '2025-11-30', 15)],\n    columns=['customer', 'date', 'amount'])\norders['date'] = pd.to_datetime(orders['date'])\ntoday = pd.Timestamp('2026-07-01')\n\nrfm = orders.groupby('customer').agg(\n    recency=('date', lambda d: (today - d.max()).days),  # days since last\n    frequency=('date', 'count'),     # number of orders\n    monetary=('amount', 'sum'))      # total spend\n```\n| Customer | Days since | Orders | Spend (£) |\n|---|---|---|---|\n| A | 11 | 3 | 155 |\n| B | 137 | 1 | 300 |\n| C | 6 | 2 | 55 |\n| D | 3 | 4 | 365 |\n| E | 213 | 1 | 15 |"
+    },
+    {
+     "t": "ex",
+     "h": "Score and segment",
+     "b": "```python\nrfm['R'] = pd.qcut(rfm['recency'], 3, labels=[3, 2, 1]).astype(int)   # recent = 3\nrfm['F'] = pd.qcut(rfm['frequency'].rank(method='first'), 3, labels=[1, 2, 3]).astype(int)\nrfm['M'] = pd.qcut(rfm['monetary'], 3, labels=[1, 2, 3]).astype(int)\nrfm['RFM'] = rfm['R'].astype(str) + rfm['F'].astype(str) + rfm['M'].astype(str)\n```\nD scores **333** (a champion), E **111** (lapsed, low value), and B **113** (spent a lot once, months ago, so it's worth a win-back offer). Real projects usually use 4 or 5 bands rather than 3. `rank(method='first')` breaks ties so `qcut` can make equal-sized bands."
+    },
+    {
+     "t": "learn",
+     "h": "Using RFM",
+     "b": "Common segments: **Champions** (high on everything), **Loyal**, **New customers** (recent, low frequency), **At risk** (used to buy often, not recently), **Lost** (low on everything).\n\nYou can also feed scaled R, F and M values into **k-means** to let the data choose the groups."
+    },
+    {
+     "t": "quiz",
+     "q": "A customer bought 10 times last year but nothing in the last 8 months. Which RFM pattern?",
+     "o": [
+      "High R, high F",
+      "Low R score, high F score: \"at risk\"",
+      "Champion",
+      "New customer"
+     ],
+     "f": [
+      "Recency is poor: it's been a long time.",
+      "Right. A frequent buyer who has stopped.",
+      "Champions bought recently.",
+      "They've bought many times."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why are recency labels reversed (`labels=[3, 2, 1]`)?",
+     "o": [
+      "A low number of days since the last purchase is good, so it should get the high score",
+      "qcut requires reversed labels",
+      "Recency is always negative",
+      "It's a mistake"
+     ],
+     "f": [
+      "Right.",
+      "It doesn't.",
+      "It's a count of days.",
+      "It's deliberate."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "What does RFM stand for?",
+     "a": "**Recency, Frequency, Monetary**."
+    },
+    {
+     "t": "recall",
+     "q": "Is low or high recency better?",
+     "a": "**Low** (fewer days since the last purchase)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What does RFM stand for?",
+     "a": "**Recency, Frequency, Monetary**."
+    },
+    {
+     "q": "Is low or high recency better?",
+     "a": "**Low** (fewer days since the last purchase)."
+    },
+    {
+     "q": "Pandas function to split values into equal-sized bands?",
+     "a": "`pd.qcut()`"
+    },
+    {
+     "q": "What does an \"at risk\" customer look like?",
+     "a": "Used to buy **often/a lot**, but **not recently**."
+    },
+    {
+     "q": "Can RFM be combined with k-means?",
+     "a": "Yes: cluster on **scaled R, F, M** values."
+    }
+   ]
+  },
+  {
+   "id": "clu-08",
+   "title": "Hierarchical clustering",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "See how groups merge",
+     "b": "Hierarchical clustering doesn't need k up front. It builds a **tree** of how customers merge into groups, so you can see the structure and then decide where to cut."
+    },
+    {
+     "t": "learn",
+     "h": "How it works (agglomerative)",
+     "b": "1. Start with **every point as its own cluster**.\n2. **Merge the two closest** clusters.\n3. Repeat until everything is in **one** cluster.\n\nThe result is drawn as a **dendrogram**: a tree where the height of each join shows how far apart the merged groups were. Cut the tree across its tallest vertical gap to choose the number of clusters.\n\n**Linkage** decides \"closest\": **ward** (merges that add the least variance, often the best default), complete, average or single."
+    },
+    {
+     "t": "ex",
+     "h": "In Python",
+     "b": "```python\nfrom scipy.cluster.hierarchy import linkage, dendrogram\nfrom sklearn.cluster import AgglomerativeClustering\n\nZ = linkage(X, method='ward')           # X = scaled features\ndendrogram(Z, truncate_mode='lastp', p=20)   # show the last 20 merges\nplt.show()\n\nhc = AgglomerativeClustering(n_clusters=5, linkage='ward')\ncust['hc_cluster'] = hc.fit_predict(X)\n```\nOn our data, hierarchical clustering with 5 clusters put every customer in **exactly the same groups** as k-means, which is reassuring evidence that the segments are real."
+    },
+    {
+     "t": "learn",
+     "h": "k-means vs hierarchical",
+     "b": "| | k-means | Hierarchical |\n|---|---|---|\n| Choose k first? | Yes | No: cut the dendrogram |\n| Large data sets | Fast | Slow (compares every pair) |\n| Output | Flat clusters | A full tree of merges |\n| Same result every run? | Depends on the start | Yes |"
+    },
+    {
+     "t": "quiz",
+     "q": "On a dendrogram, how do you choose the number of clusters?",
+     "o": [
+      "Count the leaves",
+      "Cut across the largest vertical gap between merges",
+      "Always choose 3",
+      "Use the colour of the lines"
+     ],
+     "f": [
+      "That's one cluster per point.",
+      "Right.",
+      "There's no fixed number.",
+      "Colours just help reading."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "A disadvantage of hierarchical clustering compared with k-means?",
+     "o": [
+      "You must choose k first",
+      "It's slow on large data sets",
+      "It gives different results every run",
+      "It can't be plotted"
+     ],
+     "f": [
+      "That's k-means.",
+      "Right. It compares every pair of points.",
+      "It's deterministic.",
+      "The dendrogram is its plot."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "How does agglomerative clustering work?",
+     "a": "Start with every point alone, then **repeatedly merge the closest** clusters."
+    },
+    {
+     "t": "recall",
+     "q": "What is a dendrogram?",
+     "a": "A **tree diagram** of merges; join height = distance."
+    }
+   ],
+   "flash": [
+    {
+     "q": "How does agglomerative clustering work?",
+     "a": "Start with every point alone, then **repeatedly merge the closest** clusters."
+    },
+    {
+     "q": "What is a dendrogram?",
+     "a": "A **tree diagram** of merges; join height = distance."
+    },
+    {
+     "q": "Common default linkage?",
+     "a": "**Ward**"
+    },
+    {
+     "q": "Hierarchical vs k-means on big data?",
+     "a": "Hierarchical is **slow**; k-means is **fast**."
+    }
+   ]
+  },
+  {
+   "id": "clu-09",
+   "title": "Limitations and alternatives",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Know when k-means fails",
+     "b": "k-means is quick and popular, but it makes assumptions. Knowing its blind spots, and what to use instead, shows real understanding."
+    },
+    {
+     "t": "learn",
+     "h": "k-means limitations",
+     "b": "- You must **choose k** in advance.\n- **Sensitive to scale**, so standardise features.\n- **Outliers** pull centroids towards them.\n- Assumes roughly **round, similar-sized** clusters, so it struggles with long, curved or very uneven shapes.\n- **Every point** is forced into a cluster, even genuine oddballs.\n- Results can depend on the **random start** (use n_init and random_state).\n- Numeric features only."
+    },
+    {
+     "t": "ex",
+     "h": "DBSCAN: density and outliers",
+     "b": "```python\nfrom sklearn.cluster import DBSCAN\n\ndb = DBSCAN(eps=0.3, min_samples=5).fit(X)    # eps = neighbourhood radius (scaled units)\npd.Series(db.labels_).value_counts()\n# 5 clusters (109, 48, 48, 44, 41 customers) and 10 outliers labelled -1\n```\nDBSCAN finds clusters as **dense regions**, works with any shape, needs **no k**, and labels sparse points **−1 (noise)**: useful for spotting unusual customers. It needs tuning of `eps` and `min_samples` instead."
+    },
+    {
+     "t": "learn",
+     "h": "PCA for many features",
+     "b": "With 20 features you can't plot clusters directly. **Principal component analysis (PCA)** compresses many correlated features into a few new ones that keep most of the variation:\n```python\nfrom sklearn.decomposition import PCA\ncoords = PCA(n_components=2).fit_transform(X)   # 2 columns to plot\n```\nPlot the two components coloured by cluster to see how well separated the segments are.",
+     "x": 1
+    },
+    {
+     "t": "learn",
+     "h": "Other options",
+     "b": "- **Gaussian mixture models**: soft clustering, giving each customer a probability of belonging to each segment.\n- **k-prototypes**: handles a mix of numeric and categorical features.\n- **Rules-based segments** (like RFM): sometimes simple, explainable rules beat machine learning for business use.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Which algorithm labels unusual points as noise instead of forcing them into a cluster?",
+     "o": [
+      "k-means",
+      "Hierarchical",
+      "DBSCAN",
+      "PCA"
+     ],
+     "f": [
+      "k-means assigns every point.",
+      "Every point ends up in the tree.",
+      "Right. Noise points get the label −1.",
+      "PCA reduces dimensions; it doesn't cluster."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "What does PCA help with in clustering?",
+     "o": [
+      "Reducing many features to 2 or 3 so clusters can be visualised",
+      "Choosing k automatically",
+      "Removing outliers",
+      "Naming the clusters"
+     ],
+     "f": [
+      "Right.",
+      "It doesn't choose k.",
+      "Not its purpose.",
+      "Naming is your job."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Four k-means limitations?",
+     "a": "Choose **k** first, sensitive to **scale** and **outliers**, assumes **round** clusters, forces **every point** into a cluster."
+    },
+    {
+     "t": "recall",
+     "q": "What does DBSCAN need instead of k?",
+     "a": "**eps** (radius) and **min_samples**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Four k-means limitations?",
+     "a": "Choose **k** first, sensitive to **scale** and **outliers**, assumes **round** clusters, forces **every point** into a cluster."
+    },
+    {
+     "q": "What does DBSCAN need instead of k?",
+     "a": "**eps** (radius) and **min_samples**."
+    },
+    {
+     "q": "DBSCAN's label for outliers?",
+     "a": "**−1** (noise)"
+    },
+    {
+     "q": "What is PCA used for here?",
+     "a": "Reducing many features to **2–3 components** for plotting."
+    },
+    {
+     "q": "Clustering method for mixed numeric and categorical data?",
+     "a": "**k-prototypes**"
+    }
+   ]
+  },
+  {
+   "id": "clu-10",
+   "title": "Support vector machines",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Another classifier from this module",
+     "b": "The course also covers **support vector machines (SVMs)**. They're **classifiers**, not clustering, so they're supervised. They draw the widest possible boundary between classes, and with kernels they can handle curved boundaries."
+    },
+    {
+     "t": "learn",
+     "h": "How an SVM works",
+     "b": "- It finds the **hyperplane** (a line in 2D, a flat surface in more dimensions) that separates the classes.\n- Of all the hyperplanes that separate them, it picks the one with the **widest margin** (the gap to the nearest points).\n- The nearest points that define the margin are the **support vectors**.\n- **C** controls the trade-off: a larger C tries harder to classify every training point correctly (a narrower margin, more risk of overfitting)."
+    },
+    {
+     "t": "learn",
+     "h": "Kernels",
+     "b": "When the classes can't be split by a straight line, a **kernel** effectively maps the data into more dimensions where they can be.\n- **linear**: straight boundary. Fast; fine when a simple boundary is enough.\n- **rbf** (radial basis function): curved, flexible boundaries, with an extra setting, **gamma**.\n\nNeither kernel is automatically better: compare them on validation data."
+    },
+    {
+     "t": "ex",
+     "h": "SVM on the churn data",
+     "b": "```python\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nsvm = make_pipeline(StandardScaler(),                     # SVMs need scaled features\n                    SVC(kernel='rbf', class_weight='balanced', random_state=42))\nsvm.fit(X_train, y_train)          # churn data from the Classification topic\nsvm.score(X_test, y_test)          # 0.728 accuracy, recall 0.80\n```\nThe **pipeline** learns the scaling from the training data only, avoiding leakage. With balanced class weights, the SVM catches 53 of 66 churners, similar to the balanced logistic regression, which is simpler and easier to explain."
+    },
+    {
+     "t": "learn",
+     "h": "Strengths and weaknesses",
+     "b": "**Strengths**: effective with many features, flexible boundaries with kernels, robust when classes are well separated.\n\n**Weaknesses**: needs scaling; slow on very large data sets; hard to explain to stakeholders; no natural probabilities (you can enable them with `probability=True`, which is slower)."
+    },
+    {
+     "t": "quiz",
+     "q": "What are support vectors?",
+     "o": [
+      "All the training points",
+      "The points closest to the boundary that define the margin",
+      "The cluster centres",
+      "The kernel settings"
+     ],
+     "f": [
+      "Only some points matter.",
+      "Right.",
+      "Those are centroids, from k-means.",
+      "Those are hyperparameters."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Why put StandardScaler and SVC in one pipeline?",
+     "o": [
+      "Scaling is learned from training data only and applied consistently, avoiding leakage",
+      "SVC can't run without a pipeline",
+      "Pipelines add more trees",
+      "It chooses the kernel automatically"
+     ],
+     "f": [
+      "Right.",
+      "It can, but the pipeline is safer.",
+      "That's random forests.",
+      "You choose the kernel."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Is an SVM supervised or unsupervised?",
+     "a": "**Supervised** (a classifier)."
+    },
+    {
+     "t": "recall",
+     "q": "What does an SVM maximise?",
+     "a": "The **margin** between the classes."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Is an SVM supervised or unsupervised?",
+     "a": "**Supervised** (a classifier)."
+    },
+    {
+     "q": "What does an SVM maximise?",
+     "a": "The **margin** between the classes."
+    },
+    {
+     "q": "What are support vectors?",
+     "a": "The training points **closest to the boundary**."
+    },
+    {
+     "q": "Linear vs RBF kernel?",
+     "a": "**Linear** = straight boundary. **RBF** = flexible curved boundary."
+    },
+    {
+     "q": "Must you scale features for an SVM?",
+     "a": "**Yes**, ideally inside a **pipeline**."
+    }
+   ]
+  }
+ ]
+}

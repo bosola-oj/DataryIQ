@@ -57,6 +57,7 @@ TOPICS = {
     'pyviz': dict(name='Data Visualisation in Python', blurb='Matplotlib and Seaborn charts for counts, distributions, relationships and trends, designed clearly and honestly.', files='content/pyviz_part*.txt'),
     'tableau': dict(name='Tableau & Data Visualisation', blurb='Connect, combine and calculate in Tableau, then build charts, interactive dashboards, KPIs and data stories.', files='content/tableau_part*.txt'),
     'regression': dict(name='Regression', blurb='Hypothesis tests, A/B tests and linear regression in Python: fit, evaluate, interpret and explain predictions.', files='content/regression_part*.txt'),
+    'classification': dict(name='Machine Learning: Classification', blurb='Logistic regression, decision trees and random forests: predict who will churn, and judge models with the right metrics.', files='content/classification_part*.txt'),
 }
 
 for tid, cfg in TOPICS.items():

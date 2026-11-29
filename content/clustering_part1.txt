@@ -1,0 +1,264 @@
+=== clu-01 | Clustering and customer segmentation | 7
+--- why: Not every customer is the same
+Sending every customer the same offer wastes money. Students, families and high earners buy differently. **Clustering** finds natural groups of similar customers in your data, so marketing, product and service teams can treat each group in the way that suits it. That's **segmentation**, and it's one of the most common analyst projects.
+--- learn: Unsupervised learning
+Classification learns from a **known answer** (churned: yes/no). Clustering has **no answer column**: the algorithm groups rows that are similar to each other, and **you** decide what the groups mean.
+
+That makes clustering partly **subjective**: you choose the features, the number of clusters and how to interpret them, and you need to justify those choices.
+--- learn: Where it's used
+- **Customer segmentation**: target marketing, pricing, loyalty schemes
+- **Product grouping**: items bought by similar customers
+- **Store or region grouping**: similar locations for planning and benchmarking
+- **Anomaly detection**: points that fit no cluster may be fraud or errors
+- **Recommendation systems**: suggest what similar customers liked
+--- learn: Types of clustering
+- **Centroid-based** (k-means): each cluster has a centre, and points join the nearest one. Fast and the most popular.
+- **Connectivity-based** (hierarchical): builds a tree of clusters by repeatedly merging the closest groups.
+- **Density-based** (DBSCAN): clusters are dense areas of points, and isolated points are labelled outliers.
+- **Distribution-based** (Gaussian mixture models): assumes each cluster follows a statistical distribution.
+
+There are over 100 clustering algorithms. This topic focuses on k-means, with hierarchical clustering and DBSCAN as alternatives.
+--- quiz
+Why is clustering called unsupervised learning?
+* It needs no data || It needs data.
+*+ There's no target column: the algorithm finds groups itself || Right.
+* Nobody checks the results || Analysts must interpret and check them.
+* It only works on text || It works on any numeric features.
+--- quiz
+Which clustering type labels isolated points as outliers?
+* Centroid-based (k-means) || k-means assigns every point to a cluster.
+* Connectivity-based || Hierarchical clustering includes every point too.
+*+ Density-based (DBSCAN) || Right.
+* None of them || DBSCAN does.
+--- flash
+Q: What is clustering?
+A: Grouping similar rows together **without a target column** (unsupervised learning).
+Q: What is customer segmentation?
+A: Splitting customers into groups with **similar characteristics or behaviour** so each can be treated differently.
+Q: Four types of clustering?
+A: **Centroid** (k-means), **connectivity** (hierarchical), **density** (DBSCAN), **distribution** (Gaussian mixtures).
+Q: Why is clustering partly subjective?
+A: The analyst chooses the **features**, the **number of clusters** and the **interpretation**.
+
+=== clu-02 | Distance and scaling | 7
+--- why: Similar means close
+Clustering decides who belongs together by measuring **distance** between customers. If the features are on different scales, one of them can secretly decide everything. Scaling is the step beginners most often skip.
+--- learn: Euclidean distance
+The straight-line distance between two points. For two features:
+
+**distance = √((x₁ − x₂)² + (y₁ − y₂)²)**
+
+Customer A: income £30k, spending score 80. Customer B: income £34k, spending score 77.
+Distance = √(4² + 3²) = √25 = **5**.
+
+With more features, you add more squared differences under the square root.
+--- warn: Unscaled features dominate
+Store income in **pounds** (30,000) and spending score as **1–100**, and a £1,000 income gap counts as much as a 1,000-point spending gap, which is impossible on a 1–100 scale. The clusters end up based on income alone.
+
+On our practice data, k-means on unscaled pounds produced five income bands, each containing spending scores from almost **1 to 100**. The spending pattern was ignored completely.
+--- ex: Standardise first
+```python
+from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+X = scaler.fit_transform(cust[['income', 'spend_score']])   # mean 0, std 1 per column
+```
+**Standardising** turns each value into "how many standard deviations from the mean", so every feature has equal weight. An alternative is `MinMaxScaler`, which squeezes each feature into 0–1.
+--- learn: Choosing features
+- Use features that match the **business question** (behaviour for marketing, location for logistics).
+- Remove **IDs** and columns that are near-duplicates of each other.
+- k-means needs **numeric** features. Categories need encoding, or a different algorithm such as k-prototypes.
+- Handle **outliers** first, because they pull centroids towards them.
+--- quiz
+Two customers: (income 40, score 50) and (income 43, score 54). Euclidean distance?
+* 7 || That adds the differences instead of using squares.
+*+ 5 || Right. √(3² + 4²) = √25.
+* 25 || That's the squared distance.
+* 3.5 || Check the formula.
+--- quiz
+Why standardise before k-means?
+*+ So features on large scales don't dominate the distance calculation || Right.
+* k-means can't read decimals || It can.
+* It removes outliers || Scaling doesn't remove outliers.
+* It sets the number of clusters || It doesn't.
+--- flash
+Q: Euclidean distance (2 features)?
+A: **√((x₁ − x₂)² + (y₁ − y₂)²)**
+Q: Why scale features before clustering?
+A: So large-scale features don't **dominate the distance**.
+Q: What does StandardScaler do?
+A: Rescales each feature to **mean 0, standard deviation 1**.
+Q: Alternative scaler?
+A: **MinMaxScaler** (each feature from 0 to 1).
+Q: What kind of features does k-means need?
+A: **Numeric** (scaled).
+
+=== clu-03 | How k-means works | 7
+--- why: Know what the algorithm does
+k-means is simple enough to do by hand on paper. Knowing the steps helps you explain your segments, spot problems, and answer the "how does k-means work?" interview question.
+--- learn: The steps
+1. Choose **k**, the number of clusters.
+2. Place **k centroids** (cluster centres) at starting positions.
+3. **Assign** each point to its **nearest** centroid.
+4. **Move** each centroid to the **mean** of the points assigned to it.
+5. **Repeat** steps 3–4 until nothing changes (it has **converged**).
+
+Every point ends up in exactly **one** cluster.
+--- learn: Inertia: how tight are the clusters?
+**Inertia** (within-cluster sum of squares, WCSS) adds up the squared distance from every point to its own centroid. k-means tries to make it as **small** as possible.
+
+Inertia always falls as k rises (with k = number of rows it would be 0), so you can't simply pick the k with the lowest inertia. That's what the elbow method is for.
+--- learn: Starting positions matter
+Different starting centroids can lead to different final clusters. scikit-learn handles this in two ways:
+- **k-means++** (default): spreads the starting centroids out sensibly.
+- **n_init=10**: runs the whole algorithm 10 times and keeps the run with the lowest inertia.
+
+Set `random_state` so you get the same result each time you run it.
+--- quiz
+After assigning points to their nearest centroid, what does k-means do next?
+* Stops || It repeats until stable.
+*+ Moves each centroid to the mean of its assigned points || Right.
+* Deletes the smallest cluster || It keeps all k clusters.
+* Adds another cluster || k stays fixed.
+--- quiz
+Why can't you just choose the k with the lowest inertia?
+* Inertia can't be calculated || It can.
+*+ Inertia always falls as k increases, reaching 0 when every point is its own cluster || Right.
+* Low inertia means bad clusters || Low inertia means tight clusters, but too many of them is useless.
+* Inertia only works for k = 2 || It works for any k.
+--- flash
+Q: The k-means loop in two steps?
+A: **Assign** points to the nearest centroid, then **move** centroids to the mean. Repeat.
+Q: What is a centroid?
+A: The **centre (mean position)** of a cluster.
+Q: What is inertia?
+A: The **sum of squared distances** from points to their centroids (WCSS).
+Q: What does n_init=10 do?
+A: Runs k-means **10 times** with different starts and keeps the best.
+Q: Default k-means starting method in scikit-learn?
+A: **k-means++**
+
+=== clu-04 | Choosing k: elbow and silhouette | 8
+--- why: How many segments?
+Three segments might be too broad for marketing to act on; twelve is too many to manage. Two methods give you evidence for k, and then business sense makes the final call.
+--- ex: The practice data
+```python
+import numpy as np, pandas as pd
+
+rng = np.random.default_rng(3)
+centres = [(25, 80), (25, 20), (55, 50), (90, 85), (90, 15)]   # (income £k, spending score)
+sizes = [45, 45, 110, 50, 50]
+rows = [rng.normal(c, (7, 8), (s, 2)) for c, s in zip(centres, sizes)]
+cust = pd.DataFrame(np.vstack(rows), columns=['income', 'spend_score']).round(0)
+cust['income'] = cust['income'].clip(15, 130)
+cust['spend_score'] = cust['spend_score'].clip(1, 100)
+cust = cust.sample(frac=1, random_state=1).reset_index(drop=True)   # shuffle rows
+```
+300 simulated shoppers: annual income (£k) and a spending score from 1 to 100, like the course's customer data sets.
+--- ex: The elbow method
+```python
+from sklearn.cluster import KMeans
+
+inertia = []
+for k in range(2, 9):
+    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)
+    inertia.append(km.inertia_)
+# k=2: 377, 3: 209, 4: 118, 5: 43, 6: 37, 7: 34, 8: 30
+```
+Plot k against inertia and look for the **elbow**, where the line stops dropping steeply. Here inertia drops sharply up to **k = 5**, then barely changes, so 5 is the elbow.
+--- ex: The silhouette score
+```python
+from sklearn.metrics import silhouette_score
+
+for k in range(2, 9):
+    labels = KMeans(n_clusters=k, n_init=10, random_state=42).fit_predict(X)
+    print(k, round(silhouette_score(X, labels), 3))
+# 2: 0.398  3: 0.537  4: 0.59  5: 0.686  6: 0.556  7: 0.496  8: 0.496
+```
+For each point, the **silhouette** compares how close it is to its own cluster with how close it is to the next nearest one. The average runs from **−1 to 1**: near **1** = well separated, near **0** = overlapping, negative = probably in the wrong cluster. The highest score is at **k = 5** (0.686), agreeing with the elbow.
+--- learn: Then apply judgement
+Real data rarely gives such a clean answer. The elbow is often a gentle curve, and the methods may disagree. Then ask:
+- Can the business **act** on this many segments?
+- Is each segment big enough to matter?
+- Are the segments **different** in ways that suggest different actions?
+- Are they **stable** if you rerun with a different random seed or a new month of data?
+--- quiz
+Inertia: k=3: 209, k=4: 118, k=5: 43, k=6: 37. Where's the elbow?
+* k = 3 || Inertia keeps dropping sharply after 3.
+* k = 4 || The big drop continues to 5.
+*+ k = 5 || Right. After 5 the improvement flattens.
+* k = 6 || Little is gained from 5 to 6.
+--- quiz
+A silhouette score of 0.05 suggests…
+* Excellent, well-separated clusters || That would be near 1.
+*+ Clusters overlap heavily || Right. Near 0 means points sit between clusters.
+* Points are in the wrong clusters || That's negative scores.
+* k is too small, definitely || It indicates overlap, not the fix.
+--- flash
+Q: Two methods for choosing k?
+A: **Elbow method** (inertia) and **silhouette score**.
+Q: What do you look for on an elbow plot?
+A: The point where inertia **stops dropping steeply**.
+Q: Silhouette score range and meaning?
+A: **−1 to 1**. Near 1 = well separated, near 0 = overlapping, negative = wrongly assigned.
+Q: Do you pick the highest or lowest silhouette?
+A: The **highest** (alongside business judgement).
+Q: Business checks when choosing k?
+A: **Actionable**, big enough, **distinct**, **stable**.
+
+=== clu-05 | k-means in Python | 7
+--- why: The full workflow
+Here's every step from raw data to labelled customers and a chart. This is the core of the course's clustering assignment and a typical take-home task.
+--- ex: Fit the final model
+```python
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+X = StandardScaler().fit_transform(cust[['income', 'spend_score']])
+
+km = KMeans(n_clusters=5, n_init=10, random_state=42)
+cust['cluster'] = km.fit_predict(X)        # a cluster number for every customer
+cust['cluster'].value_counts()             # 110, 50, 50, 46, 44
+```
+Cluster **numbers** are arbitrary labels (0–4). They can come out in a different order on another computer, so always describe clusters by their **profile**, not their number.
+--- ex: Visualise the clusters
+```python
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.scatterplot(data=cust, x='income', y='spend_score',
+                hue='cluster', palette='Set2')
+plt.title('Five customer segments')
+plt.show()
+```
+With two features you can plot them directly. With more features, plot pairs of them (`sns.pairplot(cust, hue='cluster')`) or reduce to two dimensions (PCA, in the alternatives lesson).
+--- learn: Predicting for new customers
+Once fitted, `km.predict()` assigns new customers to the nearest existing centroid. Remember to **scale them with the same fitted scaler**:
+```python
+scaler = StandardScaler().fit(cust[['income', 'spend_score']])
+km = KMeans(n_clusters=5, n_init=10, random_state=42).fit(scaler.transform(cust[['income', 'spend_score']]))
+
+new = pd.DataFrame({'income': [92], 'spend_score': [88]})
+km.predict(scaler.transform(new))          # → the high-income, high-spend cluster
+```
+--- quiz
+Why describe clusters by profile rather than number?
+*+ The numbers are arbitrary labels and can change between runs || Right.
+* Numbers are hard to type || Not the reason.
+* Profiles are calculated by k-means || You calculate profiles yourself.
+* Cluster 0 is always the biggest || Numbering has no meaning.
+--- quiz
+To assign a new customer to a cluster, you must first…
+* Refit k-means with the new customer || You can use the fitted model.
+*+ Scale them with the same scaler used for training || Right.
+* Choose a new k || k stays the same.
+* Calculate the silhouette score || That's for evaluation.
+--- flash
+Q: Fit k-means and get labels in one step?
+A: `km.fit_predict(X)`
+Q: Assign new rows to existing clusters?
+A: `km.predict(scaler.transform(new))`
+Q: Are cluster numbers meaningful?
+A: **No**, they're arbitrary labels.
+Q: How do you visualise clusters with many features?
+A: **Pairplots** or reduce to 2D with **PCA**.

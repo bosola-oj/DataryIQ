@@ -1,0 +1,288 @@
+=== clu-06 | Profiling and naming segments | 8
+--- why: Clusters are useless until they mean something
+k-means gives you numbers 0–4. The business needs **"Affluent big spenders: target with premium launches"**. Turning clusters into named, actionable segments is where the analyst adds the most value.
+--- ex: Profile each cluster
+```python
+profile = cust.groupby('cluster').agg(
+    customers=('income', 'size'),
+    avg_income=('income', 'mean'),
+    avg_spend=('spend_score', 'mean')).round(1)
+```
+| Segment | Size | Income (£k) | Spend |
+|---|---|---|---|
+| Affluent big spenders | 50 | 90.0 | 87.2 |
+| Affluent but cautious | 50 | 89.6 | 17.5 |
+| Mainstream middle | 110 | 54.9 | 50.8 |
+| Budget enthusiasts | 44 | 25.4 | 79.2 |
+| Budget careful | 46 | 26.2 | 21.6 |
+
+Spend = average spending score (1–100). The names are yours to choose, based on the profile.
+--- learn: From profile to action
+- **Affluent big spenders**: loyalty perks, early access, premium ranges. Protect them.
+- **Affluent but cautious**: they can afford more. Test personalised recommendations and quality messaging.
+- **Mainstream middle**: the largest group. Broad campaigns, bundles.
+- **Budget enthusiasts**: spend a lot relative to income. Value deals, buy-now-pay-later (responsibly), sale alerts.
+- **Budget careful**: low priority for spend. Keep costs to serve low.
+
+Compare each segment against the overall average, and add other columns you didn't cluster on (age, region, channel) to make the descriptions richer.
+--- learn: Presenting segments
+- Give each segment a **memorable name** and a one-line description.
+- Show **size** (how many customers, and their share of revenue).
+- Use a scatter or a **profile table** with colour, not raw centroids.
+- Recommend **one action per segment** and how you'd measure it (ideally with an A/B test).
+- Be honest: segments are **simplifications**, and customers near a boundary could reasonably sit in either.
+--- quiz
+Which is the best way to describe a cluster to a marketing manager?
+* "Cluster 3" || The number is arbitrary and meaningless to them.
+* "Centroid at (0.12, −1.44)" || Scaled centroids mean nothing to a manager.
+*+ "Affluent but cautious: high income, low spend, 50 customers" || Right. A name, a profile and a size.
+* "Silhouette 0.686" || That's a model quality measure.
+--- real: Interview question
+Q: "You've run k-means on customer data. What do you do next?"
+I'd **profile** each cluster by its average values on the clustering features and on other useful columns (age, region, revenue), compare them with the overall average, and give each cluster a clear name. I'd check that the segments are big enough and different enough to act on, and that they're stable if I rerun the model. Then I'd work with marketing to agree **one action per segment** and how to measure its impact, ideally with a test against a control group.
+--- flash
+Q: How do you profile clusters in Pandas?
+A: `df.groupby('cluster').agg(...)`: the mean of each feature, plus size.
+Q: What makes a segment useful?
+A: **Big enough**, **distinct**, **stable** and **actionable**.
+Q: How should you present segments?
+A: **Names**, **sizes**, a **profile table**, and **one action per segment**.
+Q: How do you measure a segment campaign's impact?
+A: An **A/B test** against a control group.
+
+=== clu-07 | RFM segmentation | 8
+--- why: The classic retail segmentation
+Before reaching for machine learning, many retailers segment customers with **RFM**, built from transaction data in a few lines of Pandas. It's quick, explainable, and a very common interview task.
+--- learn: Recency, frequency, monetary
+- **Recency**: days since the customer's last purchase (lower is better).
+- **Frequency**: how many purchases they've made.
+- **Monetary**: how much they've spent in total.
+
+Customers who bought **recently**, **often** and **spent a lot** are your best customers. Those whose last purchase was long ago are at risk of lapsing.
+--- ex: Calculate RFM
+```python
+orders = pd.DataFrame([
+    ('A', '2026-01-05', 40),
+    ('A', '2026-03-10', 55),
+    ('A', '2026-06-20', 60),
+    ('B', '2026-02-14', 300),
+    ('C', '2026-05-01', 25),
+    ('C', '2026-06-25', 30),
+    ('D', '2026-04-02', 80),
+    ('D', '2026-05-15', 95),
+    ('D', '2026-06-01', 70),
+    ('D', '2026-06-28', 120),
+    ('E', '2025-11-30', 15)],
+    columns=['customer', 'date', 'amount'])
+orders['date'] = pd.to_datetime(orders['date'])
+today = pd.Timestamp('2026-07-01')
+
+rfm = orders.groupby('customer').agg(
+    recency=('date', lambda d: (today - d.max()).days),  # days since last
+    frequency=('date', 'count'),     # number of orders
+    monetary=('amount', 'sum'))      # total spend
+```
+| Customer | Days since | Orders | Spend (£) |
+|---|---|---|---|
+| A | 11 | 3 | 155 |
+| B | 137 | 1 | 300 |
+| C | 6 | 2 | 55 |
+| D | 3 | 4 | 365 |
+| E | 213 | 1 | 15 |
+--- ex: Score and segment
+```python
+rfm['R'] = pd.qcut(rfm['recency'], 3, labels=[3, 2, 1]).astype(int)   # recent = 3
+rfm['F'] = pd.qcut(rfm['frequency'].rank(method='first'), 3, labels=[1, 2, 3]).astype(int)
+rfm['M'] = pd.qcut(rfm['monetary'], 3, labels=[1, 2, 3]).astype(int)
+rfm['RFM'] = rfm['R'].astype(str) + rfm['F'].astype(str) + rfm['M'].astype(str)
+```
+D scores **333** (a champion), E **111** (lapsed, low value), and B **113** (spent a lot once, months ago, so it's worth a win-back offer). Real projects usually use 4 or 5 bands rather than 3. `rank(method='first')` breaks ties so `qcut` can make equal-sized bands.
+--- learn: Using RFM
+Common segments: **Champions** (high on everything), **Loyal**, **New customers** (recent, low frequency), **At risk** (used to buy often, not recently), **Lost** (low on everything).
+
+You can also feed scaled R, F and M values into **k-means** to let the data choose the groups.
+--- quiz
+A customer bought 10 times last year but nothing in the last 8 months. Which RFM pattern?
+* High R, high F || Recency is poor: it's been a long time.
+*+ Low R score, high F score: "at risk" || Right. A frequent buyer who has stopped.
+* Champion || Champions bought recently.
+* New customer || They've bought many times.
+--- quiz
+Why are recency labels reversed (`labels=[3, 2, 1]`)?
+*+ A low number of days since the last purchase is good, so it should get the high score || Right.
+* qcut requires reversed labels || It doesn't.
+* Recency is always negative || It's a count of days.
+* It's a mistake || It's deliberate.
+--- flash
+Q: What does RFM stand for?
+A: **Recency, Frequency, Monetary**.
+Q: Is low or high recency better?
+A: **Low** (fewer days since the last purchase).
+Q: Pandas function to split values into equal-sized bands?
+A: `pd.qcut()`
+Q: What does an "at risk" customer look like?
+A: Used to buy **often/a lot**, but **not recently**.
+Q: Can RFM be combined with k-means?
+A: Yes: cluster on **scaled R, F, M** values.
+
+=== clu-08 | Hierarchical clustering | 7
+--- why: See how groups merge
+Hierarchical clustering doesn't need k up front. It builds a **tree** of how customers merge into groups, so you can see the structure and then decide where to cut.
+--- learn: How it works (agglomerative)
+1. Start with **every point as its own cluster**.
+2. **Merge the two closest** clusters.
+3. Repeat until everything is in **one** cluster.
+
+The result is drawn as a **dendrogram**: a tree where the height of each join shows how far apart the merged groups were. Cut the tree across its tallest vertical gap to choose the number of clusters.
+
+**Linkage** decides "closest": **ward** (merges that add the least variance, often the best default), complete, average or single.
+--- ex: In Python
+```python
+from scipy.cluster.hierarchy import linkage, dendrogram
+from sklearn.cluster import AgglomerativeClustering
+
+Z = linkage(X, method='ward')           # X = scaled features
+dendrogram(Z, truncate_mode='lastp', p=20)   # show the last 20 merges
+plt.show()
+
+hc = AgglomerativeClustering(n_clusters=5, linkage='ward')
+cust['hc_cluster'] = hc.fit_predict(X)
+```
+On our data, hierarchical clustering with 5 clusters put every customer in **exactly the same groups** as k-means, which is reassuring evidence that the segments are real.
+--- learn: k-means vs hierarchical
+| | k-means | Hierarchical |
+|---|---|---|
+| Choose k first? | Yes | No: cut the dendrogram |
+| Large data sets | Fast | Slow (compares every pair) |
+| Output | Flat clusters | A full tree of merges |
+| Same result every run? | Depends on the start | Yes |
+--- quiz
+On a dendrogram, how do you choose the number of clusters?
+* Count the leaves || That's one cluster per point.
+*+ Cut across the largest vertical gap between merges || Right.
+* Always choose 3 || There's no fixed number.
+* Use the colour of the lines || Colours just help reading.
+--- quiz
+A disadvantage of hierarchical clustering compared with k-means?
+* You must choose k first || That's k-means.
+*+ It's slow on large data sets || Right. It compares every pair of points.
+* It gives different results every run || It's deterministic.
+* It can't be plotted || The dendrogram is its plot.
+--- flash
+Q: How does agglomerative clustering work?
+A: Start with every point alone, then **repeatedly merge the closest** clusters.
+Q: What is a dendrogram?
+A: A **tree diagram** of merges; join height = distance.
+Q: Common default linkage?
+A: **Ward**
+Q: Hierarchical vs k-means on big data?
+A: Hierarchical is **slow**; k-means is **fast**.
+
+=== clu-09 | Limitations and alternatives | 7
+--- why: Know when k-means fails
+k-means is quick and popular, but it makes assumptions. Knowing its blind spots, and what to use instead, shows real understanding.
+--- learn: k-means limitations
+- You must **choose k** in advance.
+- **Sensitive to scale**, so standardise features.
+- **Outliers** pull centroids towards them.
+- Assumes roughly **round, similar-sized** clusters, so it struggles with long, curved or very uneven shapes.
+- **Every point** is forced into a cluster, even genuine oddballs.
+- Results can depend on the **random start** (use n_init and random_state).
+- Numeric features only.
+--- ex: DBSCAN: density and outliers
+```python
+from sklearn.cluster import DBSCAN
+
+db = DBSCAN(eps=0.3, min_samples=5).fit(X)    # eps = neighbourhood radius (scaled units)
+pd.Series(db.labels_).value_counts()
+# 5 clusters (109, 48, 48, 44, 41 customers) and 10 outliers labelled -1
+```
+DBSCAN finds clusters as **dense regions**, works with any shape, needs **no k**, and labels sparse points **−1 (noise)**: useful for spotting unusual customers. It needs tuning of `eps` and `min_samples` instead.
+--- learn: PCA for many features [beyond]
+With 20 features you can't plot clusters directly. **Principal component analysis (PCA)** compresses many correlated features into a few new ones that keep most of the variation:
+```python
+from sklearn.decomposition import PCA
+coords = PCA(n_components=2).fit_transform(X)   # 2 columns to plot
+```
+Plot the two components coloured by cluster to see how well separated the segments are.
+--- learn: Other options [beyond]
+- **Gaussian mixture models**: soft clustering, giving each customer a probability of belonging to each segment.
+- **k-prototypes**: handles a mix of numeric and categorical features.
+- **Rules-based segments** (like RFM): sometimes simple, explainable rules beat machine learning for business use.
+--- quiz
+Which algorithm labels unusual points as noise instead of forcing them into a cluster?
+* k-means || k-means assigns every point.
+* Hierarchical || Every point ends up in the tree.
+*+ DBSCAN || Right. Noise points get the label −1.
+* PCA || PCA reduces dimensions; it doesn't cluster.
+--- quiz
+What does PCA help with in clustering?
+*+ Reducing many features to 2 or 3 so clusters can be visualised || Right.
+* Choosing k automatically || It doesn't choose k.
+* Removing outliers || Not its purpose.
+* Naming the clusters || Naming is your job.
+--- flash
+Q: Four k-means limitations?
+A: Choose **k** first, sensitive to **scale** and **outliers**, assumes **round** clusters, forces **every point** into a cluster.
+Q: What does DBSCAN need instead of k?
+A: **eps** (radius) and **min_samples**.
+Q: DBSCAN's label for outliers?
+A: **−1** (noise)
+Q: What is PCA used for here?
+A: Reducing many features to **2–3 components** for plotting.
+Q: Clustering method for mixed numeric and categorical data?
+A: **k-prototypes**
+
+=== clu-10 | Support vector machines | 8
+--- why: Another classifier from this module
+The course also covers **support vector machines (SVMs)**. They're **classifiers**, not clustering, so they're supervised. They draw the widest possible boundary between classes, and with kernels they can handle curved boundaries.
+--- learn: How an SVM works
+- It finds the **hyperplane** (a line in 2D, a flat surface in more dimensions) that separates the classes.
+- Of all the hyperplanes that separate them, it picks the one with the **widest margin** (the gap to the nearest points).
+- The nearest points that define the margin are the **support vectors**.
+- **C** controls the trade-off: a larger C tries harder to classify every training point correctly (a narrower margin, more risk of overfitting).
+--- learn: Kernels
+When the classes can't be split by a straight line, a **kernel** effectively maps the data into more dimensions where they can be.
+- **linear**: straight boundary. Fast; fine when a simple boundary is enough.
+- **rbf** (radial basis function): curved, flexible boundaries, with an extra setting, **gamma**.
+
+Neither kernel is automatically better: compare them on validation data.
+--- ex: SVM on the churn data
+```python
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+svm = make_pipeline(StandardScaler(),                     # SVMs need scaled features
+                    SVC(kernel='rbf', class_weight='balanced', random_state=42))
+svm.fit(X_train, y_train)          # churn data from the Classification topic
+svm.score(X_test, y_test)          # 0.728 accuracy, recall 0.80
+```
+The **pipeline** learns the scaling from the training data only, avoiding leakage. With balanced class weights, the SVM catches 53 of 66 churners, similar to the balanced logistic regression, which is simpler and easier to explain.
+--- learn: Strengths and weaknesses
+**Strengths**: effective with many features, flexible boundaries with kernels, robust when classes are well separated.
+
+**Weaknesses**: needs scaling; slow on very large data sets; hard to explain to stakeholders; no natural probabilities (you can enable them with `probability=True`, which is slower).
+--- quiz
+What are support vectors?
+* All the training points || Only some points matter.
+*+ The points closest to the boundary that define the margin || Right.
+* The cluster centres || Those are centroids, from k-means.
+* The kernel settings || Those are hyperparameters.
+--- quiz
+Why put StandardScaler and SVC in one pipeline?
+*+ Scaling is learned from training data only and applied consistently, avoiding leakage || Right.
+* SVC can't run without a pipeline || It can, but the pipeline is safer.
+* Pipelines add more trees || That's random forests.
+* It chooses the kernel automatically || You choose the kernel.
+--- flash
+Q: Is an SVM supervised or unsupervised?
+A: **Supervised** (a classifier).
+Q: What does an SVM maximise?
+A: The **margin** between the classes.
+Q: What are support vectors?
+A: The training points **closest to the boundary**.
+Q: Linear vs RBF kernel?
+A: **Linear** = straight boundary. **RBF** = flexible curved boundary.
+Q: Must you scale features for an SVM?
+A: **Yes**, ideally inside a **pipeline**.

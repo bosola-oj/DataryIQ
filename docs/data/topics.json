@@ -66,7 +66,8 @@
   "id": "clustering",
   "name": "Clustering & Segmentation",
   "icon": "dots",
-  "blurb": "Grouping customers with k-means and evaluating clusters."
+  "blurb": "Group similar customers with k-means, hierarchical clustering and RFM, choose k, and turn segments into actions. Plus SVMs.",
+  "file": "data/clustering.json"
  },
  {
   "id": "nlp",
