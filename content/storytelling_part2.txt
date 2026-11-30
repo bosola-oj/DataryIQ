@@ -1,0 +1,295 @@
+=== sto-06 | Bias in analysis | 7
+--- why: Your own brain is a risk
+Bias isn't only in algorithms. Analysts bring expectations, and data collection has blind spots. Spotting bias protects the people affected by decisions, and protects your credibility.
+--- learn: Five biases from the course
+- **Confirmation bias**: looking for, or favouring, evidence that supports what you already believe. Your manager expects the new campaign worked, so you stop looking once you find a good number.
+- **Selection bias**: the data doesn't represent the population. An online survey misses customers who don't use the internet.
+- **Availability bias**: over-weighting what's easy to recall or access, like the dramatic complaint everyone remembers, or the data that happened to be to hand.
+- **Overfitting / underfitting**: a model that memorises noise, or one too simple to capture the pattern.
+- **Framing**: the way results are presented changes how they're judged. "90% survival" vs "10% mortality".
+--- learn: More to know [beyond]
+- **Survivorship bias**: only looking at the "survivors" (successful products, customers who stayed) and missing the ones that disappeared.
+- **Anchoring**: relying too heavily on the first number you see.
+- **Simpson's paradox**: a trend in every group reverses when the groups are combined, because the group sizes differ.
+- **Response bias**: people answer surveys the way they think they should.
+--- learn: Reducing bias
+- Write down your **hypothesis** and what would prove it wrong, **before** looking.
+- Check **who's missing** from the data.
+- Look for evidence **against** your conclusion.
+- Get a colleague to **review** your work.
+- Report **uncertainty**, sample sizes and limitations.
+- Test results on **new data**.
+--- quiz
+A survey on a new app is only sent to people who already downloaded it. Which bias?
+* Confirmation bias || That's about your beliefs.
+*+ Selection bias || Right. The sample doesn't represent everyone.
+* Framing || That's about presentation.
+* Anchoring || That's about first numbers.
+--- quiz
+Studying only companies that succeeded to find "the secrets of success" risks…
+*+ Survivorship bias || Right. The failures might have done the same things.
+* Availability bias || Closely related, but survivorship is the specific bias.
+* Overfitting || That's about models.
+* Framing || Not about presentation.
+--- flash
+Q: Confirmation bias?
+A: Favouring evidence that supports **what you already believe**.
+Q: Selection bias?
+A: The data **doesn't represent** the population.
+Q: Availability bias?
+A: Over-weighting what's **easy to recall or access**.
+Q: Framing bias example?
+A: **"90% survival" vs "10% mortality"**: the same fact judged differently.
+Q: Survivorship bias?
+A: Looking only at **successes**, missing what dropped out.
+Q: Three ways to reduce bias?
+A: Pre-state hypotheses, **seek disconfirming evidence**, get a **peer review** (also check who's missing).
+
+=== sto-07 | UK GDPR in practice | 7
+--- why: The law behind the data
+UK GDPR (with the Data Protection Act 2018) governs how organisations handle personal data. Analysts work with it daily: knowing the essentials keeps your organisation compliant and you out of trouble.
+--- learn: Key terms
+- **Personal data**: any information relating to an identifiable living person (name, email, IP address, customer ID linked to a person).
+- **Processing**: anything you do with it: collecting, storing, analysing, sharing, deleting.
+- **Controller**: decides why and how the data is processed (usually your employer).
+- **Processor**: processes it on the controller's behalf (e.g. a cloud analytics provider).
+- **Data subject**: the person the data is about.
+--- learn: Six lawful bases
+Every processing activity needs one:
+1. **Consent**: freely given, specific, and as easy to withdraw as to give.
+2. **Contract**: needed to deliver a contract (processing an order).
+3. **Legal obligation**: required by law (tax records).
+4. **Vital interests**: protecting someone's life.
+5. **Public task**: official functions (e.g. the NHS, councils).
+6. **Legitimate interests**: a reasonable business purpose, balanced against people's rights.
+--- learn: People's rights
+- **Access** (subject access request, usually answered within **one month**)
+- **Rectification** (correct inaccurate data)
+- **Erasure** ("right to be forgotten", in some circumstances)
+- **Restrict** processing
+- **Data portability**
+- **Object** (e.g. to direct marketing, always)
+- Rights related to **automated decision-making** and profiling with legal or similarly significant effects
+
+Serious breaches can mean fines of up to **£17.5 million or 4% of global annual turnover**, whichever is higher, and personal data breaches must usually be reported to the **ICO** within **72 hours**.
+--- learn: What it means for analysts
+- Use data only for **compatible purposes**: analysing purchases to improve service is fine; repurposing health data for marketing isn't.
+- **Minimise**: drop columns you don't need, aggregate where possible.
+- **Pseudonymise** working data sets, and control access.
+- Don't keep extracts on laptops, USB sticks or personal accounts.
+- New high-risk uses (profiling, large-scale special category data, new technology) need a **DPIA** first.
+- If you suspect a breach (a file sent to the wrong person), **report it immediately**.
+--- quiz
+Which lawful basis typically covers processing a customer's address to deliver their order?
+* Consent || Possible, but contract is the natural basis.
+*+ Contract || Right. It's needed to fulfil the order.
+* Vital interests || That's for protecting life.
+* Public task || That's for official functions.
+--- quiz
+You emailed a spreadsheet of customer data to the wrong person. What now?
+*+ Report it immediately through your organisation's breach process || Right. The 72-hour clock may apply.
+* Ask them to delete it and say nothing || Breaches must be reported internally.
+* Wait to see if they complain || Delay makes things worse.
+* Nothing, it was an accident || Accidental breaches still count.
+--- flash
+Q: What is personal data?
+A: Information relating to an **identifiable living person**.
+Q: Controller vs processor?
+A: **Controller** decides why and how. **Processor** acts on its behalf.
+Q: Six lawful bases?
+A: **Consent, contract, legal obligation, vital interests, public task, legitimate interests.**
+Q: Deadline to respond to a subject access request?
+A: Usually **one month**.
+Q: Deadline to report a reportable breach to the ICO?
+A: **72 hours**
+Q: Maximum UK GDPR fine?
+A: **£17.5m or 4% of global turnover**, whichever is higher.
+
+=== sto-08 | Accessible dashboards and charts | 8
+--- why: Everyone should be able to read it
+Around 1 in 12 men and 1 in 200 women have colour vision deficiency, and many more people have low vision or use screen readers. An inaccessible dashboard excludes colleagues and customers, and public sector bodies in the UK have legal accessibility duties.
+--- learn: WCAG and POUR
+The **Web Content Accessibility Guidelines (WCAG)**, from the W3C, are the standard. Content must be:
+- **Perceivable**: everyone can see or hear it (contrast, alt text, captions).
+- **Operable**: usable with a keyboard, without time pressure, with no flashing content.
+- **Understandable**: clear language, predictable behaviour, helpful labels.
+- **Robust**: works with assistive technology such as screen readers.
+
+UK public sector websites must meet **WCAG 2.2 level AA**.
+--- learn: Colour and contrast
+- Text contrast of at least **4.5:1** against its background (**3:1** for large text and for chart elements such as lines and bars).
+- Never rely on **colour alone**: add labels, patterns, shapes or icons ("▲ 4%" in green, not just green).
+- Avoid **red–green** pairs; use colour-blind-safe palettes (Tableau has a "Color Blind" palette, and orange/blue works well).
+- Check designs with a contrast checker or a colour-blindness simulator.
+--- learn: Layout, text and interaction
+- Readable font sizes; don't cram the screen.
+- **Direct labels** on charts rather than legends that need matching.
+- Clear titles that state the point, and plain language.
+- **Alt text** or a text summary for each chart, so screen-reader users get the insight.
+- Keyboard-accessible filters; avoid hover-only information.
+- No flashing; let users pause animation.
+- Offer an accessible **data table** or download alongside the chart.
+--- ex: Tableau accessibility tips
+- Use Tableau's colour-blind palette and check contrast.
+- Add **titles and captions**, and fill in the description fields for screen readers.
+- Keep views simple: fewer marks, fewer filters.
+- Test with **View Data** and keyboard navigation, and publish so users can access the underlying table.
+--- quiz
+What does the P in POUR stand for?
+*+ Perceivable || Right.
+* Printable || Not part of WCAG.
+* Practical || No.
+* Public || No.
+--- quiz
+A KPI turns red or green with no other sign. What's the accessibility fix?
+* Use brighter red and green || Still colour-only and red–green.
+*+ Add a symbol or label (▲/▼, "below target") and use colour-blind-safe colours || Right.
+* Make the font bigger || Size doesn't fix colour reliance.
+* Add an animation || That can make things worse.
+--- flash
+Q: What does WCAG stand for?
+A: **Web Content Accessibility Guidelines**
+Q: The POUR principles?
+A: **Perceivable, operable, understandable, robust.**
+Q: Minimum contrast for normal text (AA)?
+A: **4.5:1** (3:1 for large text and chart elements).
+Q: Rule about colour?
+A: **Never rely on colour alone**: add labels, shapes or patterns.
+Q: How common is colour vision deficiency?
+A: About **1 in 12 men** and **1 in 200 women**.
+Q: What helps screen-reader users with charts?
+A: **Alt text** or a text summary, plus an accessible data table.
+
+=== sto-09 | Preparing a presentation | 7
+--- why: Most of a great presentation happens before you speak
+Knowing your purpose, audience and message, and building slides that support rather than compete with you, is what makes presentations feel effortless.
+--- learn: Five types of presentation
+- **Informative**: share facts clearly (a monthly performance update).
+- **Instructional**: teach how to do something (how to use the new dashboard).
+- **Arousing**: inspire interest or emotion around an idea (a vision for data culture).
+- **Persuasive**: convince people to accept a view (the case for a new courier).
+- **Decision-making**: present options and evidence so the audience decides now.
+
+Analysts most often give informative, persuasive and decision-making presentations.
+--- learn: Plan it
+- **Purpose**: what should the audience **know, feel or do** afterwards?
+- **Audience**: their role, knowledge, concerns and what they'll ask.
+- **Time**: plan for less than you're given; leave time for questions.
+- **Message**: your big idea in one sentence.
+- **Structure**: situation, complication, resolution (or answer first).
+- **Evidence**: the 3–5 strongest charts. Move the rest to an appendix.
+- **Rehearse** out loud and time it.
+--- learn: Slide design
+- **One message per slide**, stated in the title.
+- Few words: slides support you; they're not a script.
+- Large, simple charts with the key point **highlighted**.
+- Consistent colours (the same region is always the same colour).
+- Numbers rounded sensibly (£1.2m, not £1,213,447.62).
+- Accessible: good contrast, readable sizes, not colour-only.
+--- quiz
+"Here are three courier options, their costs and delivery times; we need a choice today." Which type?
+* Informative || It requires a choice.
+* Instructional || It's not teaching a process.
+*+ Decision-making || Right.
+* Arousing || It's not about inspiration.
+--- flash
+Q: Five types of presentation?
+A: **Informative, instructional, arousing, persuasive, decision-making.**
+Q: First question when planning?
+A: What should the audience **know, feel or do** afterwards?
+Q: Slide design rule?
+A: **One message per slide**, stated in the title.
+Q: Where do extra charts go?
+A: The **appendix**.
+
+=== sto-10 | Delivering with impact | 7
+--- why: How you say it matters
+The same findings can land flat or change a decision depending on delivery. Confidence, clarity and handling questions well build trust in you and your analysis.
+--- learn: Hook the audience
+Open with something that matters to **them**:
+- A striking number: "We lost 1,200 repeat customers last quarter."
+- A question: "What if one change could recover £250k a year?"
+- A short customer story or quote.
+
+Then state your main message and what you'll cover.
+--- learn: Delivery tips
+- **Eye contact** with the whole room (or the camera online).
+- **Posture**: stand or sit upright, use open gestures, don't hide behind the laptop.
+- **Voice**: slow down, pause after key numbers, vary tone.
+- **Dress** for the audience and setting, so nothing distracts from the message.
+- **Signpost**: "The first finding…", "So what does this mean?"
+- **Walk through charts**: say what the axes show, then the point. Never assume people see what you see.
+- Finish with a clear **ask** or **next step**.
+--- learn: Live vs recorded
+**Live**: rehearse with the actual setup, have a backup (PDF), read the room, and adapt.
+
+**Recorded**: be concise (no audience to slow you down), script your opening and close, keep the camera at eye level with good lighting and sound, and add captions for accessibility.
+--- ex: Handling questions
+- **Listen** to the whole question; repeat or rephrase it if useful.
+- Answer briefly and honestly. "I don't know yet, I'll check and come back to you today" beats guessing.
+- If someone challenges your findings, ask what they've seen, check whether there's context you missed, and point to the evidence calmly.
+- Prepare for the **likely** questions: data sources, sample size, cost, risks, "what if we do nothing?"
+--- quiz
+Asked a question you can't answer, you should…
+* Guess confidently || A wrong answer damages trust.
+*+ Say you'll check and follow up by a specific time || Right.
+* Change the subject || That looks evasive.
+* Say the question is irrelevant || Not respectful.
+--- flash
+Q: Three ways to hook an audience?
+A: A **striking number**, a **question**, or a short **story/quote**.
+Q: How do you present a chart?
+A: Explain **what it shows** (axes), then **the point**.
+Q: Key tip for recorded presentations?
+A: Be **concise**, script the opening and close, add **captions**.
+Q: How should a presentation end?
+A: With a clear **ask or next step**.
+
+=== sto-11 | Stakeholders, value and adoption | 8
+--- why: Communication is a two-way street
+What stakeholders **ask for** isn't always what they **need**. Understanding the difference, handling disagreement and getting your work adopted are what turn an analyst into a trusted adviser.
+--- learn: Three levels of meaning
+- **What they say**: "We need a report on antibiotic prescriptions."
+- **What they mean**: "Is the new antibiotic being used appropriately across regions?"
+- **What they need**: data showing prescribing patterns by region and patient group, in time for the next review, presented so clinicians can act.
+
+Get there with two-way conversation: ask why, play back your understanding, and agree it before starting.
+--- learn: Demonstrating value
+Show impact in **business terms**:
+- money saved or earned (£)
+- time saved (hours per week)
+- risk reduced (errors, complaints, compliance issues)
+- better experience (satisfaction, waiting times)
+
+Track what happened after your recommendation was adopted: that's your evidence for the next project, and for your CV.
+--- learn: Handling conflict
+Common causes: **different perspectives** (finance wants cost cuts, operations wants quality), feeling **unheard**, unclear **scope**, and disputed **data**.
+- Find out **why** they hold their view.
+- Look for **shared goals** (both want the organisation to do well).
+- Use clear **agendas**, minutes and agreed actions.
+- Let the **data** arbitrate: agree definitions and sources first.
+- **Escalate** respectfully if needed.
+--- learn: Deploying dashboards and driving adoption [beyond]
+- **Deploy** where users already work (Tableau Server/Cloud, the intranet, Teams), with the right permissions and security.
+- **Launch** it: a short demo, a one-page guide, a named contact.
+- **Gather feedback** after launch and keep improving.
+- **Maintain**: monitor data refreshes and fix errors quickly, because trust is lost fast.
+- **Measure use**: if nobody opens it, find out why. Is it relevant? Too complex?
+--- quiz
+A stakeholder says "I need all the sales data". What's the best response?
+* Send every table you have || That may not meet their need.
+*+ Ask what decision it's for, then agree what they actually need || Right. Get from what they say to what they need.
+* Refuse || Unhelpful.
+* Build a huge dashboard || Too much without understanding the need.
+--- real: Interview question
+Q: "How do you make sure your analysis is actually used?"
+I involve stakeholders from the start: agree the decision it supports, the success measures and the deadline. I share early drafts so there are no surprises, present findings in business terms with a clear recommendation and owner, and make outputs easy to use (a focused dashboard, a one-page summary). Afterwards I follow up on what changed and measure the impact, which also tells me what to improve next time.
+--- flash
+Q: Three levels of meaning?
+A: What they **say**, what they **mean**, what they **need**.
+Q: How do you demonstrate value?
+A: In business terms: **money, time, risk, customer experience**.
+Q: Four causes of stakeholder conflict?
+A: **Different perspectives**, feeling **unheard**, unclear **scope**, disputed **data**.
+Q: How do you drive dashboard adoption?
+A: Deploy where users work, **launch** with a demo, gather **feedback**, **maintain** trust, **measure** usage.

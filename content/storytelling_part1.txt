@@ -1,0 +1,202 @@
+=== sto-01 | What data storytelling is | 6
+--- why: Numbers don't speak for themselves
+A spreadsheet of results rarely changes anyone's mind. A clear story ("customers love us, but late deliveries are pushing a third of them away, and here's the fix") gets remembered, repeated and acted on. Storytelling is how analysis turns into decisions.
+--- learn: Three ingredients
+Data storytelling combines:
+- **Data**: accurate, relevant analysis. The foundation.
+- **Visuals**: charts that make the pattern obvious.
+- **Narrative**: the explanation of what it means and why it matters to **this** audience.
+
+Data + narrative **explains**. Data + visuals **enlightens**. Visuals + narrative **engages**. All three together **drive change**.
+--- learn: Why stories work
+- People remember stories far better than isolated facts.
+- A story gives **context**: why the number matters.
+- It creates **tension and resolution**: a problem, then a way forward.
+- It's **audience-centred**: built around what they care about, not around your analysis steps.
+--- warn: Not a list of everything you did
+The most common mistake is presenting your **process** ("first I cleaned the data, then I ran 14 charts…"). Your audience wants the **findings** and what to do. Keep the method short, and save details for questions or an appendix.
+--- quiz
+Which combination "drives change" in data storytelling?
+* Data and visuals only || That enlightens but lacks a narrative.
+* Narrative and visuals only || That engages but lacks evidence.
+*+ Data, visuals and narrative together || Right.
+* Data alone || Data rarely speaks for itself.
+--- flash
+Q: Three ingredients of data storytelling?
+A: **Data, visuals, narrative.**
+Q: Why do stories beat raw numbers?
+A: They're **memorable**, give **context**, and lead to **action**.
+Q: Most common storytelling mistake?
+A: Presenting your **process** instead of your **findings and recommendation**.
+
+=== sto-02 | Structuring the story | 8
+--- why: A shape the audience can follow
+Busy people need to know quickly where you're taking them. A simple, proven structure makes your message clear, and makes you look confident.
+--- learn: Situation, complication, resolution
+- **Situation**: the context everyone agrees on. "Online sales grew 20% last year."
+- **Complication**: the problem or change. "But repeat customers fell from 40% to 31% since March."
+- **Resolution**: what the data shows and what to do. "Late deliveries explain most of the drop; switching courier in the North could recover £250k a year."
+
+It's the same shape as any good story: a beginning, a conflict and an ending.
+--- learn: Lead with the answer
+Senior audiences usually want the **conclusion first** (the **pyramid principle**): start with the main message, then the 2–4 key supporting points, then the evidence behind each. If they're convinced early, you can skip detail; if they challenge, you have it ready.
+
+Test: can you state your **big idea** in one sentence, including what's at stake? "If we don't fix delivery times in the North, we'll keep losing about £20k a month of repeat business."
+--- ex: Action titles
+Each slide or chart gets a title that states its **point**:
+- Weak: "Repeat purchase rate by region, 2026"
+- Strong: "Repeat purchases fell fastest in the North, where deliveries are slowest"
+
+Reading only the titles in order should tell the whole story.
+--- learn: The three-minute story
+If you only had three minutes (or one lift ride with the CEO), what would you say? Writing this first forces you to know your message before you build slides. Everything else in the presentation supports it.
+--- quiz
+"Online sales grew 20% last year" is which part of SCR?
+*+ Situation || Right. The context everyone agrees on.
+* Complication || That's the problem.
+* Resolution || That's the answer and action.
+* Recommendation || That comes in the resolution.
+--- quiz
+What makes a strong action title?
+* The chart type, e.g. "Bar chart" || That describes the chart, not the point.
+*+ A sentence stating the finding || Right.
+* The data source || Put that in a footnote.
+* One word || Too vague.
+--- flash
+Q: SCR structure?
+A: **Situation, complication, resolution.**
+Q: What is the pyramid principle?
+A: **Answer first**, then supporting points, then evidence.
+Q: What is the "big idea"?
+A: Your **main message in one sentence**, including what's at stake.
+Q: What is an action title?
+A: A slide or chart title that **states the finding**.
+Q: Titles-only test?
+A: Reading just the titles should **tell the whole story**.
+
+=== sto-03 | Responsible storytelling | 7
+--- why: Persuasive but honest
+Stories persuade, and that's exactly why they can mislead. Pressure to show good results, personal opinions or a manager's agenda can bend a story. Your credibility depends on telling it fairly.
+--- learn: Three rules for analysts
+Adapted from McKinsey's Keith McNulty, the course's guide:
+1. Analysis and its narrative should be tied to a **clear question**.
+2. Build the narrative only **after** the analysis is complete, the results are validated and the **weaknesses are highlighted**.
+3. Settle on **valid, defensible conclusions** before thinking about presentation.
+
+In short: decide what's **true** first, then how to **tell** it, not the other way round.
+--- warn: Ways stories mislead
+- **Cherry-picking**: showing only the periods, regions or metrics that support the message.
+- **Truncated axes**: bar charts not starting at zero exaggerate differences.
+- **Hiding uncertainty**: small samples or wide error ranges left out.
+- **Correlation as causation**: "customers who use the app spend more, so the app makes them spend".
+- **Selective comparisons**: comparing with an unusually bad month to make growth look big.
+- **Leaving out caveats** because they complicate the message.
+--- learn: Honest doesn't mean dull
+You can still have a clear, confident message. State caveats plainly and briefly ("based on 3 months of data; we'll confirm with Q4"), show the full context (the whole time range, the comparison group), and separate **what the data shows** from **what you recommend**.
+--- quiz
+When should you build the narrative?
+* Before the analysis, so you know what to look for || That risks confirmation bias.
+*+ After the analysis is complete and validated, with weaknesses noted || Right.
+* While collecting data || Too early.
+* Only if asked || A narrative is needed to communicate.
+--- quiz
+A manager asks you to show only the three months where sales grew. What's the issue?
+*+ Cherry-picking: it gives a misleading picture of performance || Right.
+* No issue if the numbers are accurate || Accurate but selective is still misleading.
+* It's a visual design problem || It's an integrity problem.
+* Three months is too many || The issue is selectivity.
+--- flash
+Q: McNulty's three rules, in short?
+A: Tie to a **question**; build the narrative only **after validated analysis** (with weaknesses noted); settle **defensible conclusions** before presentation.
+Q: What is cherry-picking?
+A: Showing only the data that **supports your message**.
+Q: Name four ways data stories mislead.
+A: **Cherry-picking**, **truncated axes**, **hiding uncertainty**, **correlation as causation** (also selective comparisons, missing caveats).
+Q: How do you include caveats without weakening the story?
+A: State them **briefly and plainly**, separate from the recommendation.
+
+=== sto-04 | Data ethics | 7
+--- why: Legal isn't the same as right
+Something can be technically legal and still harm people or destroy trust. Data ethics asks whether you **should**, not just whether you **can**. As analysts handle more personal data and automated decisions, it's a core professional skill.
+--- learn: Ethical values to weigh
+- **Beneficence / non-maleficence**: do good, avoid harm.
+- **Autonomy**: respect people's right to make their own choices (and consent).
+- **Privacy**: protect personal information.
+- **Justice and fairness**: don't disadvantage groups.
+- **Safety**: protect people's physical and psychological wellbeing.
+- **Transparency and accountability**: be able to explain and own your work.
+--- ex: Case: the "Flemish Scrollers"
+In 2021 an artist built software that watched the Belgian parliament's public livestream, used face recognition to spot politicians looking at their phones, and posted tagged clips of them on social media.
+
+The video was public and the technology widely available. But consider the values: **privacy** (automated face recognition and tagging of individuals), **autonomy** (no consent), **justice** (context: they might be reading briefing papers), against the benefit of **accountability** for public officials. Reasonable people disagree, which is exactly why a structured approach helps.
+--- learn: Making an ethical decision
+A structured approach, based on the course's Demand–Control Schema:
+1. **Define the issue**: what's being asked, and who's affected?
+2. **Identify the demands**: legal, organisational, personal and stakeholder pressures.
+3. **Consider the values** at stake (above) and possible harms.
+4. **List the options** (controls): change the method, aggregate the data, seek consent, escalate, decline.
+5. **Decide, document and review**: record your reasoning, and raise concerns with your manager or DPO.
+--- quiz
+Which value is mainly about avoiding harm?
+* Autonomy || That's about choice and consent.
+*+ Non-maleficence || Right.
+* Transparency || That's about openness.
+* Justice || That's about fairness.
+--- real: Interview question
+Q: "What would you do if asked to use data in a way you thought was unethical?"
+I'd first make sure I understood the request and its purpose, because sometimes there's context I'm missing. Then I'd explain my concern specifically (for example, that it uses personal data beyond the purpose it was collected for, or could unfairly disadvantage a group) and suggest an alternative that still meets the business need, such as aggregated or anonymised data. If the concern remained, I'd escalate it through the proper route, such as the data protection officer, and document it. I wouldn't proceed with something unlawful.
+--- flash
+Q: Six data ethics values?
+A: **Beneficence/non-maleficence, autonomy, privacy, justice, safety, transparency/accountability.**
+Q: Legal vs ethical?
+A: **Legal** = allowed by law. **Ethical** = right to do. Something legal can still be harmful.
+Q: Five steps for an ethical decision?
+A: **Define the issue, identify demands, weigh values, list options, decide and document.**
+Q: Who do you escalate data protection concerns to?
+A: Your manager and the **DPO** (data protection officer).
+
+=== sto-05 | Sensitive data and de-identification | 8
+--- why: Share insight, not identities
+Reports, dashboards and data shared with partners can expose individuals, sometimes in ways nobody intended. De-identification lets you share useful information while protecting the people behind it.
+--- learn: De-identification techniques
+- **Pseudonymisation**: replace identifiers with codes or tokens (masking, scrambling, tokenisation). Still personal data under UK GDPR, because it can be re-linked with the key.
+- **Anonymisation**: no one can be identified by any reasonable means. Then it's no longer personal data, but true anonymisation is hard.
+- **Aggregation**: report totals and averages instead of individual rows.
+- **Data binning**: group values into ranges (age 30–39, not 34; region, not full postcode).
+- **k-anonymity**: make sure each person is indistinguishable from at least **k − 1** others on identifying fields.
+- **Randomisation / noise**: slightly alter values so individuals can't be pinned down while overall patterns hold.
+- **Suppression**: hide small counts (e.g. groups under 5 or 10).
+--- warn: Re-identification
+Removing names isn't enough. A combination like **postcode + date of birth + gender** can identify most people. Small groups in dashboards ("the only female manager in the Leeds office") can reveal individuals even in "aggregated" data. Always ask: could someone who **knows** this person recognise them?
+--- ex: Making a survey shareable
+Raw: name, email, age 34, female, married, LS6 4AB, "favourite: oak table".
+Shareable version:
+- remove **name and email**
+- age → **30–39**
+- postcode → **LS6** (district only)
+- check that every combination of age band, gender and district has at least **5** people, and suppress or merge groups that don't
+--- learn: Special category data
+UK GDPR gives extra protection to **special category** data: racial or ethnic origin, political opinions, religious or philosophical beliefs, trade union membership, genetic data, biometric data (for identification), health, and sex life or sexual orientation. Criminal offence data has similar safeguards. Use it only with a specific legal condition, extra security and usually a **DPIA**.
+--- quiz
+Which is still personal data under UK GDPR?
+*+ Pseudonymised data, where a key can re-link records to people || Right.
+* Fully anonymised data || That's outside UK GDPR.
+* National totals of sales || Not about individuals.
+* A weather data set || Not personal data.
+--- quiz
+A dashboard shows "1 employee aged 60+ in the Bath office was absent 40 days". The problem?
+* The chart type || Not the issue.
+*+ The small group makes the individual identifiable || Right. Suppress or merge small counts.
+* 40 days is too many to show || The issue is identifiability.
+* Nothing, it's aggregated || One person isn't meaningfully aggregated.
+--- flash
+Q: Pseudonymisation vs anonymisation?
+A: **Pseudonymised** = re-identifiable with a key (still personal data). **Anonymised** = not identifiable by reasonable means.
+Q: What is k-anonymity?
+A: Each person is indistinguishable from at least **k − 1 others**.
+Q: What is data binning?
+A: Grouping values into **ranges** (age 30–39).
+Q: Why suppress small counts?
+A: Small groups can **reveal individuals**.
+Q: Name four types of special category data.
+A: **Health, ethnicity, religion, sexual orientation** (also political opinions, trade union, genetic, biometric).

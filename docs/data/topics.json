@@ -101,7 +101,8 @@
   "id": "storytelling",
   "name": "Data Storytelling",
   "icon": "message",
-  "blurb": "Turning analysis into insight, presentations and decisions."
+  "blurb": "Structure data stories, present with impact, and communicate responsibly: ethics, bias, de-identification, UK GDPR and accessibility.",
+  "file": "data/storytelling.json"
  },
  {
   "id": "recommendations",
