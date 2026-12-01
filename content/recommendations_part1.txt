@@ -1,0 +1,241 @@
+=== rec-01 | From insight to action | 7
+--- why: "So what do I do with this?"
+An analyst spends months on sales data and proudly reports: "Revenue is up 50% on last year." The sales director asks, "So what do I do with that?" Insights only create value when someone can **act** on them. A survey cited in the course found only **3% of around 6,300 executives** felt they had the information they needed to make effective decisions.
+--- learn: The insight-to-action gap
+The gap between **insights from analysis** and **business actions**. It opens when analysts report what they found without saying what it means for each stakeholder or what they should do.
+
+Close it by:
+- seeing the insight from each **stakeholder's** perspective
+- explaining **why** it happened, not just **what**
+- linking it to a **decision** and an **owner**
+- quantifying the **impact** of acting (or not acting)
+--- learn: What makes an insight actionable
+- **Aligned with strategic objectives**: tied to goals and KPIs people are already measured on.
+- **Presented in context**: benchmarks, history, targets or industry norms show whether it matters.
+- **Relevant** to the audience's role and decisions.
+- **Specific**: who, where, how much, not "customers are unhappy".
+- **Timely**: in time to influence the decision.
+- **Clear**: understandable without your notebook.
+--- ex: Insight vs actionable insight
+**Insight**: "Revenue is up 50% year on year."
+
+**Actionable**: "Revenue is up 50%, driven almost entirely by the new subscription bundle in the South, where uptake is 3× other regions. Rolling the bundle and its promotion out to the North and Midlands could add an estimated £400k next year. Recommend a 3-month pilot in the North, owned by the regional sales lead."
+--- quiz
+What turns an insight into an actionable insight?
+* More decimal places || Precision isn't the issue.
+*+ Linking it to a specific decision, owner and impact, in context || Right.
+* A bigger chart || Presentation alone doesn't create action.
+* More data || More data without direction doesn't help.
+--- flash
+Q: What is the insight-to-action gap?
+A: The gap between **what the analysis found** and **what the business does** about it.
+Q: Six qualities of an actionable insight?
+A: **Aligned, in context, relevant, specific, timely, clear.**
+Q: Four ways to close the insight-to-action gap?
+A: Stakeholder **perspective**, explain **why**, link to a **decision and owner**, quantify **impact**.
+
+=== rec-02 | Writing strong recommendations | 8
+--- why: Make it easy to say yes
+A good recommendation answers every question a decision-maker will ask before they ask it: what, why, how much, what could go wrong, who does it, and how will we know it worked?
+--- learn: The anatomy of a recommendation
+1. **The action**: what should be done, specifically.
+2. **The evidence**: the key finding(s) behind it.
+3. **The impact**: expected benefit in money, time, risk or customers.
+4. **The cost and effort**: what it takes.
+5. **Risks and assumptions**: what could make it wrong.
+6. **The owner and timeline**: who does it, by when.
+7. **How to measure success**: the metric and the target, ideally tested (pilot or A/B test).
+--- ex: A full recommendation
+"**Switch the North region to Courier B from January**.
+- *Evidence*: late deliveries in the North (18% vs 6% elsewhere) explain most of the fall in repeat purchases.
+- *Impact*: recovering half the lost repeat customers is worth about £120k a year.
+- *Cost*: £15k extra per year in delivery fees.
+- *Risk*: Courier B's capacity in peak season is unproven.
+- *Owner*: the logistics manager.
+- *Measure*: a 3-month pilot, tracking on-time rate and repeat purchases against the Midlands."
+--- learn: Prioritising several recommendations
+Plot them on an **impact vs effort** matrix:
+- **High impact, low effort**: **quick wins**. Do first.
+- **High impact, high effort**: **major projects**. Plan them.
+- **Low impact, low effort**: **fill-ins**. Do if there's time.
+- **Low impact, high effort**: **avoid**.
+
+Present 2–3 prioritised recommendations, not ten equal ones.
+--- quiz
+Which is the strongest recommendation?
+* "Improve delivery" || Too vague.
+* "Customers don't like late deliveries" || That's an insight, not an action.
+*+ "Pilot Courier B in the North for 3 months, owned by logistics, targeting 90% on-time" || Right. Specific, owned, measurable.
+* "Do more analysis" || Sometimes needed, but not a business action.
+--- quiz
+A recommendation with high impact and low effort is a…
+*+ Quick win: do it first || Right.
+* Major project || That's high effort.
+* Fill-in || That's low impact.
+* Thing to avoid || That's low impact, high effort.
+--- flash
+Q: Seven parts of a strong recommendation?
+A: **Action, evidence, impact, cost, risks/assumptions, owner/timeline, success measure.**
+Q: Impact vs effort: four quadrants?
+A: **Quick wins**, **major projects**, **fill-ins**, **avoid**.
+Q: How many recommendations should you lead with?
+A: **2–3 prioritised** ones.
+Q: How do you prove a recommendation worked?
+A: A **pilot or A/B test**, with a metric and target agreed in advance.
+
+=== rec-03 | Forecasting principles | 7
+--- why: Plan for what's coming
+Stock, staffing, budgets and cash flow all depend on what's expected to happen next. A good forecast helps the business prepare; a bad one, or one trusted too much, is expensive.
+--- learn: What makes a forecast useful
+A useful forecast is:
+- linked to a clear **business question** and **decision** (stock, staffing, cash?)
+- based on relevant **historical data**
+- made at the right **level of detail** (daily per store? monthly per region?)
+- for the right **horizon** (how far ahead)
+- **checked** against actual outcomes
+- explained with **assumptions and limitations**
+- used to **support** judgement, not replace it
+--- learn: Qualitative vs quantitative methods
+**Qualitative** (judgement-based), used when there's little history (a new product):
+- **Expert opinion**: experienced staff estimate.
+- **Delphi method**: experts estimate anonymously over several rounds until they converge.
+- **Market research**: surveys and customer intent.
+
+**Quantitative** (data-based):
+- **Time series / extrapolative**: use the past of the **same variable** (trend, seasonality) to project forward.
+- **Causal / multivariate**: use **other variables** that drive the outcome (price, marketing, weather), for example regression.
+--- warn: Forecasts are always wrong (a bit)
+A forecast is a best estimate with **uncertainty**. Always give a **range** (a prediction interval), and say what could break it: a new competitor, a price change, a pandemic. The further ahead you forecast, the wider the range should be.
+--- quiz
+A company is launching a brand-new product with no sales history. Best forecasting approach?
+*+ Qualitative methods such as expert opinion, Delphi or market research || Right.
+* A moving average of past sales || There are no past sales.
+* Extrapolating a trend || There's no trend to extend.
+* Skip forecasting || Planning still needs an estimate.
+--- quiz
+What is the forecast horizon?
+* The chart's x-axis || Not quite.
+*+ How far into the future the forecast goes || Right.
+* The accuracy of the forecast || That's error.
+* The first data point || No.
+--- flash
+Q: Qualitative vs quantitative forecasting?
+A: **Qualitative** = judgement (experts, Delphi, research). **Quantitative** = data (time series, causal models).
+Q: What is the Delphi method?
+A: Experts estimate **anonymously** over several rounds until they converge.
+Q: Time series vs causal forecasting?
+A: **Time series** uses the variable's own past. **Causal** uses other driving variables.
+Q: Why give a range, not one number?
+A: Forecasts are **uncertain**, and the range widens with the horizon.
+Q: Seven traits of a useful forecast?
+A: Clear **question**, relevant **history**, right **detail**, right **horizon**, **checked**, **assumptions stated**, **supports judgement**.
+
+=== rec-04 | Time series and moving averages | 8
+--- why: Patterns over time
+Most business data is recorded over time: daily orders, weekly visits, monthly revenue. Breaking a series into its parts and smoothing out the noise makes the underlying pattern visible, and gives you a simple first forecast.
+--- learn: Components of a time series
+- **Trend**: the long-term direction (growing, declining).
+- **Seasonality**: a pattern repeating over a fixed period (December peaks, weekend dips).
+- **Cycles**: longer, irregular ups and downs (economic cycles).
+- **Noise (irregular)**: random variation left over.
+
+Always plot the series first: your eyes spot trend and seasonality quickly.
+--- ex: A moving average in Pandas
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    'month': pd.date_range('2025-01-01', periods=12, freq='MS'),   # month starts
+    'units': [120, 132, 128, 140, 151, 149, 160, 171, 165, 178, 190, 186]})
+
+sales['ma3'] = sales['units'].rolling(window=3).mean()   # 3-month moving average
+```
+| Month | Units | 3-month MA |
+|---|---|---|
+| Jan | 120 | – |
+| Feb | 132 | – |
+| Mar | 128 | 126.7 |
+| Apr | 140 | 133.3 |
+| … | … | … |
+| Dec | 186 | 184.7 |
+
+The first two months are empty because a 3-month window needs three values.
+--- learn: Simple forecasting methods
+- **Naive**: next period = the last actual (186 for January).
+- **Moving average**: next period = the average of the last n periods: (178 + 190 + 186) ÷ 3 = **184.7**.
+- **Seasonal naive**: next period = the same period last year (good for strongly seasonal data).
+- **Trend line**: fit a straight line through time (linear regression) and extend it.
+- **Exponential smoothing and ARIMA** [beyond]: weight recent data more and model trend and seasonality (statsmodels `ExponentialSmoothing`, `ARIMA`).
+--- warn: Moving averages lag behind trends
+Because a moving average looks backwards, on a **rising** series it's always **too low**. Here sales grow by about 6 units a month, so the 3-month average forecast trails behind. That's why the next lesson tests methods against actual results before choosing one.
+--- quiz
+December sales always spike, every year. Which component is that?
+* Trend || Trend is the long-term direction.
+*+ Seasonality || Right. It repeats over a fixed period.
+* Noise || Noise is random.
+* Cycle || Cycles are irregular and longer.
+--- quiz
+Last three months: 178, 190, 186. What's the 3-month moving-average forecast?
+* 186 || That's the naive forecast.
+*+ 184.7 || Right. (178 + 190 + 186) ÷ 3.
+* 190 || That's the maximum.
+* 554 || That's the sum.
+--- flash
+Q: Four components of a time series?
+A: **Trend, seasonality, cycles, noise.**
+Q: 3-month moving average in Pandas?
+A: `df['col'].rolling(window=3).mean()`
+Q: Naive forecast?
+A: Next value = **the last actual value**.
+Q: Seasonal naive forecast?
+A: Next value = **the same period last year**.
+Q: Weakness of moving averages on trending data?
+A: They **lag**: too low when rising, too high when falling.
+
+=== rec-05 | Testing and explaining forecasts | 8
+--- why: Prove it before you trust it
+Any method produces a number. The question is which number is closest to reality. Testing forecasts on recent history, then tracking them against actuals, tells you how much to rely on them.
+--- ex: Backtesting
+Hold back the **latest** periods, forecast them using only earlier data, and compare. Here, October–December forecasts (one month ahead each time):
+
+| Method | MAE | MAPE |
+|---|---|---|
+| Naive (last month) | 9.7 | 5.3% |
+| 3-month moving average | 13.2 | 7.1% |
+| Linear trend (Jan–Sep) | 3.7 | 2.0% |
+
+The **trend line** wins because sales are steadily rising (about +6 units a month); the moving average lags most.
+--- learn: Forecast error measures
+- **MAE** (mean absolute error): the average size of the error, in units. "Off by about 4 units a month."
+- **MAPE** (mean absolute percentage error): the average error as a % of actual. Easy to compare across products, but it misbehaves when actuals are near zero.
+- **RMSE**: like MAE but punishes big misses more.
+- **Bias**: are you consistently **over** or **under** forecasting? A consistent bias is fixable.
+--- warn: Time order matters
+Never randomly shuffle time series data into train and test sets: you'd be using the future to predict the past. Always train on **earlier** data and test on **later** data, and re-check accuracy as new actuals arrive.
+--- ex: Explaining a forecast to stakeholders
+"We expect around **190–200 units in January** (most likely 196), assuming growth continues at about 6 units a month and there are no stock shortages. Over the last quarter this method was within about 2% of actual sales. If the new competitor launches as planned, we'd expect the lower end. We'll update the forecast monthly."
+
+A **range**, the **assumptions**, the **track record** and **what would change it**.
+--- quiz
+Which method won the backtest, and why?
+*+ The linear trend, because sales were steadily rising || Right.
+* The moving average, because it smooths noise || It smooths, but lags the trend.
+* The naive method, because it's simplest || Better than the MA here, but not the best.
+* All performed equally || Errors differed a lot.
+--- quiz
+Why not shuffle time series data before splitting?
+* It's slower || Speed isn't the issue.
+*+ The model would learn from the future to predict the past || Right.
+* Pandas can't shuffle dates || It can.
+* Shuffling removes seasonality from the data || The data stays, but the test becomes invalid.
+--- flash
+Q: What is backtesting?
+A: Forecasting **past periods you held back** and comparing with actuals.
+Q: MAE vs MAPE?
+A: **MAE** = average error in **units**. **MAPE** = average error as a **percentage**.
+Q: What is forecast bias?
+A: **Consistently over- or under-forecasting.**
+Q: How do you split time series data?
+A: Train on **earlier**, test on **later** periods.
+Q: Four things to say when presenting a forecast?
+A: The **range**, the **assumptions**, the **track record (accuracy)**, and **what would change it**.

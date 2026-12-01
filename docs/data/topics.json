@@ -108,6 +108,7 @@
   "id": "recommendations",
   "name": "Business Recommendations",
   "icon": "bulb",
-  "blurb": "From findings to recommendations stakeholders act on."
+  "blurb": "Turn insights into action: strong recommendations, forecasting, persuasive pitches, negotiation, reproducible work and generative AI.",
+  "file": "data/recommendations.json"
  }
 ]

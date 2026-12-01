@@ -1,0 +1,276 @@
+=== rec-06 | Presenting recommendations | 8
+--- why: Lead with the decision
+Analysts often present work in the order they did it: cleaned, explored, charted, modelled, found something. Stakeholders get lost before the point arrives. A recommendation presentation starts with the **business message**.
+--- learn: Analysis vs recommendation presentations
+| Weak | Strong |
+|---|---|
+| Starts with the technical process | Starts with the question or recommendation |
+| Too many charts | Only charts that support the decision |
+| Every step in detail | Key evidence, clearly and briefly |
+| Hides uncertainty | States assumptions and limits honestly |
+| Ends with "any questions?" | Ends with a decision or next step |
+--- learn: The three-slide structure
+For a short stakeholder update:
+1. **Recommendation upfront**: the business question, the recommendation and a one-sentence summary.
+2. **Evidence**: one clear chart and two or three key observations.
+3. **Decision and next steps**: risks, limitations, extra data needed and the recommended next action.
+
+Everything else goes in an appendix, ready for questions.
+--- ex: Case: Derek's house-price forecast
+Derek, a developer, must decide what type of houses to build. A moving-average forecast of prices by bedroom count suggests **one-bedroom** homes are rising fastest.
+
+A good recommendation **doesn't** say "build one-bedroom homes". It says: "One-bedroom prices are rising fastest, so they're **worth investigating further**. But **sale price isn't profit**. Before deciding, we need build costs, local demand, planning rules and time to sell. Next step: get cost estimates for each house type and compare expected margins."
+
+Be clear about what the analysis **can** and **can't** decide.
+--- learn: Pre-presentation checklist
+- Can I explain the recommendation in **one sentence**?
+- Does each slide have **one clear purpose**?
+- Does every chart **support** the recommendation?
+- Have I removed unnecessary **technical detail**?
+- Have I stated **assumptions and limitations**?
+- Is the **next step** clear?
+- Could the audience understand it **without my notebook**?
+--- quiz
+What should slide 1 of a recommendation presentation contain?
+* The data-cleaning steps || Process belongs in an appendix.
+*+ The business question and the recommendation, summarised in one sentence || Right.
+* Every chart from the analysis || Too much.
+* "Any questions?" || That's the end, and even then a next step is better.
+--- quiz
+In Derek's case, why can't the price forecast alone decide what to build?
+*+ Sale price isn't profit: costs, demand and planning also matter || Right.
+* Forecasts are always wrong || They're uncertain, not useless.
+* One-bedroom homes never sell || No evidence for that.
+* The data was too recent || Not the issue.
+--- flash
+Q: Three-slide structure?
+A: **Recommendation upfront → evidence → decision and next steps.**
+Q: How should a recommendation presentation end?
+A: With a **decision, action or next step**, not just "any questions?"
+Q: Lesson from Derek's case?
+A: Be clear what the analysis **can't** decide: **price isn't profit**.
+Q: Where does technical detail go?
+A: The **appendix**, ready for questions.
+
+=== rec-07 | Communication challenges and elevator pitches | 7
+--- why: Your message has to survive the journey
+Between your analysis and the stakeholder's decision, the message can get lost: a bad connection, jargon, or a point that never lands. Knowing the challenges, and practising a tight pitch, keeps it intact.
+--- learn: Three kinds of communication challenge
+- **Technical**: the message doesn't **arrive** clearly: poor connection, unreadable charts on a small screen, bad audio. Fix: test the setup, send materials beforehand, have a PDF backup.
+- **Semantic**: the message is **misunderstood**: jargon ("p-value", "RMSE"), ambiguous terms ("active customer"), language differences. Fix: plain language, agreed definitions, fewer words on slides.
+- **Effectiveness**: the message is understood but **doesn't lead to action**: no clear ask, not relevant to them. Fix: tie it to their goals, give a specific next step and an owner.
+--- learn: The elevator pitch
+A clear, memorable summary that can convince someone in **20–30 seconds**, the length of a lift ride. If you can't pitch your recommendation that quickly, you probably don't know your message well enough yet.
+
+A simple structure:
+1. **Hook**: why it matters to them
+2. **Problem**: what's happening
+3. **Solution**: your recommendation
+4. **Value**: the benefit, ideally in £
+5. **Call to action**: what you need from them
+--- ex: Monroe's Motivated Sequence
+A persuasive structure the course uses for pitches:
+1. **Attention**: "We lost 1,200 repeat customers last quarter."
+2. **Need**: "Most of them had late deliveries in the North."
+3. **Satisfaction**: "Switching courier there fixes the main cause."
+4. **Visualisation**: "Recovering half of them is worth about £120k a year."
+5. **Action**: "Can we approve a 3-month pilot from January?"
+
+Say it out loud: it takes about 20 seconds.
+--- quiz
+Stakeholders understood your findings but nothing happened. Which challenge?
+* Technical || The message arrived.
+* Semantic || They understood it.
+*+ Effectiveness || Right. It didn't lead to action.
+* None || The goal is action.
+--- quiz
+What's the final step of Monroe's Motivated Sequence?
+* Attention || That's first.
+* Visualisation || That's fourth.
+*+ Action || Right. A clear call to action.
+* Need || That's second.
+--- flash
+Q: Three types of communication challenge?
+A: **Technical** (it doesn't arrive), **semantic** (misunderstood), **effectiveness** (no action).
+Q: How long is an elevator pitch?
+A: **20–30 seconds**
+Q: Five parts of an elevator pitch?
+A: **Hook, problem, solution, value, call to action.**
+Q: Monroe's Motivated Sequence?
+A: **Attention, need, satisfaction, visualisation, action.**
+
+=== rec-08 | Negotiating with stakeholders | 7
+--- why: Recommendations often meet resistance
+A director disagrees with your findings, a manager wants a different deadline, or you need budget for new tools. Negotiating well gets good outcomes **and** keeps relationships intact, which matters because you'll work with these people again.
+--- learn: Five negotiation styles
+- **Competing**: push for your outcome. Fast and firm, but can damage relationships. For urgent or non-negotiable issues (e.g. a legal requirement).
+- **Accommodating**: give the other side what they want. Preserves the relationship; use when the issue matters more to them.
+- **Avoiding**: postpone or sidestep. Useful when tempers are high or the issue is trivial; harmful if overused.
+- **Compromising**: each side gives up something. Quick and fair-seeming, but nobody gets exactly what they need.
+- **Collaborating**: work together for a solution that meets both sides' underlying needs. Best for important issues and relationships, but takes time.
+--- learn: Choosing a style
+Ask two questions:
+1. **Outcome**: what could be won or lost?
+2. **Relationship**: how will this affect future work together?
+
+High on both → **collaborate**. Outcome matters, relationship less → **compete** (carefully). Relationship matters more → **accommodate**. Neither matters much → **avoid** or **compromise**.
+--- ex: Disagreeing with a sales director
+The sales director says your churn analysis is wrong because "our customers are loyal". Collaborative approach:
+- **Listen**: what do they see that the data might miss?
+- **Find the shared goal**: you both want to keep customers.
+- **Agree the facts**: check definitions together (what counts as churn?).
+- **Explore options**: test the finding with a small pilot in one region.
+- **Agree next steps** in writing.
+--- learn: Know your BATNA [beyond]
+Your **BATNA** is your **best alternative to a negotiated agreement**: what you'll do if you can't agree (e.g. run the pilot in another region, or escalate to the sponsor). Knowing it helps you stay calm and avoid accepting a bad deal.
+--- quiz
+An important issue where you'll keep working with the person for years. Best style?
+*+ Collaborating || Right. High stakes for both outcome and relationship.
+* Avoiding || The issue matters too much.
+* Competing || Risks the relationship.
+* Accommodating || You'd give up an important outcome.
+--- flash
+Q: Five negotiation styles?
+A: **Competing, accommodating, avoiding, compromising, collaborating.**
+Q: Two questions for choosing a style?
+A: What's at stake in the **outcome**? How important is the **relationship**?
+Q: What is a BATNA?
+A: Your **best alternative to a negotiated agreement**.
+Q: First step when a stakeholder disputes your findings?
+A: **Listen**, and find out what they see that the data might miss.
+
+=== rec-09 | Governance and professional ethics | 6
+--- why: Trustworthy recommendations need trustworthy data
+Recommendations rest on data the organisation trusts and on analysts who behave professionally. Governance and a code of ethics are what make your work defensible when it's questioned.
+--- learn: Governance in practice
+- **Data governance**: policies, roles and standards for how data is collected, stored, accessed, used and retired.
+- **Data protection**: complying with UK GDPR (see Foundations and Storytelling).
+- **Data oversight**: who checks that the rules are followed: data owners, stewards, the DPO, audit.
+- **Data dictionaries**: agreed definitions of fields and metrics, so "revenue" means the same thing in every report.
+--- learn: Ethics by design
+Build ethics in from the start, where **ethics, technology and law** overlap, rather than checking at the end:
+- Ask who could be **affected** and how, before collecting data.
+- Collect only what's **needed**.
+- Test for **bias** and unfair outcomes.
+- Be **transparent** about methods and limitations.
+- Keep a record of **decisions** and why.
+--- learn: Professional codes
+Analysts can draw on published codes of conduct: the **ACM Code of Ethics**, the **Royal Statistical Society** code, and community guidelines such as the **Python Software Foundation** and **GitHub** codes of conduct. Common themes: **honesty**, **competence** (work within your skills), **respect for privacy**, **avoiding harm**, and **accountability** for your work.
+--- quiz
+"Ethics by design" means…
+*+ Building ethical considerations in from the start of a project || Right.
+* Checking ethics only before publishing || That's too late.
+* Letting legal handle ethics || Everyone shares responsibility.
+* Using an ethical colour palette || Not a thing.
+--- flash
+Q: Four parts of governance in practice?
+A: **Governance policies**, **data protection**, **oversight**, **data dictionaries**.
+Q: What is ethics by design?
+A: Building ethics in **from the start**, where ethics, technology and law overlap.
+Q: Common themes of professional codes?
+A: **Honesty, competence, privacy, avoiding harm, accountability.**
+
+=== rec-10 | Clean, reproducible analysis | 8
+--- why: If you can't reproduce it, you can't defend it
+Before recommending anything, make sure the analysis underneath is accurate and repeatable. Clean, well-organised code lets colleagues check your work, lets you rerun it next month, and catches errors before a director does.
+--- learn: Coding etiquette (PEP 8 and beyond)
+**PEP 8** is Python's style guide:
+- `snake_case` names for variables and functions; descriptive names (`monthly_revenue`, not `x2`)
+- 4-space indentation; spaces around operators (`total = a + b`)
+- imports at the top
+- lines kept reasonably short (79 characters is PEP 8's guide)
+- comments that explain **why**, not what the code obviously does
+
+If a project already has its own style, **follow the project**. Consistency matters most.
+--- learn: Reproducible notebooks
+- Put **imports and settings** at the top.
+- Run **Kernel → Restart & Run All** before sharing: hidden state from cells run out of order causes many "it worked for me" bugs.
+- Avoid hard-coded file paths; use **relative paths**.
+- Set **random seeds** (`random_state=42`).
+- Turn repeated code into **functions**.
+- Record package **versions** (a `requirements.txt`).
+- Use **version control** (Git/GitHub) with clear commit messages, and never commit passwords or keys.
+--- ex: Finding your own errors
+Common bugs and their messages:
+- `NameError: name 'df' is not defined`: a cell wasn't run, or a typo.
+- `KeyError: 'Revenue'`: wrong column name (check `df.columns`, including case and spaces).
+- `TypeError: unsupported operand type(s) for +: 'int' and 'str'`: numbers stored as text.
+- `SettingWithCopyWarning` or a `ChainedAssignmentError`: use `.loc` to assign.
+- Silent errors: a **join that duplicated rows**, or a filter that dropped data. Check row counts and totals at each step.
+
+Read the **last line** of the error first, then the line it points to.
+--- learn: Sanity checks before you present
+- Do totals **match** the source system?
+- Are row counts as expected after joins and filters?
+- Do the numbers make **business sense** (a 400% conversion rate doesn't)?
+- Ask a colleague for a **review**: a second pair of eyes catches what you can't see.
+--- quiz
+Why run "Restart & Run All" before sharing a notebook?
+*+ To make sure it works from top to bottom without hidden state || Right.
+* To make it faster || That's not the purpose.
+* To delete outputs || It reruns everything.
+* To update packages || It doesn't.
+--- quiz
+`KeyError: 'Revenue'` most likely means…
+* The data is empty || A different error.
+*+ The column name is different (case, spelling or spaces) || Right. Check df.columns.
+* Python isn't installed || You'd get no KeyError.
+* Revenue is negative || Values don't cause KeyErrors.
+--- flash
+Q: What is PEP 8?
+A: Python's official **style guide**.
+Q: Python naming convention for variables?
+A: **snake_case**
+Q: Key reproducibility step for notebooks?
+A: **Restart & Run All** before sharing.
+Q: Three things that make analysis reproducible?
+A: **Random seeds**, **relative paths**, **recorded package versions** (plus version control).
+Q: Which line of an error message do you read first?
+A: The **last** line.
+Q: Silent error to check for after a join?
+A: **Duplicated rows**: check row counts and totals.
+
+=== rec-11 | Generative AI in analytics | 8
+--- why: A powerful assistant, not an oracle
+Generative AI can draft code, summarise reports, suggest charts and answer questions about data in plain English. Used well, it speeds up analysts; used carelessly, it introduces confident errors, privacy breaches and bias. Employers increasingly ask how you use it.
+--- learn: Key concepts
+- **Generative AI**: models that create new content (text, code, images) rather than only classifying or predicting.
+- **Foundation model**: a large model trained on broad data that can be adapted to many tasks, such as large language models (LLMs).
+- **Prompt**: the instructions and context you give it.
+- **Hallucination**: a fluent but false output.
+- **Context window**: how much text it can consider at once.
+--- learn: When to use it
+- Drafting and **explaining code**, regex and formulas, then testing them yourself.
+- **Summarising** long documents or many survey comments, checking a sample.
+- **Brainstorming** hypotheses, chart ideas and questions to ask.
+- Natural-language **querying** of data in approved tools.
+- Creating **synthetic data** for testing, where real data can't be used.
+- Drafting **first versions** of reports and emails for you to edit.
+--- learn: When not to (or with great caution)
+- **High-stakes or regulated decisions** (credit, medical, legal) without human review and explainable methods.
+- **Sensitive or personal data** in tools your organisation hasn't approved.
+- **Exact calculations** you haven't verified: run the numbers in code.
+- **Poor-quality data**: AI won't fix it, and may hide it.
+- When you can't **check** the output yourself.
+--- ex: Suitability check
+| Use case | Verdict |
+|---|---|
+| Explain an error message in your Pandas code | Appropriate |
+| Summarise 2,000 anonymised survey comments | Appropriate, with spot-checks |
+| Draft the commentary for a board report | Caution: you verify every figure |
+| Decide which loan applicants to reject | Inappropriate without explainable models and human review |
+| Paste customer records into a public chatbot | Inappropriate: a privacy breach |
+--- real: Interview question
+Q: "How do you use AI tools in your analysis work?"
+I use them as an assistant: to draft or debug code, explain unfamiliar functions, brainstorm hypotheses and summarise text, and then I **verify** the output by running and testing the code and checking figures against the data. I never paste personal or confidential data into tools that haven't been approved, I'm transparent with stakeholders when AI helped, and for decisions that affect people I rely on methods I can explain, with a human making the final call.
+--- flash
+Q: What is generative AI?
+A: Models that **create new content** (text, code, images).
+Q: What is a foundation model?
+A: A large model trained on broad data, **adaptable to many tasks** (e.g. LLMs).
+Q: Four good uses of GenAI for analysts?
+A: **Code help**, **summarising**, **brainstorming**, **first drafts** (also natural-language queries, synthetic data).
+Q: Three cases where GenAI is inappropriate or risky?
+A: **High-stakes decisions without review**, **personal data in unapproved tools**, **unverified calculations**.
+Q: The golden rule for AI output?
+A: **Verify it.** You're accountable for the analysis.

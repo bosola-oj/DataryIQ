@@ -63,6 +63,7 @@ TOPICS = {
     'r': dict(name='R Programming', blurb='R from zero: vectors, data frames, dplyr, stringr and ggplot2, then statistics, regression and k-means in R.', files='content/r_part*.txt'),
     'apis': dict(name='APIs & Web Data', blurb='Get data from web pages, APIs and databases with Python: Beautiful Soup, requests, JSON, API keys and SQL.', files='content/apis_part*.txt'),
     'foundations': dict(name='Data Analytics Foundations', blurb='The analyst role, types and sources of data, the analytics process, problem framing, stakeholders, data quality and GDPR.', files='content/foundations_part*.txt'),
+    'storytelling': dict(name='Data Storytelling', blurb='Structure data stories, present with impact, and communicate responsibly: ethics, bias, de-identification, UK GDPR and accessibility.', files='content/storytelling_part*.txt'),
 }
 
 for tid, cfg in TOPICS.items():

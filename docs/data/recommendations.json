@@ -1,0 +1,954 @@
+{
+ "id": "recommendations",
+ "name": "Business Recommendations",
+ "blurb": "Turn insights into action: strong recommendations, forecasting, persuasive pitches, negotiation, reproducible work and generative AI.",
+ "lessons": [
+  {
+   "id": "rec-01",
+   "title": "From insight to action",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "\"So what do I do with this?\"",
+     "b": "An analyst spends months on sales data and proudly reports: \"Revenue is up 50% on last year.\" The sales director asks, \"So what do I do with that?\" Insights only create value when someone can **act** on them. A survey cited in the course found only **3% of around 6,300 executives** felt they had the information they needed to make effective decisions."
+    },
+    {
+     "t": "learn",
+     "h": "The insight-to-action gap",
+     "b": "The gap between **insights from analysis** and **business actions**. It opens when analysts report what they found without saying what it means for each stakeholder or what they should do.\n\nClose it by:\n- seeing the insight from each **stakeholder's** perspective\n- explaining **why** it happened, not just **what**\n- linking it to a **decision** and an **owner**\n- quantifying the **impact** of acting (or not acting)"
+    },
+    {
+     "t": "learn",
+     "h": "What makes an insight actionable",
+     "b": "- **Aligned with strategic objectives**: tied to goals and KPIs people are already measured on.\n- **Presented in context**: benchmarks, history, targets or industry norms show whether it matters.\n- **Relevant** to the audience's role and decisions.\n- **Specific**: who, where, how much, not \"customers are unhappy\".\n- **Timely**: in time to influence the decision.\n- **Clear**: understandable without your notebook."
+    },
+    {
+     "t": "ex",
+     "h": "Insight vs actionable insight",
+     "b": "**Insight**: \"Revenue is up 50% year on year.\"\n\n**Actionable**: \"Revenue is up 50%, driven almost entirely by the new subscription bundle in the South, where uptake is 3× other regions. Rolling the bundle and its promotion out to the North and Midlands could add an estimated £400k next year. Recommend a 3-month pilot in the North, owned by the regional sales lead.\""
+    },
+    {
+     "t": "quiz",
+     "q": "What turns an insight into an actionable insight?",
+     "o": [
+      "More decimal places",
+      "Linking it to a specific decision, owner and impact, in context",
+      "A bigger chart",
+      "More data"
+     ],
+     "f": [
+      "Precision isn't the issue.",
+      "Right.",
+      "Presentation alone doesn't create action.",
+      "More data without direction doesn't help."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What is the insight-to-action gap?",
+     "a": "The gap between **what the analysis found** and **what the business does** about it."
+    },
+    {
+     "t": "recall",
+     "q": "Six qualities of an actionable insight?",
+     "a": "**Aligned, in context, relevant, specific, timely, clear.**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is the insight-to-action gap?",
+     "a": "The gap between **what the analysis found** and **what the business does** about it."
+    },
+    {
+     "q": "Six qualities of an actionable insight?",
+     "a": "**Aligned, in context, relevant, specific, timely, clear.**"
+    },
+    {
+     "q": "Four ways to close the insight-to-action gap?",
+     "a": "Stakeholder **perspective**, explain **why**, link to a **decision and owner**, quantify **impact**."
+    }
+   ]
+  },
+  {
+   "id": "rec-02",
+   "title": "Writing strong recommendations",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Make it easy to say yes",
+     "b": "A good recommendation answers every question a decision-maker will ask before they ask it: what, why, how much, what could go wrong, who does it, and how will we know it worked?"
+    },
+    {
+     "t": "learn",
+     "h": "The anatomy of a recommendation",
+     "b": "1. **The action**: what should be done, specifically.\n2. **The evidence**: the key finding(s) behind it.\n3. **The impact**: expected benefit in money, time, risk or customers.\n4. **The cost and effort**: what it takes.\n5. **Risks and assumptions**: what could make it wrong.\n6. **The owner and timeline**: who does it, by when.\n7. **How to measure success**: the metric and the target, ideally tested (pilot or A/B test)."
+    },
+    {
+     "t": "ex",
+     "h": "A full recommendation",
+     "b": "\"**Switch the North region to Courier B from January**.\n- *Evidence*: late deliveries in the North (18% vs 6% elsewhere) explain most of the fall in repeat purchases.\n- *Impact*: recovering half the lost repeat customers is worth about £120k a year.\n- *Cost*: £15k extra per year in delivery fees.\n- *Risk*: Courier B's capacity in peak season is unproven.\n- *Owner*: the logistics manager.\n- *Measure*: a 3-month pilot, tracking on-time rate and repeat purchases against the Midlands.\""
+    },
+    {
+     "t": "learn",
+     "h": "Prioritising several recommendations",
+     "b": "Plot them on an **impact vs effort** matrix:\n- **High impact, low effort**: **quick wins**. Do first.\n- **High impact, high effort**: **major projects**. Plan them.\n- **Low impact, low effort**: **fill-ins**. Do if there's time.\n- **Low impact, high effort**: **avoid**.\n\nPresent 2–3 prioritised recommendations, not ten equal ones."
+    },
+    {
+     "t": "quiz",
+     "q": "Which is the strongest recommendation?",
+     "o": [
+      "\"Improve delivery\"",
+      "\"Customers don't like late deliveries\"",
+      "\"Pilot Courier B in the North for 3 months, owned by logistics, targeting 90% on-time\"",
+      "\"Do more analysis\""
+     ],
+     "f": [
+      "Too vague.",
+      "That's an insight, not an action.",
+      "Right. Specific, owned, measurable.",
+      "Sometimes needed, but not a business action."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "A recommendation with high impact and low effort is a…",
+     "o": [
+      "Quick win: do it first",
+      "Major project",
+      "Fill-in",
+      "Thing to avoid"
+     ],
+     "f": [
+      "Right.",
+      "That's high effort.",
+      "That's low impact.",
+      "That's low impact, high effort."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Seven parts of a strong recommendation?",
+     "a": "**Action, evidence, impact, cost, risks/assumptions, owner/timeline, success measure.**"
+    },
+    {
+     "t": "recall",
+     "q": "Impact vs effort: four quadrants?",
+     "a": "**Quick wins**, **major projects**, **fill-ins**, **avoid**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Seven parts of a strong recommendation?",
+     "a": "**Action, evidence, impact, cost, risks/assumptions, owner/timeline, success measure.**"
+    },
+    {
+     "q": "Impact vs effort: four quadrants?",
+     "a": "**Quick wins**, **major projects**, **fill-ins**, **avoid**."
+    },
+    {
+     "q": "How many recommendations should you lead with?",
+     "a": "**2–3 prioritised** ones."
+    },
+    {
+     "q": "How do you prove a recommendation worked?",
+     "a": "A **pilot or A/B test**, with a metric and target agreed in advance."
+    }
+   ]
+  },
+  {
+   "id": "rec-03",
+   "title": "Forecasting principles",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Plan for what's coming",
+     "b": "Stock, staffing, budgets and cash flow all depend on what's expected to happen next. A good forecast helps the business prepare; a bad one, or one trusted too much, is expensive."
+    },
+    {
+     "t": "learn",
+     "h": "What makes a forecast useful",
+     "b": "A useful forecast is:\n- linked to a clear **business question** and **decision** (stock, staffing, cash?)\n- based on relevant **historical data**\n- made at the right **level of detail** (daily per store? monthly per region?)\n- for the right **horizon** (how far ahead)\n- **checked** against actual outcomes\n- explained with **assumptions and limitations**\n- used to **support** judgement, not replace it"
+    },
+    {
+     "t": "learn",
+     "h": "Qualitative vs quantitative methods",
+     "b": "**Qualitative** (judgement-based), used when there's little history (a new product):\n- **Expert opinion**: experienced staff estimate.\n- **Delphi method**: experts estimate anonymously over several rounds until they converge.\n- **Market research**: surveys and customer intent.\n\n**Quantitative** (data-based):\n- **Time series / extrapolative**: use the past of the **same variable** (trend, seasonality) to project forward.\n- **Causal / multivariate**: use **other variables** that drive the outcome (price, marketing, weather), for example regression."
+    },
+    {
+     "t": "warn",
+     "h": "Forecasts are always wrong (a bit)",
+     "b": "A forecast is a best estimate with **uncertainty**. Always give a **range** (a prediction interval), and say what could break it: a new competitor, a price change, a pandemic. The further ahead you forecast, the wider the range should be."
+    },
+    {
+     "t": "quiz",
+     "q": "A company is launching a brand-new product with no sales history. Best forecasting approach?",
+     "o": [
+      "Qualitative methods such as expert opinion, Delphi or market research",
+      "A moving average of past sales",
+      "Extrapolating a trend",
+      "Skip forecasting"
+     ],
+     "f": [
+      "Right.",
+      "There are no past sales.",
+      "There's no trend to extend.",
+      "Planning still needs an estimate."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "What is the forecast horizon?",
+     "o": [
+      "The chart's x-axis",
+      "How far into the future the forecast goes",
+      "The accuracy of the forecast",
+      "The first data point"
+     ],
+     "f": [
+      "Not quite.",
+      "Right.",
+      "That's error.",
+      "No."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Qualitative vs quantitative forecasting?",
+     "a": "**Qualitative** = judgement (experts, Delphi, research). **Quantitative** = data (time series, causal models)."
+    },
+    {
+     "t": "recall",
+     "q": "What is the Delphi method?",
+     "a": "Experts estimate **anonymously** over several rounds until they converge."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Qualitative vs quantitative forecasting?",
+     "a": "**Qualitative** = judgement (experts, Delphi, research). **Quantitative** = data (time series, causal models)."
+    },
+    {
+     "q": "What is the Delphi method?",
+     "a": "Experts estimate **anonymously** over several rounds until they converge."
+    },
+    {
+     "q": "Time series vs causal forecasting?",
+     "a": "**Time series** uses the variable's own past. **Causal** uses other driving variables."
+    },
+    {
+     "q": "Why give a range, not one number?",
+     "a": "Forecasts are **uncertain**, and the range widens with the horizon."
+    },
+    {
+     "q": "Seven traits of a useful forecast?",
+     "a": "Clear **question**, relevant **history**, right **detail**, right **horizon**, **checked**, **assumptions stated**, **supports judgement**."
+    }
+   ]
+  },
+  {
+   "id": "rec-04",
+   "title": "Time series and moving averages",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Patterns over time",
+     "b": "Most business data is recorded over time: daily orders, weekly visits, monthly revenue. Breaking a series into its parts and smoothing out the noise makes the underlying pattern visible, and gives you a simple first forecast."
+    },
+    {
+     "t": "learn",
+     "h": "Components of a time series",
+     "b": "- **Trend**: the long-term direction (growing, declining).\n- **Seasonality**: a pattern repeating over a fixed period (December peaks, weekend dips).\n- **Cycles**: longer, irregular ups and downs (economic cycles).\n- **Noise (irregular)**: random variation left over.\n\nAlways plot the series first: your eyes spot trend and seasonality quickly."
+    },
+    {
+     "t": "ex",
+     "h": "A moving average in Pandas",
+     "b": "```python\nimport pandas as pd\n\nsales = pd.DataFrame({\n    'month': pd.date_range('2025-01-01', periods=12, freq='MS'),   # month starts\n    'units': [120, 132, 128, 140, 151, 149, 160, 171, 165, 178, 190, 186]})\n\nsales['ma3'] = sales['units'].rolling(window=3).mean()   # 3-month moving average\n```\n| Month | Units | 3-month MA |\n|---|---|---|\n| Jan | 120 | – |\n| Feb | 132 | – |\n| Mar | 128 | 126.7 |\n| Apr | 140 | 133.3 |\n| … | … | … |\n| Dec | 186 | 184.7 |\n\nThe first two months are empty because a 3-month window needs three values."
+    },
+    {
+     "t": "learn",
+     "h": "Simple forecasting methods",
+     "b": "- **Naive**: next period = the last actual (186 for January).\n- **Moving average**: next period = the average of the last n periods: (178 + 190 + 186) ÷ 3 = **184.7**.\n- **Seasonal naive**: next period = the same period last year (good for strongly seasonal data).\n- **Trend line**: fit a straight line through time (linear regression) and extend it.\n- **Exponential smoothing and ARIMA** [beyond]: weight recent data more and model trend and seasonality (statsmodels `ExponentialSmoothing`, `ARIMA`)."
+    },
+    {
+     "t": "warn",
+     "h": "Moving averages lag behind trends",
+     "b": "Because a moving average looks backwards, on a **rising** series it's always **too low**. Here sales grow by about 6 units a month, so the 3-month average forecast trails behind. That's why the next lesson tests methods against actual results before choosing one."
+    },
+    {
+     "t": "quiz",
+     "q": "December sales always spike, every year. Which component is that?",
+     "o": [
+      "Trend",
+      "Seasonality",
+      "Noise",
+      "Cycle"
+     ],
+     "f": [
+      "Trend is the long-term direction.",
+      "Right. It repeats over a fixed period.",
+      "Noise is random.",
+      "Cycles are irregular and longer."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "Last three months: 178, 190, 186. What's the 3-month moving-average forecast?",
+     "o": [
+      "186",
+      "184.7",
+      "190",
+      "554"
+     ],
+     "f": [
+      "That's the naive forecast.",
+      "Right. (178 + 190 + 186) ÷ 3.",
+      "That's the maximum.",
+      "That's the sum."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "Four components of a time series?",
+     "a": "**Trend, seasonality, cycles, noise.**"
+    },
+    {
+     "t": "recall",
+     "q": "3-month moving average in Pandas?",
+     "a": "`df['col'].rolling(window=3).mean()`"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Four components of a time series?",
+     "a": "**Trend, seasonality, cycles, noise.**"
+    },
+    {
+     "q": "3-month moving average in Pandas?",
+     "a": "`df['col'].rolling(window=3).mean()`"
+    },
+    {
+     "q": "Naive forecast?",
+     "a": "Next value = **the last actual value**."
+    },
+    {
+     "q": "Seasonal naive forecast?",
+     "a": "Next value = **the same period last year**."
+    },
+    {
+     "q": "Weakness of moving averages on trending data?",
+     "a": "They **lag**: too low when rising, too high when falling."
+    }
+   ]
+  },
+  {
+   "id": "rec-05",
+   "title": "Testing and explaining forecasts",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Prove it before you trust it",
+     "b": "Any method produces a number. The question is which number is closest to reality. Testing forecasts on recent history, then tracking them against actuals, tells you how much to rely on them."
+    },
+    {
+     "t": "ex",
+     "h": "Backtesting",
+     "b": "Hold back the **latest** periods, forecast them using only earlier data, and compare. Here, October–December forecasts (one month ahead each time):\n\n| Method | MAE | MAPE |\n|---|---|---|\n| Naive (last month) | 9.7 | 5.3% |\n| 3-month moving average | 13.2 | 7.1% |\n| Linear trend (Jan–Sep) | 3.7 | 2.0% |\n\nThe **trend line** wins because sales are steadily rising (about +6 units a month); the moving average lags most."
+    },
+    {
+     "t": "learn",
+     "h": "Forecast error measures",
+     "b": "- **MAE** (mean absolute error): the average size of the error, in units. \"Off by about 4 units a month.\"\n- **MAPE** (mean absolute percentage error): the average error as a % of actual. Easy to compare across products, but it misbehaves when actuals are near zero.\n- **RMSE**: like MAE but punishes big misses more.\n- **Bias**: are you consistently **over** or **under** forecasting? A consistent bias is fixable."
+    },
+    {
+     "t": "warn",
+     "h": "Time order matters",
+     "b": "Never randomly shuffle time series data into train and test sets: you'd be using the future to predict the past. Always train on **earlier** data and test on **later** data, and re-check accuracy as new actuals arrive."
+    },
+    {
+     "t": "ex",
+     "h": "Explaining a forecast to stakeholders",
+     "b": "\"We expect around **190–200 units in January** (most likely 196), assuming growth continues at about 6 units a month and there are no stock shortages. Over the last quarter this method was within about 2% of actual sales. If the new competitor launches as planned, we'd expect the lower end. We'll update the forecast monthly.\"\n\nA **range**, the **assumptions**, the **track record** and **what would change it**."
+    },
+    {
+     "t": "quiz",
+     "q": "Which method won the backtest, and why?",
+     "o": [
+      "The linear trend, because sales were steadily rising",
+      "The moving average, because it smooths noise",
+      "The naive method, because it's simplest",
+      "All performed equally"
+     ],
+     "f": [
+      "Right.",
+      "It smooths, but lags the trend.",
+      "Better than the MA here, but not the best.",
+      "Errors differed a lot."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "Why not shuffle time series data before splitting?",
+     "o": [
+      "It's slower",
+      "The model would learn from the future to predict the past",
+      "Pandas can't shuffle dates",
+      "Shuffling removes seasonality from the data"
+     ],
+     "f": [
+      "Speed isn't the issue.",
+      "Right.",
+      "It can.",
+      "The data stays, but the test becomes invalid."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What is backtesting?",
+     "a": "Forecasting **past periods you held back** and comparing with actuals."
+    },
+    {
+     "t": "recall",
+     "q": "MAE vs MAPE?",
+     "a": "**MAE** = average error in **units**. **MAPE** = average error as a **percentage**."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is backtesting?",
+     "a": "Forecasting **past periods you held back** and comparing with actuals."
+    },
+    {
+     "q": "MAE vs MAPE?",
+     "a": "**MAE** = average error in **units**. **MAPE** = average error as a **percentage**."
+    },
+    {
+     "q": "What is forecast bias?",
+     "a": "**Consistently over- or under-forecasting.**"
+    },
+    {
+     "q": "How do you split time series data?",
+     "a": "Train on **earlier**, test on **later** periods."
+    },
+    {
+     "q": "Four things to say when presenting a forecast?",
+     "a": "The **range**, the **assumptions**, the **track record (accuracy)**, and **what would change it**."
+    }
+   ]
+  },
+  {
+   "id": "rec-06",
+   "title": "Presenting recommendations",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Lead with the decision",
+     "b": "Analysts often present work in the order they did it: cleaned, explored, charted, modelled, found something. Stakeholders get lost before the point arrives. A recommendation presentation starts with the **business message**."
+    },
+    {
+     "t": "learn",
+     "h": "Analysis vs recommendation presentations",
+     "b": "| Weak | Strong |\n|---|---|\n| Starts with the technical process | Starts with the question or recommendation |\n| Too many charts | Only charts that support the decision |\n| Every step in detail | Key evidence, clearly and briefly |\n| Hides uncertainty | States assumptions and limits honestly |\n| Ends with \"any questions?\" | Ends with a decision or next step |"
+    },
+    {
+     "t": "learn",
+     "h": "The three-slide structure",
+     "b": "For a short stakeholder update:\n1. **Recommendation upfront**: the business question, the recommendation and a one-sentence summary.\n2. **Evidence**: one clear chart and two or three key observations.\n3. **Decision and next steps**: risks, limitations, extra data needed and the recommended next action.\n\nEverything else goes in an appendix, ready for questions."
+    },
+    {
+     "t": "ex",
+     "h": "Case: Derek's house-price forecast",
+     "b": "Derek, a developer, must decide what type of houses to build. A moving-average forecast of prices by bedroom count suggests **one-bedroom** homes are rising fastest.\n\nA good recommendation **doesn't** say \"build one-bedroom homes\". It says: \"One-bedroom prices are rising fastest, so they're **worth investigating further**. But **sale price isn't profit**. Before deciding, we need build costs, local demand, planning rules and time to sell. Next step: get cost estimates for each house type and compare expected margins.\"\n\nBe clear about what the analysis **can** and **can't** decide."
+    },
+    {
+     "t": "learn",
+     "h": "Pre-presentation checklist",
+     "b": "- Can I explain the recommendation in **one sentence**?\n- Does each slide have **one clear purpose**?\n- Does every chart **support** the recommendation?\n- Have I removed unnecessary **technical detail**?\n- Have I stated **assumptions and limitations**?\n- Is the **next step** clear?\n- Could the audience understand it **without my notebook**?"
+    },
+    {
+     "t": "quiz",
+     "q": "What should slide 1 of a recommendation presentation contain?",
+     "o": [
+      "The data-cleaning steps",
+      "The business question and the recommendation, summarised in one sentence",
+      "Every chart from the analysis",
+      "\"Any questions?\""
+     ],
+     "f": [
+      "Process belongs in an appendix.",
+      "Right.",
+      "Too much.",
+      "That's the end, and even then a next step is better."
+     ],
+     "a": 1
+    },
+    {
+     "t": "quiz",
+     "q": "In Derek's case, why can't the price forecast alone decide what to build?",
+     "o": [
+      "Sale price isn't profit: costs, demand and planning also matter",
+      "Forecasts are always wrong",
+      "One-bedroom homes never sell",
+      "The data was too recent"
+     ],
+     "f": [
+      "Right.",
+      "They're uncertain, not useless.",
+      "No evidence for that.",
+      "Not the issue."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Three-slide structure?",
+     "a": "**Recommendation upfront → evidence → decision and next steps.**"
+    },
+    {
+     "t": "recall",
+     "q": "How should a recommendation presentation end?",
+     "a": "With a **decision, action or next step**, not just \"any questions?\""
+    }
+   ],
+   "flash": [
+    {
+     "q": "Three-slide structure?",
+     "a": "**Recommendation upfront → evidence → decision and next steps.**"
+    },
+    {
+     "q": "How should a recommendation presentation end?",
+     "a": "With a **decision, action or next step**, not just \"any questions?\""
+    },
+    {
+     "q": "Lesson from Derek's case?",
+     "a": "Be clear what the analysis **can't** decide: **price isn't profit**."
+    },
+    {
+     "q": "Where does technical detail go?",
+     "a": "The **appendix**, ready for questions."
+    }
+   ]
+  },
+  {
+   "id": "rec-07",
+   "title": "Communication challenges and elevator pitches",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Your message has to survive the journey",
+     "b": "Between your analysis and the stakeholder's decision, the message can get lost: a bad connection, jargon, or a point that never lands. Knowing the challenges, and practising a tight pitch, keeps it intact."
+    },
+    {
+     "t": "learn",
+     "h": "Three kinds of communication challenge",
+     "b": "- **Technical**: the message doesn't **arrive** clearly: poor connection, unreadable charts on a small screen, bad audio. Fix: test the setup, send materials beforehand, have a PDF backup.\n- **Semantic**: the message is **misunderstood**: jargon (\"p-value\", \"RMSE\"), ambiguous terms (\"active customer\"), language differences. Fix: plain language, agreed definitions, fewer words on slides.\n- **Effectiveness**: the message is understood but **doesn't lead to action**: no clear ask, not relevant to them. Fix: tie it to their goals, give a specific next step and an owner."
+    },
+    {
+     "t": "learn",
+     "h": "The elevator pitch",
+     "b": "A clear, memorable summary that can convince someone in **20–30 seconds**, the length of a lift ride. If you can't pitch your recommendation that quickly, you probably don't know your message well enough yet.\n\nA simple structure:\n1. **Hook**: why it matters to them\n2. **Problem**: what's happening\n3. **Solution**: your recommendation\n4. **Value**: the benefit, ideally in £\n5. **Call to action**: what you need from them"
+    },
+    {
+     "t": "ex",
+     "h": "Monroe's Motivated Sequence",
+     "b": "A persuasive structure the course uses for pitches:\n1. **Attention**: \"We lost 1,200 repeat customers last quarter.\"\n2. **Need**: \"Most of them had late deliveries in the North.\"\n3. **Satisfaction**: \"Switching courier there fixes the main cause.\"\n4. **Visualisation**: \"Recovering half of them is worth about £120k a year.\"\n5. **Action**: \"Can we approve a 3-month pilot from January?\"\n\nSay it out loud: it takes about 20 seconds."
+    },
+    {
+     "t": "quiz",
+     "q": "Stakeholders understood your findings but nothing happened. Which challenge?",
+     "o": [
+      "Technical",
+      "Semantic",
+      "Effectiveness",
+      "None"
+     ],
+     "f": [
+      "The message arrived.",
+      "They understood it.",
+      "Right. It didn't lead to action.",
+      "The goal is action."
+     ],
+     "a": 2
+    },
+    {
+     "t": "quiz",
+     "q": "What's the final step of Monroe's Motivated Sequence?",
+     "o": [
+      "Attention",
+      "Visualisation",
+      "Action",
+      "Need"
+     ],
+     "f": [
+      "That's first.",
+      "That's fourth.",
+      "Right. A clear call to action.",
+      "That's second."
+     ],
+     "a": 2
+    },
+    {
+     "t": "recall",
+     "q": "Three types of communication challenge?",
+     "a": "**Technical** (it doesn't arrive), **semantic** (misunderstood), **effectiveness** (no action)."
+    },
+    {
+     "t": "recall",
+     "q": "How long is an elevator pitch?",
+     "a": "**20–30 seconds**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Three types of communication challenge?",
+     "a": "**Technical** (it doesn't arrive), **semantic** (misunderstood), **effectiveness** (no action)."
+    },
+    {
+     "q": "How long is an elevator pitch?",
+     "a": "**20–30 seconds**"
+    },
+    {
+     "q": "Five parts of an elevator pitch?",
+     "a": "**Hook, problem, solution, value, call to action.**"
+    },
+    {
+     "q": "Monroe's Motivated Sequence?",
+     "a": "**Attention, need, satisfaction, visualisation, action.**"
+    }
+   ]
+  },
+  {
+   "id": "rec-08",
+   "title": "Negotiating with stakeholders",
+   "minutes": 7,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Recommendations often meet resistance",
+     "b": "A director disagrees with your findings, a manager wants a different deadline, or you need budget for new tools. Negotiating well gets good outcomes **and** keeps relationships intact, which matters because you'll work with these people again."
+    },
+    {
+     "t": "learn",
+     "h": "Five negotiation styles",
+     "b": "- **Competing**: push for your outcome. Fast and firm, but can damage relationships. For urgent or non-negotiable issues (e.g. a legal requirement).\n- **Accommodating**: give the other side what they want. Preserves the relationship; use when the issue matters more to them.\n- **Avoiding**: postpone or sidestep. Useful when tempers are high or the issue is trivial; harmful if overused.\n- **Compromising**: each side gives up something. Quick and fair-seeming, but nobody gets exactly what they need.\n- **Collaborating**: work together for a solution that meets both sides' underlying needs. Best for important issues and relationships, but takes time."
+    },
+    {
+     "t": "learn",
+     "h": "Choosing a style",
+     "b": "Ask two questions:\n1. **Outcome**: what could be won or lost?\n2. **Relationship**: how will this affect future work together?\n\nHigh on both → **collaborate**. Outcome matters, relationship less → **compete** (carefully). Relationship matters more → **accommodate**. Neither matters much → **avoid** or **compromise**."
+    },
+    {
+     "t": "ex",
+     "h": "Disagreeing with a sales director",
+     "b": "The sales director says your churn analysis is wrong because \"our customers are loyal\". Collaborative approach:\n- **Listen**: what do they see that the data might miss?\n- **Find the shared goal**: you both want to keep customers.\n- **Agree the facts**: check definitions together (what counts as churn?).\n- **Explore options**: test the finding with a small pilot in one region.\n- **Agree next steps** in writing."
+    },
+    {
+     "t": "learn",
+     "h": "Know your BATNA",
+     "b": "Your **BATNA** is your **best alternative to a negotiated agreement**: what you'll do if you can't agree (e.g. run the pilot in another region, or escalate to the sponsor). Knowing it helps you stay calm and avoid accepting a bad deal.",
+     "x": 1
+    },
+    {
+     "t": "quiz",
+     "q": "An important issue where you'll keep working with the person for years. Best style?",
+     "o": [
+      "Collaborating",
+      "Avoiding",
+      "Competing",
+      "Accommodating"
+     ],
+     "f": [
+      "Right. High stakes for both outcome and relationship.",
+      "The issue matters too much.",
+      "Risks the relationship.",
+      "You'd give up an important outcome."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Five negotiation styles?",
+     "a": "**Competing, accommodating, avoiding, compromising, collaborating.**"
+    },
+    {
+     "t": "recall",
+     "q": "Two questions for choosing a style?",
+     "a": "What's at stake in the **outcome**? How important is the **relationship**?"
+    }
+   ],
+   "flash": [
+    {
+     "q": "Five negotiation styles?",
+     "a": "**Competing, accommodating, avoiding, compromising, collaborating.**"
+    },
+    {
+     "q": "Two questions for choosing a style?",
+     "a": "What's at stake in the **outcome**? How important is the **relationship**?"
+    },
+    {
+     "q": "What is a BATNA?",
+     "a": "Your **best alternative to a negotiated agreement**."
+    },
+    {
+     "q": "First step when a stakeholder disputes your findings?",
+     "a": "**Listen**, and find out what they see that the data might miss."
+    }
+   ]
+  },
+  {
+   "id": "rec-09",
+   "title": "Governance and professional ethics",
+   "minutes": 6,
+   "cards": [
+    {
+     "t": "why",
+     "h": "Trustworthy recommendations need trustworthy data",
+     "b": "Recommendations rest on data the organisation trusts and on analysts who behave professionally. Governance and a code of ethics are what make your work defensible when it's questioned."
+    },
+    {
+     "t": "learn",
+     "h": "Governance in practice",
+     "b": "- **Data governance**: policies, roles and standards for how data is collected, stored, accessed, used and retired.\n- **Data protection**: complying with UK GDPR (see Foundations and Storytelling).\n- **Data oversight**: who checks that the rules are followed: data owners, stewards, the DPO, audit.\n- **Data dictionaries**: agreed definitions of fields and metrics, so \"revenue\" means the same thing in every report."
+    },
+    {
+     "t": "learn",
+     "h": "Ethics by design",
+     "b": "Build ethics in from the start, where **ethics, technology and law** overlap, rather than checking at the end:\n- Ask who could be **affected** and how, before collecting data.\n- Collect only what's **needed**.\n- Test for **bias** and unfair outcomes.\n- Be **transparent** about methods and limitations.\n- Keep a record of **decisions** and why."
+    },
+    {
+     "t": "learn",
+     "h": "Professional codes",
+     "b": "Analysts can draw on published codes of conduct: the **ACM Code of Ethics**, the **Royal Statistical Society** code, and community guidelines such as the **Python Software Foundation** and **GitHub** codes of conduct. Common themes: **honesty**, **competence** (work within your skills), **respect for privacy**, **avoiding harm**, and **accountability** for your work."
+    },
+    {
+     "t": "quiz",
+     "q": "\"Ethics by design\" means…",
+     "o": [
+      "Building ethical considerations in from the start of a project",
+      "Checking ethics only before publishing",
+      "Letting legal handle ethics",
+      "Using an ethical colour palette"
+     ],
+     "f": [
+      "Right.",
+      "That's too late.",
+      "Everyone shares responsibility.",
+      "Not a thing."
+     ],
+     "a": 0
+    },
+    {
+     "t": "recall",
+     "q": "Four parts of governance in practice?",
+     "a": "**Governance policies**, **data protection**, **oversight**, **data dictionaries**."
+    },
+    {
+     "t": "recall",
+     "q": "What is ethics by design?",
+     "a": "Building ethics in **from the start**, where ethics, technology and law overlap."
+    }
+   ],
+   "flash": [
+    {
+     "q": "Four parts of governance in practice?",
+     "a": "**Governance policies**, **data protection**, **oversight**, **data dictionaries**."
+    },
+    {
+     "q": "What is ethics by design?",
+     "a": "Building ethics in **from the start**, where ethics, technology and law overlap."
+    },
+    {
+     "q": "Common themes of professional codes?",
+     "a": "**Honesty, competence, privacy, avoiding harm, accountability.**"
+    }
+   ]
+  },
+  {
+   "id": "rec-10",
+   "title": "Clean, reproducible analysis",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "If you can't reproduce it, you can't defend it",
+     "b": "Before recommending anything, make sure the analysis underneath is accurate and repeatable. Clean, well-organised code lets colleagues check your work, lets you rerun it next month, and catches errors before a director does."
+    },
+    {
+     "t": "learn",
+     "h": "Coding etiquette (PEP 8 and beyond)",
+     "b": "**PEP 8** is Python's style guide:\n- `snake_case` names for variables and functions; descriptive names (`monthly_revenue`, not `x2`)\n- 4-space indentation; spaces around operators (`total = a + b`)\n- imports at the top\n- lines kept reasonably short (79 characters is PEP 8's guide)\n- comments that explain **why**, not what the code obviously does\n\nIf a project already has its own style, **follow the project**. Consistency matters most."
+    },
+    {
+     "t": "learn",
+     "h": "Reproducible notebooks",
+     "b": "- Put **imports and settings** at the top.\n- Run **Kernel → Restart & Run All** before sharing: hidden state from cells run out of order causes many \"it worked for me\" bugs.\n- Avoid hard-coded file paths; use **relative paths**.\n- Set **random seeds** (`random_state=42`).\n- Turn repeated code into **functions**.\n- Record package **versions** (a `requirements.txt`).\n- Use **version control** (Git/GitHub) with clear commit messages, and never commit passwords or keys."
+    },
+    {
+     "t": "ex",
+     "h": "Finding your own errors",
+     "b": "Common bugs and their messages:\n- `NameError: name 'df' is not defined`: a cell wasn't run, or a typo.\n- `KeyError: 'Revenue'`: wrong column name (check `df.columns`, including case and spaces).\n- `TypeError: unsupported operand type(s) for +: 'int' and 'str'`: numbers stored as text.\n- `SettingWithCopyWarning` or a `ChainedAssignmentError`: use `.loc` to assign.\n- Silent errors: a **join that duplicated rows**, or a filter that dropped data. Check row counts and totals at each step.\n\nRead the **last line** of the error first, then the line it points to."
+    },
+    {
+     "t": "learn",
+     "h": "Sanity checks before you present",
+     "b": "- Do totals **match** the source system?\n- Are row counts as expected after joins and filters?\n- Do the numbers make **business sense** (a 400% conversion rate doesn't)?\n- Ask a colleague for a **review**: a second pair of eyes catches what you can't see."
+    },
+    {
+     "t": "quiz",
+     "q": "Why run \"Restart & Run All\" before sharing a notebook?",
+     "o": [
+      "To make sure it works from top to bottom without hidden state",
+      "To make it faster",
+      "To delete outputs",
+      "To update packages"
+     ],
+     "f": [
+      "Right.",
+      "That's not the purpose.",
+      "It reruns everything.",
+      "It doesn't."
+     ],
+     "a": 0
+    },
+    {
+     "t": "quiz",
+     "q": "`KeyError: 'Revenue'` most likely means…",
+     "o": [
+      "The data is empty",
+      "The column name is different (case, spelling or spaces)",
+      "Python isn't installed",
+      "Revenue is negative"
+     ],
+     "f": [
+      "A different error.",
+      "Right. Check df.columns.",
+      "You'd get no KeyError.",
+      "Values don't cause KeyErrors."
+     ],
+     "a": 1
+    },
+    {
+     "t": "recall",
+     "q": "What is PEP 8?",
+     "a": "Python's official **style guide**."
+    },
+    {
+     "t": "recall",
+     "q": "Python naming convention for variables?",
+     "a": "**snake_case**"
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is PEP 8?",
+     "a": "Python's official **style guide**."
+    },
+    {
+     "q": "Python naming convention for variables?",
+     "a": "**snake_case**"
+    },
+    {
+     "q": "Key reproducibility step for notebooks?",
+     "a": "**Restart & Run All** before sharing."
+    },
+    {
+     "q": "Three things that make analysis reproducible?",
+     "a": "**Random seeds**, **relative paths**, **recorded package versions** (plus version control)."
+    },
+    {
+     "q": "Which line of an error message do you read first?",
+     "a": "The **last** line."
+    },
+    {
+     "q": "Silent error to check for after a join?",
+     "a": "**Duplicated rows**: check row counts and totals."
+    }
+   ]
+  },
+  {
+   "id": "rec-11",
+   "title": "Generative AI in analytics",
+   "minutes": 8,
+   "cards": [
+    {
+     "t": "why",
+     "h": "A powerful assistant, not an oracle",
+     "b": "Generative AI can draft code, summarise reports, suggest charts and answer questions about data in plain English. Used well, it speeds up analysts; used carelessly, it introduces confident errors, privacy breaches and bias. Employers increasingly ask how you use it."
+    },
+    {
+     "t": "learn",
+     "h": "Key concepts",
+     "b": "- **Generative AI**: models that create new content (text, code, images) rather than only classifying or predicting.\n- **Foundation model**: a large model trained on broad data that can be adapted to many tasks, such as large language models (LLMs).\n- **Prompt**: the instructions and context you give it.\n- **Hallucination**: a fluent but false output.\n- **Context window**: how much text it can consider at once."
+    },
+    {
+     "t": "learn",
+     "h": "When to use it",
+     "b": "- Drafting and **explaining code**, regex and formulas, then testing them yourself.\n- **Summarising** long documents or many survey comments, checking a sample.\n- **Brainstorming** hypotheses, chart ideas and questions to ask.\n- Natural-language **querying** of data in approved tools.\n- Creating **synthetic data** for testing, where real data can't be used.\n- Drafting **first versions** of reports and emails for you to edit."
+    },
+    {
+     "t": "learn",
+     "h": "When not to (or with great caution)",
+     "b": "- **High-stakes or regulated decisions** (credit, medical, legal) without human review and explainable methods.\n- **Sensitive or personal data** in tools your organisation hasn't approved.\n- **Exact calculations** you haven't verified: run the numbers in code.\n- **Poor-quality data**: AI won't fix it, and may hide it.\n- When you can't **check** the output yourself."
+    },
+    {
+     "t": "ex",
+     "h": "Suitability check",
+     "b": "| Use case | Verdict |\n|---|---|\n| Explain an error message in your Pandas code | Appropriate |\n| Summarise 2,000 anonymised survey comments | Appropriate, with spot-checks |\n| Draft the commentary for a board report | Caution: you verify every figure |\n| Decide which loan applicants to reject | Inappropriate without explainable models and human review |\n| Paste customer records into a public chatbot | Inappropriate: a privacy breach |"
+    },
+    {
+     "t": "real",
+     "h": "Interview question",
+     "q": "\"How do you use AI tools in your analysis work?\"",
+     "b": "I use them as an assistant: to draft or debug code, explain unfamiliar functions, brainstorm hypotheses and summarise text, and then I **verify** the output by running and testing the code and checking figures against the data. I never paste personal or confidential data into tools that haven't been approved, I'm transparent with stakeholders when AI helped, and for decisions that affect people I rely on methods I can explain, with a human making the final call."
+    },
+    {
+     "t": "recall",
+     "q": "What is generative AI?",
+     "a": "Models that **create new content** (text, code, images)."
+    },
+    {
+     "t": "recall",
+     "q": "What is a foundation model?",
+     "a": "A large model trained on broad data, **adaptable to many tasks** (e.g. LLMs)."
+    }
+   ],
+   "flash": [
+    {
+     "q": "What is generative AI?",
+     "a": "Models that **create new content** (text, code, images)."
+    },
+    {
+     "q": "What is a foundation model?",
+     "a": "A large model trained on broad data, **adaptable to many tasks** (e.g. LLMs)."
+    },
+    {
+     "q": "Four good uses of GenAI for analysts?",
+     "a": "**Code help**, **summarising**, **brainstorming**, **first drafts** (also natural-language queries, synthetic data)."
+    },
+    {
+     "q": "Three cases where GenAI is inappropriate or risky?",
+     "a": "**High-stakes decisions without review**, **personal data in unapproved tools**, **unverified calculations**."
+    },
+    {
+     "q": "The golden rule for AI output?",
+     "a": "**Verify it.** You're accountable for the analysis."
+    }
+   ]
+  }
+ ]
+}
